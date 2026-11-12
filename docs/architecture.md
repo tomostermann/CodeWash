@@ -165,13 +165,13 @@ No schema version and no migration besides the `heroSkills_v23` fallback.
 
 ## 6. Side effects and I/O
 
-Counted with `grep` on `src/`. These are the calls to wrap behind adapters (clock, random, storage, audio, speech) before writing tests.
+Counted by `npm run metrics` on `src/` (see [`metrics/baseline.md`](metrics/baseline.md)). These are the calls to wrap behind adapters (clock, random, storage, audio, speech) before writing tests.
 
 | Kind | Count | Files |
 |---|---:|---|
-| `Math.random` | 34 | gameUtils 23, SkillCard 5, PhantomEvent 3, soundManager 1, mobDisplayUtils 1, App 1 |
-| `localStorage` | 29 | App 27, PhantomEvent 2 |
-| `setTimeout` / `setInterval` | 28 | App 13, SkillCard 12, PhantomEvent 3 |
+| `Math.random` | 35 | gameUtils 23, SkillCard 5, PhantomEvent 3, App 2, soundManager 1, mobDisplayUtils 1 |
+| `localStorage` | 30 | App 28, PhantomEvent 2 |
+| `setTimeout` / `setInterval` | 30 | SkillCard 14, App 13, PhantomEvent 3 |
 | Audio (`new Audio`, `.play()`) | 25 | soundManager 12, SkillCard 12 (**bypasses soundManager**), App 1 |
 | `console.*` | 28 | App only |
 | `Date.now` / `new Date` | 4 | PhantomEvent 2, achievementUtils 1, App 1 |
@@ -179,7 +179,7 @@ Counted with `grep` on `src/`. These are the calls to wrap behind adapters (cloc
 | Fullscreen / reload | 4 | App only |
 | `createPortal` | 2 | SkillCard, ParentalVerificationModal |
 
-Total: about 160 side-effect calls, 2/3 of them in `App.jsx`, `SkillCard.jsx` and `gameUtils.js`.
+Total: 156 side-effect calls (fullscreen and portals not counted), most of them in `App.jsx`, `SkillCard.jsx` and `gameUtils.js`.
 
 ## 7. Assets
 
@@ -196,7 +196,7 @@ Total: about 160 side-effect calls, 2/3 of them in `App.jsx`, `SkillCard.jsx` an
 - `electron-builder` config is in `package.json` (`build` key).
 - CI: `.github/workflows/build-exe.yml` builds the Windows `.exe` on Node 20 and publishes a GitHub Release on every push to `main`. No lint, no tests in CI.
 
-## 9. Hotspots (to confirm with `npm run metrics`)
+## 9. Hotspots (confirmed by `npm run metrics`)
 
 1. `App.jsx` → `handleSuccessHit` (~360 lines, game rules mixed with UI state and sounds).
 2. `SkillCard.jsx`: 6 mini-games in one component, `challengeType` branches in the JSX, its own audio and timers.

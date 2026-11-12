@@ -36,6 +36,7 @@ npm ci
 | Production build (web) | `npm run build` | Output in `dist/` |
 | Preview the production build | `npm run preview` | Serves `dist/` |
 | Lint | `npm run lint` | ESLint |
+| Code health metrics | `npm run metrics` | Writes `docs/metrics/latest.md`, compared with the baseline. See [`docs/metrics/README.md`](docs/metrics/README.md) |
 
 The microphone is used by the Reading mini-game. Your OS will ask for microphone permission the first time. See [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md).
 
