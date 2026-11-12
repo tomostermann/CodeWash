@@ -1,0 +1,100 @@
+# Level Up RPG
+
+Educational game for children: each skill (Reading, Math, Writing, Cleaning, Memory, Patterns) is a mini-game where you beat mobs and bosses by answering challenges. It runs in the browser or as a desktop app (Electron).
+
+![Main menu](screenshots/image1.png)
+
+This repository is the **CodeWash** project: a legacy, vibe-coded codebase that we are stabilizing and cleaning up. The untouched original version is tagged `legacy-baseline`.
+
+## Prerequisites
+
+| Tool | Version | Check |
+|---|---|---|
+| Node.js | 20.19 or newer (24 recommended, see `.nvmrc`) | `node -v` |
+| npm | comes with Node | `npm -v` |
+
+With [nvm](https://github.com/nvm-sh/nvm), `nvm use` picks the right version from `.nvmrc`.
+
+Tested on macOS (Apple Silicon) with Node 24.15 and npm 11.16.
+
+## Install
+
+```bash
+nvm use
+npm ci
+```
+
+`npm ci` installs the exact versions from `package-lock.json`. Use it instead of `npm install` so everybody runs the same dependencies.
+
+## Run
+
+| Goal | Command | Notes |
+|---|---|---|
+| Play in the browser (development) | `npm run dev` | Opens on http://localhost:5173, hot reload |
+| Play in the desktop app (development) | `npm run electron:watch` | Starts Vite and opens Electron on it, hot reload. Close the window to stop both |
+| Play the built desktop app | `npm run electron:dev` | Builds to `dist/` then opens Electron on it. No hot reload: rerun after each change |
+| Production build (web) | `npm run build` | Output in `dist/` |
+| Preview the production build | `npm run preview` | Serves `dist/` |
+| Lint | `npm run lint` | ESLint |
+
+The microphone is used by the Reading mini-game. Your OS will ask for microphone permission the first time. See [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md).
+
+## Build the desktop app
+
+### Windows (the target platform)
+
+The game is shipped as a portable Windows executable, `LevelUpRPG-Portable.exe`. It **cannot be built from a Mac or Linux machine** here: electron-builder needs Wine to finish the Windows build, and its Wine does not run on Apple Silicon.
+
+The Windows build is done by GitHub Actions ([.github/workflows/build-exe.yml](.github/workflows/build-exe.yml)) on a Windows runner:
+
+- it runs on every push to `main`, or by hand from the **Actions** tab (**Run workflow**);
+- the `.exe` is available as the `LevelUpRPG-Windows-Portable` artifact of the run.
+
+> ⚠️ Every push to `main` also publishes a new public GitHub Release (`v<run number>`). See Known issues.
+
+### macOS (local check)
+
+To check that packaging works on your machine without Windows:
+
+```bash
+npm run build
+npx electron-builder --mac --dir
+```
+
+The app is created in `release/mac-arm64/Level Up RPG.app` (unsigned, about 530 MB).
+
+## Project structure
+
+```txt
+src/
+├── App.jsx            # Main component: state, profiles, battles, menu (1 500 lines)
+├── main.jsx           # React entry point
+├── components/        # Skill cards (mini-games), drawers, modals, UI
+├── constants/         # Game data, themes, achievements, asset paths
+└── utils/             # Game logic, sounds, achievements
+public/assets/         # Images, sounds, themes
+electron/main.cjs      # Electron window
+scripts/               # Developer scripts (electron:watch)
+docs/                  # Documentation
+```
+
+## Known issues
+
+Found while launching the original project. Each one is tracked as a GitHub issue and will go into the technical debt register (`docs/DEBT.md`).
+
+- **UI and mob sounds never play.** The code loads `assets/sounds/ui/click.wav` and `assets/sounds/mob/<mob>/hurt.wav`, but the files are in `assets/sounds/ui/ui/` and `assets/sounds/mob/mob/<mob>/`. Only the background music works.
+- **Errors on first launch.** With no save yet, the console shows `Failed to parse theme` and `Failed to parse stats`. They are caught and harmless, but they hide real errors.
+- **Very heavy music files.** The 6 background tracks are uncompressed `.wav`, up to 50 MB each (about 200 MB in total). They slow down cloning, building and startup.
+- **No Content-Security-Policy.** Electron prints a security warning in development.
+- **`electron/` is not linted.** It is excluded in `eslint.config.js`.
+- **The Windows workflow publishes a release on every push to `main`.**
+- **Speech recognition in Electron is unverified.** The microphone doc says it works in the `.exe`, but Chromium's speech recognition usually needs Google services that Electron does not provide.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `npm ci` fails on engine version | Run `nvm use` (or install Node 20.19+) |
+| `wine64: bad CPU type in executable` | You tried a Windows build on a Mac: use the GitHub Actions workflow instead |
+| Port 5173 already in use | Stop the other dev server, or run `npm run dev -- --port 5174` |
+| Microphone does nothing | Check the OS microphone permission for your browser / Electron |
