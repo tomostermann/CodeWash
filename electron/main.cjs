@@ -16,8 +16,14 @@ function createWindow() {
     autoHideMenuBar: true,
   });
 
-  // Load the built game
-  mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+  // In development (npm run electron:watch), load the Vite dev server for hot reload.
+  // Otherwise, load the built game from dist/.
+  const devServerArg = process.argv.find((arg) => arg.startsWith('--dev-server='));
+  if (devServerArg) {
+    mainWindow.loadURL(devServerArg.slice('--dev-server='.length));
+  } else {
+    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+  }
 
   // Prevent opening developer tools in production for a cleaner experience
   if (app.isPackaged) {

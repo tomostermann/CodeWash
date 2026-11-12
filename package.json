@@ -4,11 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "main": "electron/main.cjs",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "electron:watch": "node scripts/electron-watch.mjs",
     "electron:dev": "npm run build && electron .",
     "electron:build": "npm run build && electron-builder"
   },
