@@ -14,7 +14,10 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 ### DEBT-G-00: short title
 - **Where**: `path/file.js:line`
 - **Category**: bug | security | performance | maintainability | testability | dead code | tooling | legal | docs
-- **Severity**: high | medium | low
+- **Severity**: high | medium | low   (= impact)
+- **Likelihood**: high | medium | low
+- **Risk**: impact × likelihood, from 1 to 9
+- **Priority**: P1 | P2 | P3
 - **Effort**: S (< 1 h) | M (< 1 day) | L (more)
 - **Impact**: what the player or the team actually suffers
 - **Evidence**: how to see it (steps, grep, metric)
@@ -31,31 +34,110 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 | medium | Wrong behavior in some cases, or blocks testing/refactoring |
 | low | Cost to read or maintain, no visible effect for the player |
 
+### Likelihood scale
+
+How likely the item hurts players or the team **during the project** (until 27 Nov) if we leave it as is.
+
+| Likelihood | Meaning |
+|---|---|
+| high | Already happening, or certain to be hit by the planned work (features, refactoring) |
+| medium | Happens in some flows or depends on something not verified yet |
+| low | Only if someone touches that code, which nothing planned requires |
+
+### Risk and priority
+
+Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follows the risk: **P1** for 6–9, **P2** for 3–4, **P3** for 1–2. Effort does not change the priority; it only orders items inside a phase of the [attack plan](#attack-plan).
+
 ## Summary
 
-| ID | Title | Category | Severity | Effort | Issue | Status |
-|---|---|---|---|---|---|---|
-| DEBT-G-01 | UI and mob sounds never play | bug | high | S | #1 | open |
-| DEBT-G-02 | BGM `.wav` files are too heavy | performance | medium | M | #3 | open |
-| DEBT-G-03 | Speech recognition unverified in Electron | bug | high | M | #7 | open |
-| DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | S | #9 | open |
-| DEBT-G-05 | 3 of 4 themes have missing images | bug | high | S | #10 | open |
-| DEBT-G-06 | Mob sound mapping incomplete | bug | low | S | #11 | open |
-| DEBT-G-07 | Missing assets fail silently | maintainability | medium | S | #12 | open |
-| DEBT-G-08 | 32 asset paths point to files that do not exist | tooling | medium | S | #13 | open |
-| DEBT-G-09 | `SkillCard` holds every mini-game | maintainability | high | L | #14 | open |
-| DEBT-G-10 | `SkillCard` timers are never cleared | bug | medium | M | #15 | open |
-| DEBT-G-11 | `SkillCard` plays audio without `soundManager` | maintainability | low | S | #16 | open |
-| DEBT-G-12 | Randomness cannot be controlled in game rules | testability | medium | M | #17 | open |
-| DEBT-G-13 | `gameData.jsx` mixes content, assets and config | maintainability | medium | M | #18 | open |
-| DEBT-G-14 | Dead code in the Jeu zone | dead code | low | S | #19 | open |
-| DEBT-G-15 | `PhantomEvent` reads clock and storage directly | testability | low | S | #20 | open |
-| DEBT-G-16 | Origin and license of game assets undocumented | legal | medium | M | #21 | open |
-| DEBT-P-01 | Errors swallowed on first launch | bug | low | S | #2 | open |
-| DEBT-P-02 | No Content-Security-Policy in Electron | security | medium | S | #4 | open |
-| DEBT-P-03 | `electron/` excluded from lint | tooling | low | S | #5 | open |
-| DEBT-P-04 | Public release on every push to `main` | tooling | medium | S | #6 | open |
-| DEBT-P-05 | CI on Node 20, project on Node 24 | tooling | low | S | #8 | open |
+| ID | Title | Category | Impact | Likelihood | Risk | Priority | Effort | Issue | Status |
+|---|---|---|---|---|---:|---|---|---|---|
+| DEBT-G-01 | UI and mob sounds never play | bug | high | high | 9 | P1 | S | #1 | open |
+| DEBT-G-02 | BGM `.wav` files are too heavy | performance | medium | high | 6 | P1 | M | #3 | open |
+| DEBT-G-03 | Speech recognition unverified in Electron | bug | high | medium | 6 | P1 | M | #7 | open |
+| DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | high | 6 | P1 | S | #9 | open |
+| DEBT-G-05 | 3 of 4 themes have missing images | bug | high | high | 9 | P1 | S | #10 | open |
+| DEBT-G-06 | Mob sound mapping incomplete | bug | low | high | 3 | P2 | S | #11 | open |
+| DEBT-G-07 | Missing assets fail silently | maintainability | medium | high | 6 | P1 | S | #12 | open |
+| DEBT-G-08 | 32 asset paths point to files that do not exist | tooling | medium | high | 6 | P1 | S | #13 | open |
+| DEBT-G-09 | `SkillCard` holds every mini-game | maintainability | high | high | 9 | P1 | L | #14 | open |
+| DEBT-G-10 | `SkillCard` timers are never cleared | bug | medium | medium | 4 | P2 | M | #15 | open |
+| DEBT-G-11 | `SkillCard` plays audio without `soundManager` | maintainability | low | medium | 2 | P3 | S | #16 | open |
+| DEBT-G-12 | Randomness cannot be controlled in game rules | testability | medium | high | 6 | P1 | M | #17 | open |
+| DEBT-G-13 | `gameData.jsx` mixes content, assets and config | maintainability | medium | high | 6 | P1 | M | #18 | open |
+| DEBT-G-14 | Dead code in the Jeu zone | dead code | low | low | 1 | P3 | S | #19 | open |
+| DEBT-G-15 | `PhantomEvent` reads clock and storage directly | testability | low | low | 1 | P3 | S | #20 | open |
+| DEBT-G-16 | Origin and license of game assets undocumented | legal | medium | medium | 4 | P2 | M | #21 | open |
+| DEBT-P-01 | Errors swallowed on first launch | bug | low | high | 3 | P2 | S | #2 | open |
+| DEBT-P-02 | No Content-Security-Policy in Electron | security | medium | low | 2 | P3 | S | #4 | open |
+| DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | open |
+| DEBT-P-04 | Public release on every push to `main` | tooling | medium | high | 6 | P1 | S | #6 | open |
+| DEBT-P-05 | CI on Node 20, project on Node 24 | tooling | low | medium | 2 | P3 | S | #8 | open |
+
+## Risk matrix
+
+Impact (rows) × likelihood (columns). Top right = treat first.
+
+| Impact ↓ / Likelihood → | low | medium | high |
+|---|---|---|---|
+| **high** | | G-03 | **G-01, G-05, G-09** (+ profile switch bug, to confirm) |
+| **medium** | P-02 | G-10, G-16 | G-02, G-04, G-07, G-08, G-12, G-13, P-04 |
+| **low** | G-14, G-15 | G-11, P-03, P-05 | G-06, P-01 |
+
+Reading it:
+
+- **Top right (risk 9)**: two bugs every player sees today (no sounds, broken themes) and `SkillCard`, which every game change and the Trivia feature have to go through.
+- **Medium × high (risk 6)**: mostly what blocks the safety net (no way to control randomness, no asset check, errors swallowed) and the 241 MB build. P-04 is here because every merge on `main` publishes a public release.
+- **Bottom left**: dead code and testability of rarely touched code. Cheap, but nothing breaks if it waits.
+- The Plateforme "to triage" items are not rated yet; the profile switch bug (stats written into the wrong profile) is placed provisionally because it would be data loss.
+
+## Attack plan
+
+The order follows the protocol: freeze behavior with tests, isolate I/O, then treat hotspots, then finish. Inside a phase, P1 before P2, cheap before expensive.
+
+### Phase 0: stop the bleeding (12–13 Nov)
+
+| Item | Why now |
+|---|---|
+| P-04 | One-line workflow change; until then every merge to `main` publishes a public release. |
+| P-05 | Same file, same PR. |
+| G-08 (asset existence test) | First test of the suite. Cheap, no refactoring needed, and it proves G-01, G-04, G-05 and G-06 automatically. |
+
+### Phase 1: pre-wash, characterization tests (13–16 Nov)
+
+Freeze what works before touching it. The critical flows, picked from the matrix and the metrics:
+
+1. **Battle loop**: answer → damage → mob HP → kill → XP → level up → badges (`handleSuccessHit`, `gameUtils` formulas). Highest complexity in `App.jsx`, and every game feeds into it.
+2. **Persistence and profiles**: load, save, switch, reset (`App.jsx` loaders). Data loss risk, and the profile switch bug.
+3. **Challenge generation per game**: math, reading, writing (`gameUtils`, `generateChallenge`). Tested on ranges and shapes until randomness is injectable (G-12).
+4. **Mini-games in `SkillCard`**: memory, Simon, writing, with fake timers. Needed before splitting `SkillCard` (G-09).
+
+The pure formulas in `gameUtils.js` (damage, HP, XP) come first: no mocks needed.
+
+### Phase 2: directed jet, separate rules from I/O (16–18 Nov)
+
+| Item | What |
+|---|---|
+| G-12, G-15 | Clock, random and storage adapters (Imran), injected into `gameUtils` and `PhantomEvent`. |
+| G-07, G-11, G-03 | Audio and speech adapters (Tom): one way to play sounds, dev-mode warnings, speech checked in Electron with a fallback if needed. |
+| G-01, G-04, G-05, G-06 | Quick fixes, now covered by the asset test: move sound folders, fix memory sounds, add the missing theme images. Visible for the mid-term demo. |
+
+### Phase 3: hotspots (18–24 Nov), together with the features
+
+| Item | Linked feature |
+|---|---|
+| G-09, G-10 | Split `SkillCard` into `src/games/<game>/` with a registry, clear timers on the way. Trivia is then one new game. |
+| G-13 | Split `gameData.jsx`; themes move to `src/themes/` with a contract test. New themes plug into it. |
+| `App.jsx` (Plateforme triage) | Extract battle and persistence logic from `App.jsx` (Imran). Needed for translation. |
+| G-02 | Compress the BGM; measured with `npm run metrics`. Part of Improve performance. |
+
+### Phase 4: finishing (25–27 Nov)
+
+G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; final `npm run metrics` against the baseline; this register becomes the list of residual debt for the next team.
+
+### What we accept to leave
+
+`GlobalStyles.jsx` (1,217-line CSS string) works and nothing planned touches it: kept as known debt unless a feature needs it.
 
 ---
 
@@ -69,6 +151,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/utils/soundManager.js:17-26` (`UI_SOUNDS`), `:248-285` (`playMobHurt`, `playMobDeath`, `playMobSay`)
 - **Category**: bug
 - **Severity**: high
+- **Likelihood**: high
+- **Risk**: 9 (high × high)
+- **Priority**: P1
 - **Effort**: S
 - **Impact**: no click, hit, fail, level-up, death, notification or mob sound in the whole game. Only the BGM and the Simon notes work.
 - **Evidence**: the code loads `assets/sounds/ui/<name>.wav` and `assets/sounds/mob/<mob>/<sound>.wav`; the files are in `public/assets/sounds/ui/ui/` and `public/assets/sounds/mob/mob/<mob>/`. The 8 UI paths all fail the existence check (see DEBT-G-08). Already broken in the original archive.
@@ -80,6 +165,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/App.jsx:999-1101` (`startVoiceListener`), `docs/MICROPHONE_FEATURE.md`
 - **Category**: bug
 - **Severity**: high (the Reading skill is unplayable without it)
+- **Likelihood**: medium
+- **Risk**: 6 (high × medium)
+- **Priority**: P1
 - **Effort**: M
 - **Impact**: the Reading skill is answered by voice only. `docs/MICROPHONE_FEATURE.md` says it works in the desktop app; nobody checked.
 - **Evidence**: to do. Expected risk: `webkitSpeechRecognition` exists in Electron's Chromium but relies on Google's online speech service, which Electron builds do not ship keys for; it usually ends with a `network` error. Also needs microphone permission handling in `electron/main.cjs` (Imran's zone).
@@ -91,6 +179,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/constants/gameData.jsx:4` (`BASE_ASSETS.audio`), used in `src/components/skills/SkillCard.jsx:228, 338, 374, 409, 417`
 - **Category**: bug
 - **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
 - **Effort**: S
 - **Impact**: no sound when the player finds or misses a pair.
 - **Evidence**: `BASE_ASSETS.audio` lists 10 files (`assets/sounds/match_success.wav`, `mismatch.wav`, `click.wav`, `bgm_1.wav`…); none exists. Only `match` and `mismatch` are used.
@@ -102,6 +193,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/constants/gameData.jsx:175-213` (`THEME_CONFIG`)
 - **Category**: bug
 - **Severity**: high (Thèmes is one of our 4 features)
+- **Likelihood**: high
+- **Risk**: 9 (high × high)
+- **Priority**: P1
 - **Effort**: S
 - **Impact**: with the K-pop, Pokémon or Spy theme, the memory card backs show the 📦 placeholder; the Spy theme also has no logo.
 - **Evidence**: `assets/themes/kpop_memorycard.jpg`, `pokemon_memorycard.jpg`, `spy_memorycard.jpg` and `spy_logo.png` do not exist in `public/assets/themes/`. Only Minecraft is complete.
@@ -113,6 +207,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/utils/soundManager.js:29-81` (`MOB_FOLDER_MAP`)
 - **Category**: bug
 - **Severity**: low (hidden by DEBT-G-01 today)
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
 - **Effort**: S
 - **Impact**: once DEBT-G-01 is fixed, some mobs stay silent.
 - **Evidence**: mapped but no folder on disk: Witch, Warden, Creaking. Mobs in `gameData` with no mapping: Bogged, Breeze, Parched, Herobrine. 9 folders on disk never used: husk, illusionist, silverfish, stray, vex, vindicator, zoglin, zombie_villager, zombified_piglin.
@@ -124,6 +221,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/components/skills/SkillCard.jsx:260-421`, e.g. `playSequence` at `:297-317`
 - **Category**: bug
 - **Severity**: medium
+- **Likelihood**: medium
+- **Risk**: 4 (medium × medium)
+- **Priority**: P2
 - **Effort**: M
 - **Impact**: closing a battle during the Simon sequence or a memory flip lets the timers keep running: notes keep playing and state updates hit an unmounted or reset card.
 - **Evidence**: 14 `setTimeout` in `SkillCard`, 0 `clearTimeout`, no cleanup returned from effects. `PhantomEvent.jsx` does it right (`:105-110`). To reproduce: start Patterns, close the battle while the sequence plays.
@@ -137,6 +237,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/utils/soundManager.js:127, 136, 185, 255, 269, 283` and `SkillCard.jsx` (`.play().catch(() => {})`), `src/components/ui/SafeImage.jsx:8-17`
 - **Category**: maintainability
 - **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
 - **Effort**: S
 - **Impact**: this is why DEBT-G-01, G-04 and G-05 went unnoticed: a broken sound does nothing, a broken image becomes a 📦 box, nothing is logged.
 - **Evidence**: every `play()` ends with an empty `catch`; `SafeImage` swallows `onError`.
@@ -148,6 +251,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/constants/gameData.jsx` (14), `src/constants/assets.js` (10), `src/utils/soundManager.js` (8)
 - **Category**: tooling
 - **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
 - **Effort**: S
 - **Impact**: root check missing behind DEBT-G-01, G-04, G-05. Nothing prevents a new broken path.
 - **Evidence**: script that extracts every `'assets/…'` string in `src/` (248 static paths) and checks `public/`: 32 missing. Paths built with templates (`${folder}`) are not covered.
@@ -159,6 +265,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/components/skills/SkillCard.jsx:65-778`
 - **Category**: maintainability
 - **Severity**: high (blocks the Trivia feature)
+- **Likelihood**: high
+- **Risk**: 9 (high × high)
+- **Priority**: P1
 - **Effort**: L
 - **Impact**: one component of 611 lines with complexity 107 (the worst in the project) renders the card and runs Simon, Memory, Writing, Reading, Math and Cleaning, with `challengeType` branches in the JSX and 21 props. Adding Trivia means adding branches to it.
 - **Evidence**: `docs/metrics/baseline.md` (most complex and longest functions). `generateChallenge` in `App.jsx:383-420` duplicates the same `type ===` chain.
@@ -170,6 +279,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/components/skills/SkillCard.jsx:102, 228, 338, 374, 409, 417`
 - **Category**: maintainability
 - **Severity**: low
+- **Likelihood**: medium
+- **Risk**: 2 (low × medium)
+- **Priority**: P3
 - **Effort**: S
 - **Impact**: 6 `new Audio()` calls duplicate `soundManager`'s job (volume, error handling). Any change to audio (adapter, mute, preload) has to be done twice.
 - **Evidence**: `grep -n "new Audio" src/components/skills/SkillCard.jsx`
@@ -181,6 +293,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/utils/gameUtils.js` (23 `Math.random`), `SkillCard.jsx` (5), `PhantomEvent.jsx` (3), `mobDisplayUtils.js` (1), `soundManager.js` (1)
 - **Category**: testability
 - **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
 - **Effort**: M
 - **Impact**: `generateMathProblem`, `getReadingWord`, `getWordForDifficulty`, mob picking cannot be tested with fixed inputs; tests can only check shapes and ranges.
 - **Evidence**: `docs/metrics/baseline.md`, side effects table. The damage/HP/XP formulas (`gameUtils.js:93-165`) are already pure and testable as is.
@@ -192,6 +307,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/constants/gameData.jsx` (416 lines)
 - **Category**: maintainability
 - **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
 - **Effort**: M
 - **Impact**: mobs, word lists, difficulty tables, asset paths, themes and skill definitions live in one file imported by 8 modules (highest fan-in). Adding a theme or a game touches it. It is `.jsx` but holds no JSX.
 - **Evidence**: `docs/metrics/baseline.md`, dependencies section.
@@ -203,6 +321,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/constants/assets.js` (whole file), exports `generateMobWithAura` (`mobDisplayUtils.js:32`), `getItemsForLength` (`gameUtils.js:321`), `WRITING_ITEMS_BY_LENGTH`, `MOB_KEYS`, `formatDisplayName` (`gameData.jsx`), `UI_SOUND_NAMES`, `playMobSay` (`soundManager.js`), 8 unused keys of `BASE_ASSETS.audio`
 - **Category**: dead code
 - **Severity**: low
+- **Likelihood**: low
+- **Risk**: 1 (low × low)
+- **Priority**: P3
 - **Effort**: S
 - **Impact**: noise when reading; `assets.js` alone holds 10 of the 32 broken paths.
 - **Evidence**: `madge` orphans in `docs/metrics/baseline.md`; `grep` for each export.
@@ -214,6 +335,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/components/PhantomEvent.jsx:21-55`
 - **Category**: testability
 - **Severity**: low
+- **Likelihood**: low
+- **Risk**: 1 (low × low)
+- **Priority**: P3
 - **Effort**: S
 - **Impact**: the cooldown (`phantomEvent_lastSpawn_v1`) cannot be tested without waiting real minutes or mocking globals.
 - **Evidence**: `Date.now()` ×2, `localStorage` ×2, `Math.random()` ×3.
@@ -227,6 +351,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `public/assets/sounds/bgm/`
 - **Category**: performance
 - **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
 - **Effort**: M
 - **Impact**: 6 tracks = 190 MB (the 4 biggest are 164 MB), so `dist/` is 241 MB, the `.git` about 205 MB and the installer is huge. JS is only 99 KB gzip.
 - **Evidence**: `docs/metrics/baseline.md`, build and assets section.
@@ -238,6 +365,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `public/assets/` (mobs, items, themes, sounds), names in `gameData.jsx`
 - **Category**: legal
 - **Severity**: medium
+- **Likelihood**: medium
+- **Risk**: 4 (medium × medium)
+- **Priority**: P2
 - **Effort**: M
 - **Impact**: the game uses names and images from existing franchises (Minecraft mobs and blocks, Pokémon and K-pop themes) and sounds of unknown origin, and `build-exe.yml` publishes it as a public release. Nobody knows what may be redistributed.
 - **Evidence**: no `LICENSE`, no credits file, no source for any asset.
@@ -261,6 +391,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `src/App.jsx:172-200`
 - **Category**: bug
 - **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
 - **Effort**: S
 - **Impact**: `Failed to parse theme` / `Failed to parse stats` warnings on a clean install; `JSON.parse(null)` is relied on to fall back to defaults.
 - **Evidence**: clear `localStorage`, launch, read the console.
@@ -272,6 +405,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `electron/main.cjs`, `index.html`
 - **Category**: security
 - **Severity**: medium
+- **Likelihood**: low
+- **Risk**: 2 (medium × low)
+- **Priority**: P3
 - **Effort**: S
 - **Impact**: Electron warns about it; any injected script would run without restriction.
 - **Evidence**: TODO
@@ -283,6 +419,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `eslint.config.js`
 - **Category**: tooling
 - **Severity**: low
+- **Likelihood**: medium
+- **Risk**: 2 (low × medium)
+- **Priority**: P3
 - **Effort**: S
 - **Impact**: the main process is never checked.
 - **Evidence**: TODO
@@ -294,6 +433,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `.github/workflows/build-exe.yml`
 - **Category**: tooling
 - **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
 - **Effort**: S
 - **Impact**: every merge publishes a public GitHub Release.
 - **Evidence**: TODO
@@ -305,6 +447,9 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Where**: `.github/workflows/build-exe.yml`, `.nvmrc`
 - **Category**: tooling
 - **Severity**: low
+- **Likelihood**: medium
+- **Risk**: 2 (low × medium)
+- **Priority**: P3
 - **Effort**: S
 - **Impact**: CI does not build with the same Node as the team.
 - **Evidence**: TODO
