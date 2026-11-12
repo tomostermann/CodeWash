@@ -38,19 +38,19 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 | DEBT-G-01 | UI and mob sounds never play | bug | high | S | #1 | open |
 | DEBT-G-02 | BGM `.wav` files are too heavy | performance | medium | M | #3 | open |
 | DEBT-G-03 | Speech recognition unverified in Electron | bug | high | M | #7 | open |
-| DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | S | | open |
-| DEBT-G-05 | 3 of 4 themes have missing images | bug | high | S | | open |
-| DEBT-G-06 | Mob sound mapping incomplete | bug | low | S | | open |
-| DEBT-G-07 | Missing assets fail silently | maintainability | medium | S | | open |
-| DEBT-G-08 | 32 asset paths point to files that do not exist | tooling | medium | S | | open |
-| DEBT-G-09 | `SkillCard` holds every mini-game | maintainability | high | L | | open |
-| DEBT-G-10 | `SkillCard` timers are never cleared | bug | medium | M | | open |
-| DEBT-G-11 | `SkillCard` plays audio without `soundManager` | maintainability | low | S | | open |
-| DEBT-G-12 | Randomness cannot be controlled in game rules | testability | medium | M | | open |
-| DEBT-G-13 | `gameData.jsx` mixes content, assets and config | maintainability | medium | M | | open |
-| DEBT-G-14 | Dead code in the Jeu zone | dead code | low | S | | open |
-| DEBT-G-15 | `PhantomEvent` reads clock and storage directly | testability | low | S | | open |
-| DEBT-G-16 | Origin and license of game assets undocumented | legal | medium | M | | open |
+| DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | S | #9 | open |
+| DEBT-G-05 | 3 of 4 themes have missing images | bug | high | S | #10 | open |
+| DEBT-G-06 | Mob sound mapping incomplete | bug | low | S | #11 | open |
+| DEBT-G-07 | Missing assets fail silently | maintainability | medium | S | #12 | open |
+| DEBT-G-08 | 32 asset paths point to files that do not exist | tooling | medium | S | #13 | open |
+| DEBT-G-09 | `SkillCard` holds every mini-game | maintainability | high | L | #14 | open |
+| DEBT-G-10 | `SkillCard` timers are never cleared | bug | medium | M | #15 | open |
+| DEBT-G-11 | `SkillCard` plays audio without `soundManager` | maintainability | low | S | #16 | open |
+| DEBT-G-12 | Randomness cannot be controlled in game rules | testability | medium | M | #17 | open |
+| DEBT-G-13 | `gameData.jsx` mixes content, assets and config | maintainability | medium | M | #18 | open |
+| DEBT-G-14 | Dead code in the Jeu zone | dead code | low | S | #19 | open |
+| DEBT-G-15 | `PhantomEvent` reads clock and storage directly | testability | low | S | #20 | open |
+| DEBT-G-16 | Origin and license of game assets undocumented | legal | medium | M | #21 | open |
 | DEBT-P-01 | Errors swallowed on first launch | bug | low | S | #2 | open |
 | DEBT-P-02 | No Content-Security-Policy in Electron | security | medium | S | #4 | open |
 | DEBT-P-03 | `electron/` excluded from lint | tooling | low | S | #5 | open |
@@ -95,7 +95,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: no sound when the player finds or misses a pair.
 - **Evidence**: `BASE_ASSETS.audio` lists 10 files (`assets/sounds/match_success.wav`, `mismatch.wav`, `click.wav`, `bgm_1.wav`…); none exists. Only `match` and `mismatch` are used.
 - **Plan**: covered by the asset existence test (DEBT-G-08). Fix: point `match`/`mismatch` to real sounds (e.g. `ui/successful_hit.wav`, `ui/fail.wav`) through `soundManager`, delete the 8 unused keys.
-- **Issue**:
+- **Issue**: #9
 - **Status**: open
 
 #### DEBT-G-05: 3 of 4 themes have missing images
@@ -106,7 +106,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: with the K-pop, Pokémon or Spy theme, the memory card backs show the 📦 placeholder; the Spy theme also has no logo.
 - **Evidence**: `assets/themes/kpop_memorycard.jpg`, `pokemon_memorycard.jpg`, `spy_memorycard.jpg` and `spy_logo.png` do not exist in `public/assets/themes/`. Only Minecraft is complete.
 - **Plan**: asset existence test (DEBT-G-08) per theme, then a theme contract test (every theme has the same keys and existing files) before adding new themes.
-- **Issue**:
+- **Issue**: #10
 - **Status**: open
 
 #### DEBT-G-06: Mob sound mapping incomplete
@@ -117,7 +117,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: once DEBT-G-01 is fixed, some mobs stay silent.
 - **Evidence**: mapped but no folder on disk: Witch, Warden, Creaking. Mobs in `gameData` with no mapping: Bogged, Breeze, Parched, Herobrine. 9 folders on disk never used: husk, illusionist, silverfish, stray, vex, vindicator, zoglin, zombie_villager, zombified_piglin.
 - **Plan**: test that every mob in `HOSTILE_MOBS`, `BOSS_MOBS`, `MINIBOSS_MOBS` has a sound folder or is explicitly listed as silent.
-- **Issue**:
+- **Issue**: #11
 - **Status**: open
 
 #### DEBT-G-10: `SkillCard` timers are never cleared
@@ -128,7 +128,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: closing a battle during the Simon sequence or a memory flip lets the timers keep running: notes keep playing and state updates hit an unmounted or reset card.
 - **Evidence**: 14 `setTimeout` in `SkillCard`, 0 `clearTimeout`, no cleanup returned from effects. `PhantomEvent.jsx` does it right (`:105-110`). To reproduce: start Patterns, close the battle while the sequence plays.
 - **Plan**: characterization test with fake timers (Vitest) that unmounts mid-sequence and asserts no more notes; then keep timer ids in a ref and clear them on unmount/end.
-- **Issue**:
+- **Issue**: #15
 - **Status**: open
 
 ### Code that slows us down
@@ -141,7 +141,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: this is why DEBT-G-01, G-04 and G-05 went unnoticed: a broken sound does nothing, a broken image becomes a 📦 box, nothing is logged.
 - **Evidence**: every `play()` ends with an empty `catch`; `SafeImage` swallows `onError`.
 - **Plan**: in development, log the failing path once (`console.warn` behind `import.meta.env.DEV`). Keep the silent fallback for players.
-- **Issue**:
+- **Issue**: #12
 - **Status**: open
 
 #### DEBT-G-08: 32 asset paths point to files that do not exist
@@ -152,7 +152,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: root check missing behind DEBT-G-01, G-04, G-05. Nothing prevents a new broken path.
 - **Evidence**: script that extracts every `'assets/…'` string in `src/` (248 static paths) and checks `public/`: 32 missing. Paths built with templates (`${folder}`) are not covered.
 - **Plan**: turn it into a Vitest test (`assets.test.js`) that runs in CI. Later: build paths from one `assetPath()` helper so template paths are checked too.
-- **Issue**:
+- **Issue**: #13
 - **Status**: open
 
 #### DEBT-G-09: `SkillCard` holds every mini-game
@@ -163,7 +163,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: one component of 611 lines with complexity 107 (the worst in the project) renders the card and runs Simon, Memory, Writing, Reading, Math and Cleaning, with `challengeType` branches in the JSX and 21 props. Adding Trivia means adding branches to it.
 - **Evidence**: `docs/metrics/baseline.md` (most complex and longest functions). `generateChallenge` in `App.jsx:383-420` duplicates the same `type ===` chain.
 - **Plan**: characterization tests per mini-game first; then one component per game in `src/games/<game>/` behind a common interface (`{ challenge, onAnswer, difficulty }`) and a registry `{ math: MathGame, … }` that `SkillCard` and `generateChallenge` both use. Trivia becomes one new entry.
-- **Issue**:
+- **Issue**: #14
 - **Status**: open
 
 #### DEBT-G-11: `SkillCard` plays audio without `soundManager`
@@ -174,7 +174,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: 6 `new Audio()` calls duplicate `soundManager`'s job (volume, error handling). Any change to audio (adapter, mute, preload) has to be done twice.
 - **Evidence**: `grep -n "new Audio" src/components/skills/SkillCard.jsx`
 - **Plan**: add `playAxolotlNote`, `playMatch`, `playMismatch` to `soundManager`; done as part of the audio adapter.
-- **Issue**:
+- **Issue**: #16
 - **Status**: open
 
 #### DEBT-G-12: Randomness cannot be controlled in game rules
@@ -185,7 +185,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: `generateMathProblem`, `getReadingWord`, `getWordForDifficulty`, mob picking cannot be tested with fixed inputs; tests can only check shapes and ranges.
 - **Evidence**: `docs/metrics/baseline.md`, side effects table. The damage/HP/XP formulas (`gameUtils.js:93-165`) are already pure and testable as is.
 - **Plan**: test the pure formulas now; pass a `random` function (default `Math.random`) to the generators, using the random adapter from Imran's task "Adapters horloge, aléatoire".
-- **Issue**:
+- **Issue**: #17
 - **Status**: open
 
 #### DEBT-G-13: `gameData.jsx` mixes content, assets and config
@@ -196,7 +196,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: mobs, word lists, difficulty tables, asset paths, themes and skill definitions live in one file imported by 8 modules (highest fan-in). Adding a theme or a game touches it. It is `.jsx` but holds no JSX.
 - **Evidence**: `docs/metrics/baseline.md`, dependencies section.
 - **Plan**: split into `src/themes/` (one file per theme + contract), `src/games/*/content`, `src/constants/mobs.js`. Done together with the theme feature.
-- **Issue**:
+- **Issue**: #18
 - **Status**: open
 
 #### DEBT-G-14: Dead code in the Jeu zone
@@ -207,7 +207,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: noise when reading; `assets.js` alone holds 10 of the 32 broken paths.
 - **Evidence**: `madge` orphans in `docs/metrics/baseline.md`; `grep` for each export.
 - **Plan**: delete after the characterization tests are green; keep `playMobSay` only if a feature uses it.
-- **Issue**:
+- **Issue**: #19
 - **Status**: open
 
 #### DEBT-G-15: `PhantomEvent` reads clock and storage directly
@@ -218,7 +218,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: the cooldown (`phantomEvent_lastSpawn_v1`) cannot be tested without waiting real minutes or mocking globals.
 - **Evidence**: `Date.now()` ×2, `localStorage` ×2, `Math.random()` ×3.
 - **Plan**: use the clock, storage and random adapters once Imran's task lands.
-- **Issue**:
+- **Issue**: #20
 - **Status**: open
 
 ### Weight and risk
@@ -242,7 +242,7 @@ Every known problem in the legacy code, before anything is fixed. Code map: [`ar
 - **Impact**: the game uses names and images from existing franchises (Minecraft mobs and blocks, Pokémon and K-pop themes) and sounds of unknown origin, and `build-exe.yml` publishes it as a public release. Nobody knows what may be redistributed.
 - **Evidence**: no `LICENSE`, no credits file, no source for any asset.
 - **Plan**: list assets by origin in `docs/ASSETS.md`; ask the client what they own; replace or remove what cannot be shipped before any public release. New themes we add use original or free-licensed assets only.
-- **Issue**:
+- **Issue**: #21
 - **Status**: open
 
 ### Checked, no problem found
