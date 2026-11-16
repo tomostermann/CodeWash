@@ -78,7 +78,20 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-06 | Legacy code not covered by the format check | tooling | low | low | 1 | P3 | S | # | open |
 | DEBT-P-07 | Windows build has no runner | tooling | medium | high | 6 | P1 | M | # | open |
 | DEBT-P-08 | Vulnerable Electron and build tooling | security | high | medium | 6 | P1 | M | # | open |
-| DEBT-P-09 | Merge on red CI is not technically blocked | tooling | medium | medium | 4 | P2 | S | # | open |
+| DEBT-P-09 | Merge on red CI is not technically blocked | tooling | medium | medium | 4 | P2 | S | # | accepted |
+| DEBT-P-10 | Switching profile overwrites the new profile's stats and cosmetics | bug | high | high | 9 | P1 | S | | tested |
+| DEBT-P-11 | `App.jsx` holds all the state and the battle logic | maintainability | high | high | 9 | P1 | L | | open |
+| DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | | open |
+| DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | | open |
+| DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | | open |
+| DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | | open |
+| DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | | open |
+| DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | | accepted |
+| DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | | open |
+| DEBT-P-19 | Login date logic copied instead of calling `recordLoginDate` | testability | low | high | 3 | P2 | S | | open |
+| DEBT-P-20 | Misleading comment on badge tiers | docs | low | medium | 2 | P3 | S | | open |
+| DEBT-P-21 | Stray comma on profile cards | bug | low | high | 3 | P2 | S | | open |
+| DEBT-P-22 | Icon-only buttons have no accessible name | bug | medium | medium | 4 | P2 | S | | open |
 
 ## Risk matrix
 
@@ -86,16 +99,16 @@ Impact (rows) × likelihood (columns). Top right = treat first.
 
 | Impact ↓ / Likelihood → | low | medium | high |
 |---|---|---|---|
-| **high** | | G-03 | **G-01, G-05, G-09** (+ profile switch bug, to confirm) |
-| **medium** | P-02 | G-10, G-16, G-17 | G-02, G-04, G-07, G-08, G-12, G-13, P-04 |
-| **low** | G-14, G-15 | G-11, G-18, P-03, P-05 | G-06, P-01 |
+| **high** | | G-03, P-08 | **G-01, G-05, G-09, P-10, P-11** |
+| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22 | G-02, G-04, G-07, G-08, G-12, G-13, P-04, P-07, P-12, P-18 |
+| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20 | G-06, P-01, P-14, P-16, P-19, P-21 |
 
 Reading it:
 
 - **Top right (risk 9)**: two bugs every player sees today (no sounds, broken themes) and `SkillCard`, which every game change and the Trivia feature have to go through.
 - **Medium × high (risk 6)**: mostly what blocks the safety net (no way to control randomness, no asset check, errors swallowed) and the 241 MB build. P-04 is here because every merge on `main` publishes a public release.
 - **Bottom left**: dead code and testability of rarely touched code. Cheap, but nothing breaks if it waits.
-- The Plateforme "to triage" items are not rated yet; the profile switch bug (stats written into the wrong profile) is placed provisionally because it would be data loss.
+- Plateforme triage rated on 16 Nov (P-10 to P-22). The profile switch bug is now **P-10**, confirmed by a test: data loss on every switch, so top right. **P-11** (`App.jsx` holds everything) sits there too: every feature goes through it.
 
 ## Attack plan
 
@@ -134,7 +147,7 @@ The pure formulas in `gameUtils.js` (damage, HP, XP) come first: no mocks needed
 |---|---|
 | G-09, G-10 | Split `SkillCard` into `src/games/<game>/` with a registry, clear timers on the way. Trivia is then one new game. |
 | G-13 | Split `gameData.jsx`; themes move to `src/themes/` with a contract test. New themes plug into it. |
-| `App.jsx` (Plateforme triage) | Extract battle and persistence logic from `App.jsx` (Imran). Needed for translation. |
+| P-11, P-12, P-10 | Extract battle and persistence logic from `App.jsx` (Imran). Needed for translation. |
 | G-02 | Compress the BGM; measured with `npm run metrics`. Part of Improve performance. |
 
 ### Phase 4: finishing (25–27 Nov)
@@ -545,24 +558,193 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Effort**: S
 - **Impact**: the CI gates turn red but GitHub still lets anyone merge, push directly to `dev`/`main` or force-push. A red merge already happened once (PR #22, 16 Nov).
 - **Evidence**: students have no admin rights on the Epitech organization: **Settings** only shows Webhooks, Environments, Pages and Secrets, no **Rules** or **Branches**.
-- **Plan**: ask the teaching team to add a ruleset on `dev` and `main` (require a PR, require the `Build, lint, format, tests` check, block force pushes and deletions). Until then, team rule written in the README: every change goes through a PR, merged only on a green check.
+- **Plan**: none on the repository side. Team decision (16 Nov): we only change what we can change ourselves, so we do not ask for admin rights or a ruleset. The rule is applied by the team and written in the README: every change goes through a PR, merged only on a green check, no direct push to `dev` or `main`.
+- **If the next team gets admin rights**: add a ruleset on `dev` and `main` (require a PR, require the `Build, lint, format, tests` check, block force pushes and deletions), then close this item.
 - **Issue**: #
-- **Status**: open (team rule in place)
+- **Status**: accepted (team rule in place)
 
-### To triage (found while mapping, for Imran to confirm)
+### DEBT-P-10: Switching profile overwrites the new profile's stats and cosmetics
+- **Where**: `src/App.jsx:925` (`handleSwitchProfile`), save effects `283`, `292`
+- **Category**: bug
+- **Severity**: high
+- **Likelihood**: high
+- **Risk**: 9 (high × high)
+- **Priority**: P1
+- **Effort**: S
+- **Impact**: Data loss: the player who switches to profile 2 gets profile 1's stats (mobs defeated, achievements progress) and border written over their own.
+- **Evidence**: `tests/characterization/platform/persistence.test.jsx`, test « BUG figé »: after the switch, profile 2 has 5 mobs instead of 99 and a `solid` border instead of `rainbow`.
+- **Plan**: Reload `stats`, `selectedBorder` and `borderColor` on switch (in the persistence hook, see P-11), then flip the « BUG figé » assertions.
+- **Issue**: #
+- **Status**: tested
 
-- [ ] **Confirmed by a test (16 Nov)**: switching profile does not reload `stats`, `selectedBorder` and `borderColor`; the save effect then writes the previous profile's stats and cosmetics into the new profile (`App.jsx:925` + `283`, `292`). Frozen as-is in `tests/characterization/platform/persistence.test.jsx` (« BUG figé »): the fix must flip those assertions.
-- [ ] `handleSuccessHit` is 268 lines with complexity 17; the `setSkills` callback inside it (`App.jsx:569`) has complexity 24.
-- [ ] All state lives in `App.jsx` (28 `useState`, one 1,172-line function); the whole save blob is rewritten on every change.
-- [ ] Same `localStorage` key read and parsed in 4 functions; no schema version.
-- [ ] `setTimeout` in effects without cleanup (`App.jsx:1103`, `1106`).
-- [ ] Volumes are not saved between launches.
-- [ ] 28 `console.*` calls left in `App.jsx`.
-- [ ] Dead code: `MenuDrawer_old.jsx` (also 214 of the 324 duplicated lines), `src/assets/react.svg`, `getAllAchievements`, `getAchievementsByCategory`.
-- [ ] `GlobalStyles.jsx`: 1,217-line function returning CSS in a JS string.
-- [ ] `generateChallenge` (`App.jsx:383`) repeats the `type ===` chain of `SkillCard` (see DEBT-G-09).
-- [x] No tests and no lint step in CI. Done: CI, quality gates (ADR-0001), characterization tests.
-- [ ] `recordLoginDate` exists in `achievementUtils.js` but `App.jsx:1117` copies its logic instead of calling it (two places read the clock).
-- [ ] Comment in `App.jsx:67` says badge tiers are 1-7; `BADGE_TIERS` has 8 and `full_set` needs 8. Misleading for the next developer.
-- [ ] Profile cards show a stray comma after the profile number and name (« P2, Player 2, »), `ProfileCard.jsx:101-102`. Visible to the player.
-- [ ] Icon-only buttons settings, cosmetics and menu (`App.jsx:1211-1290`) have no `aria-label` (fullscreen has one): not accessible, and tests cannot find them by role.
+### DEBT-P-11: `App.jsx` holds all the state and the battle logic
+- **Where**: `src/App.jsx` (one 1,172-line function, 28 `useState`); `handleSuccessHit` `:569`
+- **Category**: maintainability
+- **Severity**: high
+- **Likelihood**: high
+- **Risk**: 9 (high × high)
+- **Priority**: P1
+- **Effort**: L
+- **Impact**: Every feature (translation, performance, Trivia) has to edit the same file. `handleSuccessHit` is 268 lines with complexity 17, its `setSkills` callback complexity 24. The whole save is rewritten on every change.
+- **Evidence**: `npm run metrics` (docs/metrics/), ESLint SonarJS cognitive complexity warnings.
+- **Plan**: Characterization tests first (done for persistence), then extract hooks: profiles, persistence, achievements, carousel (Imran), battle (`useBattle`, Tom).
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-12: Same save key parsed in 4 places, no schema version
+- **Where**: `src/App.jsx:56-200` (`loadSkills`, `loadTheme`, `loadStats`, `getProfileStats`)
+- **Category**: maintainability
+- **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
+- **Effort**: M
+- **Impact**: A format change must be made in 4 functions; without a version number, migrations are guessed from the shape of the data.
+- **Evidence**: `grep -n "heroSkills_v23" src/App.jsx`.
+- **Plan**: One storage adapter with a single load/save and a `version` field; the persistence tests protect the current formats.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-13: Timers in effects are never cleared
+- **Where**: `src/App.jsx:1103`, `1108`
+- **Category**: bug
+- **Severity**: low
+- **Likelihood**: medium
+- **Risk**: 2 (low × medium)
+- **Priority**: P3
+- **Effort**: S
+- **Impact**: Loot box and achievement toast timers keep running after unmount or a new toast: a toast can disappear too early.
+- **Evidence**: Read the two `useEffect`: no cleanup function.
+- **Plan**: Return `clearTimeout` from the effects; test with fake timers.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-14: Volumes are not saved between launches
+- **Where**: `src/App.jsx:269-270`
+- **Category**: bug
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: The player sets music and sound volume every time the game starts.
+- **Evidence**: Change the volume, restart: back to 0.3 / 0.5. No `localStorage` key for volume.
+- **Plan**: Save volumes through the storage adapter.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-15: 28 `console.*` calls in `App.jsx`
+- **Where**: `src/App.jsx`
+- **Category**: maintainability
+- **Severity**: low
+- **Likelihood**: low
+- **Risk**: 1 (low × low)
+- **Priority**: P3
+- **Effort**: S
+- **Impact**: Noise in the console hides real errors; some errors are only logged (see P-01).
+- **Evidence**: `grep -c "console\." src/App.jsx` → 28.
+- **Plan**: Remove debug logs during the hook split; keep real errors behind one logger.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-16: Dead code in the Plateforme zone
+- **Where**: `src/components/drawers/MenuDrawer_old.jsx`, `src/assets/react.svg`, `getAllAchievements`, `getAchievementsByCategory`
+- **Category**: dead code
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: `MenuDrawer_old.jsx` alone is 214 of the 324 duplicated lines measured by jscpd; nothing imports it.
+- **Evidence**: `grep -rn MenuDrawer_old src` → no import.
+- **Plan**: Delete in `refactor/cleanup-platform`; the duplication gate goes down.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-17: `GlobalStyles.jsx` is CSS in a JS string
+- **Where**: `src/components/ui/GlobalStyles.jsx` (1,302 lines)
+- **Category**: maintainability
+- **Severity**: low
+- **Likelihood**: low
+- **Risk**: 1 (low × low)
+- **Priority**: P3
+- **Effort**: M
+- **Impact**: Hard to read and to edit, no CSS tooling.
+- **Evidence**: File size.
+- **Plan**: None planned: it works and no feature needs it (see « What we accept to leave »).
+- **Issue**: #
+- **Status**: accepted
+
+### DEBT-P-18: `generateChallenge` repeats the game type chain of `SkillCard`
+- **Where**: `src/App.jsx:383`
+- **Category**: maintainability
+- **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
+- **Effort**: M
+- **Impact**: A new game (Trivia) must be added in two places that can drift apart.
+- **Evidence**: Compare the `type ===` chains in `App.jsx:383` and `SkillCard.jsx` (DEBT-G-09).
+- **Plan**: The games registry (Tom) owns challenge generation; `App.jsx` calls it.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-19: Login date logic copied instead of calling `recordLoginDate`
+- **Where**: `src/App.jsx:1117`, `src/utils/achievementUtils.js`
+- **Category**: testability
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: Two places read the clock; a fix in one is missed in the other.
+- **Evidence**: Read both; `recordLoginDate` is tested in `achievements.test.js`, the copy is not.
+- **Plan**: Call `recordLoginDate` with the clock adapter.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-20: Misleading comment on badge tiers
+- **Where**: `src/App.jsx:67`
+- **Category**: docs
+- **Severity**: low
+- **Likelihood**: medium
+- **Risk**: 2 (low × medium)
+- **Priority**: P3
+- **Effort**: S
+- **Impact**: The comment says tiers 1-7; `BADGE_TIERS` has 8 and `full_set` needs 8. It already misled us when writing tests.
+- **Evidence**: Read the comment and `BADGE_TIERS`.
+- **Plan**: Fix the comment.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-21: Stray comma on profile cards
+- **Where**: `src/components/profile/ProfileCard.jsx:101-102`
+- **Category**: bug
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: The player sees « P2, Player 2, ».
+- **Evidence**: Open settings; tests have to look for the text `Player 2,`.
+- **Plan**: Remove the comma, update the test selector.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-22: Icon-only buttons have no accessible name
+- **Where**: `src/App.jsx:1211-1290`
+- **Category**: bug
+- **Severity**: medium
+- **Likelihood**: medium
+- **Risk**: 4 (medium × medium)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: Settings, cosmetics and menu buttons cannot be used with a screen reader, and tests cannot find them by role (fullscreen has an `aria-label`).
+- **Evidence**: `getByRole('button', { name: /settings/i })` finds nothing.
+- **Plan**: Add `aria-label` (translated once i18n lands).
+- **Issue**: #
+- **Status**: open
+
+### Triage done (16 Nov)
+
+The items found while mapping are now P-10 to P-22. « No tests and no lint step in CI » was not numbered: it was fixed before triage (CI, quality gates in ADR-0001, characterization tests).

@@ -265,7 +265,7 @@ describe('changement de profil depuis les réglages', () => {
     expect(save(1).skills.reading.level).toBe(3) // profil 1 intact
   })
 
-  // BUG connu (DEBT.md, « To triage », 1re ligne) : handleSwitchProfile recharge skills et theme,
+  // BUG connu (DEBT-P-10) : handleSwitchProfile recharge skills et theme,
   // mais pas stats ni les cosmétiques. L'effet de sauvegarde écrit alors les stats et la bordure
   // du profil 1 dans le profil 2 : le profil 2 perd ses 99 mobs vaincus et sa bordure.
   // Ce test fige le comportement ACTUEL. La PR qui corrige le bug doit inverser ces assertions.
