@@ -551,7 +551,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 
 ### To triage (found while mapping, for Imran to confirm)
 
-- [ ] Switching profile does not reload `stats`, `selectedBorder` and `borderColor`; the save effect then writes the previous profile's stats and cosmetics into the new profile (`App.jsx:925` + `283`, `292`).
+- [ ] **Confirmed by a test (16 Nov)**: switching profile does not reload `stats`, `selectedBorder` and `borderColor`; the save effect then writes the previous profile's stats and cosmetics into the new profile (`App.jsx:925` + `283`, `292`). Frozen as-is in `tests/characterization/platform/persistence.test.jsx` (« BUG figé »): the fix must flip those assertions.
 - [ ] `handleSuccessHit` is 268 lines with complexity 17; the `setSkills` callback inside it (`App.jsx:569`) has complexity 24.
 - [ ] All state lives in `App.jsx` (28 `useState`, one 1,172-line function); the whole save blob is rewritten on every change.
 - [ ] Same `localStorage` key read and parsed in 4 functions; no schema version.
@@ -561,4 +561,8 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - [ ] Dead code: `MenuDrawer_old.jsx` (also 214 of the 324 duplicated lines), `src/assets/react.svg`, `getAllAchievements`, `getAchievementsByCategory`.
 - [ ] `GlobalStyles.jsx`: 1,217-line function returning CSS in a JS string.
 - [ ] `generateChallenge` (`App.jsx:383`) repeats the `type ===` chain of `SkillCard` (see DEBT-G-09).
-- [ ] No tests and no lint step in CI.
+- [x] No tests and no lint step in CI. Done: CI, quality gates (ADR-0001), characterization tests.
+- [ ] `recordLoginDate` exists in `achievementUtils.js` but `App.jsx:1117` copies its logic instead of calling it (two places read the clock).
+- [ ] Comment in `App.jsx:67` says badge tiers are 1-7; `BADGE_TIERS` has 8 and `full_set` needs 8. Misleading for the next developer.
+- [ ] Profile cards show a stray comma after the profile number and name (« P2, Player 2, »), `ProfileCard.jsx:101-102`. Visible to the player.
+- [ ] Icon-only buttons settings, cosmetics and menu (`App.jsx:1211-1290`) have no `aria-label` (fullscreen has one): not accessible, and tests cannot find them by role.
