@@ -86,7 +86,15 @@ describe('calculateXPToLevel', () => {
 describe('getEncounterType', () => {
   it('cycle de 20 niveaux : miniboss au 10e, boss au 20e, hostile sinon', () => {
     expect([1, 9, 10, 11, 19, 20, 21, 30, 40].map(getEncounterType)).toEqual([
-      'hostile', 'hostile', 'miniboss', 'hostile', 'hostile', 'boss', 'hostile', 'miniboss', 'boss',
+      'hostile',
+      'hostile',
+      'miniboss',
+      'hostile',
+      'hostile',
+      'boss',
+      'hostile',
+      'miniboss',
+      'boss',
     ])
   })
 })
