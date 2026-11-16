@@ -5,7 +5,7 @@ import SafeImage from '../ui/SafeImage';
 import MobWithAura from '../ui/MobWithAura';
 import ParentalVerificationModal from '../ui/ParentalVerificationModal';
 import { BASE_ASSETS, FRIENDLY_MOBS, HOSTILE_MOBS, CHEST_BLOCKS, BOSS_MOBS, MINIBOSS_MOBS, DIFFICULTY_IMAGES, DIFFICULTY_CONTENT, HOMOPHONES } from '../../constants/gameData';
-import { playClick, getSfxVolume } from '../../utils/soundManager';
+import { playClick, playAxolotlNote, playMatch, playMismatch } from '../../utils/soundManager';
 import { calculateXPToLevel } from '../../utils/gameUtils';
 import { AURA_ADJECTIVES } from '../../utils/mobDisplayUtils';
 
@@ -16,18 +16,6 @@ const MIN_SPOKEN_TEXT_LENGTH = 2;
 // Tempo constants for pattern recognition
 const MAX_TEMPO_DELAY = 800; // Slowest tempo (difficulty 1, round 1)
 const MIN_TEMPO_DELAY = 200; // Fastest tempo (difficulty 7, always)
-
-// Map axolotl colors to specific note files for consistent sound feedback
-const AXOLOTL_NOTE_MAP = {
-    'Pink': 'c4',
-    'Cyan': 'd4',
-    'Gold': 'e4',
-    'Brown': 'f4',
-    'Blue': 'g4',
-    'Red': 'a4',
-    'Green': 'b4',
-    'Black': 'g5'
-};
 
 // Helper: clamp a value between min and max
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -94,22 +82,6 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
     
     // Ref to track if patterns game session was initialized for the current battle
     const simonSessionStartedRef = useRef(false);
-
-    // Helper function to play axolotl-specific note with fallback to click
-    const playAxolotlNote = useCallback((color) => {
-        const noteName = AXOLOTL_NOTE_MAP[color];
-        if (noteName) {
-            const audio = new Audio(`assets/sounds/axolotl/${noteName}.wav`);
-            audio.volume = getSfxVolume();
-            audio.play().catch(() => {
-                // Fallback to click sound if note file fails to load
-                playClick();
-            });
-        } else {
-            // Fallback to click sound if no mapping exists
-            playClick();
-        }
-    }, []);
 
     // Handler for when parental verification succeeds for Cleaning skill
     const handleParentalVerified = useCallback(() => {
@@ -223,13 +195,6 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
 
     const buttonStyle = getButtonStyle();
     
-    // Helper function to play mismatch sound with proper volume
-    const playMismatch = () => {
-        const audio = new Audio(BASE_ASSETS.audio.mismatch);
-        audio.volume = getSfxVolume();
-        audio.play().catch(() => {});
-    };
-
     useEffect(() => { setMathInput(''); }, [challenge]);
     
     // Memory game config based on difficulty
@@ -314,7 +279,7 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
             }
         };
         setTimeout(playNext, 500);
-    }, [completedRounds, difficulty, playAxolotlNote]);
+    }, [completedRounds, difficulty]);
 
     const startSimonGame = useCallback(() => {
         const firstColor = axolotlColors[Math.floor(Math.random() * axolotlColors.length)];
@@ -335,9 +300,7 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
             // Correct click
             if (playerIndex === simonSequence.length - 1) {
                 // Completed the sequence
-                const matchAudio = new Audio(BASE_ASSETS.audio.match);
-                matchAudio.volume = getSfxVolume();
-                matchAudio.play().catch(() => {});
+                playMatch();
                 const newRounds = completedRounds + 1;
                 setCompletedRounds(newRounds);
                 
@@ -371,9 +334,7 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
             }
         } else {
             // Wrong click - game over
-            const mismatchAudio = new Audio(BASE_ASSETS.audio.mismatch);
-            mismatchAudio.volume = getSfxVolume();
-            mismatchAudio.play().catch(() => {});
+            playMismatch();
             setSimonGameActive(false);
             // No damage on failure since damage was already applied during successful rounds
         }
@@ -406,17 +367,13 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
             setIsProcessingMatch(true);
             setTimeout(() => {
                 if (memoryCards[newFlipped[0]].color === memoryCards[newFlipped[1]].color) {
-                    const matchAudio = new Audio(BASE_ASSETS.audio.match);
-                    matchAudio.volume = getSfxVolume();
-                    matchAudio.play().catch(() => {});
+                    playMatch();
                     const newMatched = [...matchedPairs, memoryCards[newFlipped[0]].color];
                     setMatchedPairs(newMatched); setFlippedIndices([]); setIsProcessingMatch(false);
                     // Win when all pairs are matched (use memoryPairs from difficulty config)
                     if (newMatched.length === memoryPairs) setTimeout(() => onMathSubmit("WIN"), 500);
                 } else {
-                    const mismatchAudio = new Audio(BASE_ASSETS.audio.mismatch);
-                    mismatchAudio.volume = getSfxVolume();
-                    mismatchAudio.play().catch(() => {});
+                    playMismatch();
                     setMismatchShake(true);
                     setTimeout(() => { setMismatchShake(false); setFlippedIndices([]); setIsProcessingMatch(false); }, 500);
                 }

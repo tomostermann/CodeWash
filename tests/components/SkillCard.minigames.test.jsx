@@ -6,9 +6,11 @@ import { render, screen, fireEvent, act, cleanup } from '@testing-library/react'
 import SkillCard from '../../src/components/skills/SkillCard.jsx'
 import { SKILL_DATA, THEME_CONFIG, FRIENDLY_MOBS, BASE_ASSETS } from '../../src/constants/gameData.jsx'
 
-vi.mock('../../src/utils/soundManager', () => ({
+// Seul le clic est neutralisé : les autres sons passent par le vrai soundManager
+// et son adapter audio, ce qui vérifie le chemin réel jusqu'à Audio.
+vi.mock('../../src/utils/soundManager', async (importOriginal) => ({
+  ...(await importOriginal()),
   playClick: vi.fn(),
-  getSfxVolume: () => 0.5,
 }))
 
 // jsdom ne joue pas de son : faux Audio qui garde la liste des fichiers demandés.

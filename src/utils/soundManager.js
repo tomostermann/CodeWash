@@ -3,6 +3,20 @@
  * Centralized sound management for the game including BGM shuffle, UI sounds, and mob sounds.
  */
 
+import { createAudioService } from '../services/audio';
+import { BASE_ASSETS } from '../constants/gameData';
+
+// Every sound goes through the audio adapter (src/services/audio.js).
+let audioService = createAudioService();
+
+/**
+ * Replace the audio adapter (tests, or a muted mode).
+ * @param {ReturnType<typeof createAudioService>} service
+ */
+export const setAudioService = (service) => {
+    audioService = service;
+};
+
 // BGM tracks discovered from public/assets/sounds/bgm/
 const BGM_TRACKS = [
     'assets/sounds/bgm/calm1.wav',
@@ -115,7 +129,7 @@ class BGMManager {
     play() {
         if (!this.audio) {
             this.currentTrackIndex = this.getRandomTrack();
-            this.audio = new Audio(this.tracks[this.currentTrackIndex]);
+            this.audio = audioService.createTrack(this.tracks[this.currentTrackIndex]);
             this.audio.volume = this.volume;
             
             // When a track ends, play a new random track
@@ -124,7 +138,7 @@ class BGMManager {
             });
         }
         
-        this.audio.play().catch(() => {});
+        audioService.resume(this.audio, this.tracks[this.currentTrackIndex]);
         this.isPlaying = true;
     }
 
@@ -133,7 +147,7 @@ class BGMManager {
         if (this.audio) {
             this.audio.src = this.tracks[this.currentTrackIndex];
             this.audio.volume = this.volume; // Ensure volume is set for new track
-            this.audio.play().catch(() => {});
+            audioService.resume(this.audio, this.tracks[this.currentTrackIndex]);
         }
     }
 
@@ -179,10 +193,7 @@ export const getSfxVolume = () => sfxVolume;
 export const playUISound = (soundName) => {
     const path = UI_SOUNDS[soundName];
     if (!path) return;
-    
-    const audio = new Audio(path);
-    audio.volume = sfxVolume;
-    audio.play().catch(() => {});
+    audioService.play(path, sfxVolume);
 };
 
 /**
@@ -250,9 +261,7 @@ export const playMobHurt = (mobName) => {
     if (!folder) return;
     
     // Use standardized naming (all files renamed to hurt.wav)
-    const audio = new Audio(`assets/sounds/mob/${folder}/hurt.wav`);
-    audio.volume = sfxVolume;
-    audio.play().catch(() => {});
+    audioService.play(`assets/sounds/mob/${folder}/hurt.wav`, sfxVolume);
 };
 
 /**
@@ -264,9 +273,7 @@ export const playMobDeath = (mobName) => {
     if (!folder) return;
     
     // Use standardized naming (all files renamed to death.wav)
-    const audio = new Audio(`assets/sounds/mob/${folder}/death.wav`);
-    audio.volume = sfxVolume;
-    audio.play().catch(() => {});
+    audioService.play(`assets/sounds/mob/${folder}/death.wav`, sfxVolume);
 };
 
 /**
@@ -278,10 +285,48 @@ export const playMobSay = (mobName) => {
     if (!folder) return;
     
     // Use standardized naming (all files renamed to say.wav)
-    const audio = new Audio(`assets/sounds/mob/${folder}/say.wav`);
-    audio.volume = sfxVolume;
-    audio.play().catch(() => {});
+    audioService.play(`assets/sounds/mob/${folder}/say.wav`, sfxVolume);
 };
+
+// ===== Mini-game sounds (moved from SkillCard, DEBT-G-11) =====
+
+// Axolotl color → note file, so each color always sounds the same in the Simon game.
+const AXOLOTL_NOTE_MAP = {
+    'Pink': 'c4',
+    'Cyan': 'd4',
+    'Gold': 'e4',
+    'Brown': 'f4',
+    'Blue': 'g4',
+    'Red': 'a4',
+    'Green': 'b4',
+    'Black': 'g5'
+};
+
+/**
+ * Play the note of an axolotl color. Falls back to the click sound when the
+ * color has no note or the note file cannot be played.
+ * @param {string} color - Axolotl color (Pink, Cyan, ...)
+ */
+export const playAxolotlNote = (color) => {
+    const noteName = AXOLOTL_NOTE_MAP[color];
+    if (!noteName) {
+        playClick();
+        return;
+    }
+    audioService.play(`assets/sounds/axolotl/${noteName}.wav`, sfxVolume).then((played) => {
+        if (!played) playClick();
+    });
+};
+
+/**
+ * Play the "pair found" / "sequence completed" sound.
+ */
+export const playMatch = () => audioService.play(BASE_ASSETS.audio.match, sfxVolume);
+
+/**
+ * Play the "wrong answer" sound.
+ */
+export const playMismatch = () => audioService.play(BASE_ASSETS.audio.mismatch, sfxVolume);
 
 // Export UI sound names for reference
 export const UI_SOUND_NAMES = Object.keys(UI_SOUNDS);
