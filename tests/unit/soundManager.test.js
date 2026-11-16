@@ -48,8 +48,14 @@ beforeEach(() => {
 describe('sons d’interface', () => {
   it('liste les 8 sons UI', () => {
     expect(UI_SOUND_NAMES).toEqual([
-      'actioncard_left', 'actioncard_right', 'click', 'death',
-      'fail', 'levelup', 'notification', 'successful_hit',
+      'actioncard_left',
+      'actioncard_right',
+      'click',
+      'death',
+      'fail',
+      'levelup',
+      'notification',
+      'successful_hit',
     ])
   })
 

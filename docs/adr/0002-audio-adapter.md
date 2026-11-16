@@ -1,4 +1,4 @@
-# ADR-001: Audio goes through one adapter
+# ADR-0002: Audio goes through one adapter
 
 - **Status**: accepted
 - **Date**: 2026-11-16
