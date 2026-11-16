@@ -77,6 +77,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-05 | CI on Node 20, project on Node 24 | tooling | low | medium | 2 | P3 | S | #8 | fixed |
 | DEBT-P-06 | Legacy code not covered by the format check | tooling | low | low | 1 | P3 | S | # | open |
 | DEBT-P-07 | Windows build has no runner | tooling | medium | high | 6 | P1 | M | # | open |
+| DEBT-P-08 | Vulnerable Electron and build tooling | security | high | medium | 6 | P1 | M | # | open |
 
 ## Risk matrix
 
@@ -516,6 +517,20 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: GitHub-hosted runners are disabled for the organization, so the `.exe` (the delivered product) cannot be built by the CI. The CI itself moved to the self-hosted runners provided by Epitech.
 - **Evidence**: run `Build Windows EXE #1` on `main` failed in 5 s; run `CI #1` on `ubuntu-latest` (16 Nov) also failed in 5 s, before any step; the teaching team confirmed that runs must be self-hosted.
 - **Plan**: check whether Epitech provides a Windows self-hosted runner; if so, switch to `runs-on: [self-hosted, windows]`. Otherwise build the `.exe` by hand on Windows with `npm run electron:build` and document it in the runbook. Decide with Tom.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-08: Vulnerable Electron and build tooling
+- **Where**: `package.json` (`electron`, `electron-builder`, `postcss`), transitive `tar`
+- **Category**: security
+- **Severity**: high
+- **Likelihood**: medium
+- **Risk**: 6 (high × medium)
+- **Priority**: P1
+- **Effort**: M
+- **Impact**: `npm audit` reports 31 vulnerabilities (1 critical in `tar`, 18 high). Most are in build tools that never reach the player, but **`electron` is shipped inside the `.exe`** although it is declared as a dev dependency, so its high vulnerability reaches the player. The CI gate `npm run audit:prod` (`--omit=dev`) cannot see it.
+- **Evidence**: `npm audit` on 16 Nov; `npm audit --omit=dev --audit-level=high` passes.
+- **Plan**: upgrade `electron` to the latest patched major in its own PR, then run the characterization tests and launch the desktop app (`npm run electron:dev`) to check speech recognition and audio; upgrade `electron-builder` and `postcss` after. Once done, add `electron` to the audited set (move it to a dedicated audit step or to `dependencies`).
 - **Issue**: #
 - **Status**: open
 

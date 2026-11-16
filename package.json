@@ -20,7 +20,10 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "lint:ci": "eslint . --max-warnings 149",
+    "duplication": "jscpd src --min-tokens 50 --threshold 6 --silent",
+    "audit:prod": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
     "lucide-react": "^0.555.0",
@@ -42,6 +45,7 @@
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
+    "eslint-plugin-sonarjs": "^4.2.2",
     "globals": "^16.5.0",
     "jscpd": "^4.3.0",
     "jsdom": "^31.0.1",
