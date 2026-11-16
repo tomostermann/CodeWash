@@ -305,3 +305,52 @@ describe('mini-jeu maths', () => {
     expect(onMathSubmit).not.toHaveBeenCalled()
   })
 })
+
+describe('mini-jeu lecture', () => {
+  const challenge = { type: 'reading', question: 'SEE', answer: 'SEE' }
+  const wordBox = (container) => container.querySelector('.border-2.rounded.flex.items-center')
+
+  it('affiche le mot, le texte entendu et le bouton micro', () => {
+    renderSkill('reading', { challenge, spokenText: 'Listening...' })
+    expect(screen.getByText('SEE')).toBeInTheDocument()
+    expect(screen.getByText('Listening...')).toBeInTheDocument()
+    expect(screen.getByText('Tap to Speak')).toBeInTheDocument()
+  })
+
+  it('mauvais mot entendu : cadre rouge pendant 500 ms', () => {
+    const { container, rerender } = renderSkill('reading', { challenge, spokenText: '' })
+    const props = (spokenText) => (
+      <SkillCard
+        config={skill('reading')} data={{ level: 1, xp: 0 }} themeData={THEME_CONFIG.minecraft}
+        isBattling mobName="Zombie" challenge={challenge} damageNumbers={[]} difficulty={1}
+        unlockedDifficulty={1} onMathSubmit={vi.fn()} spokenText={spokenText}
+      />
+    )
+    rerender(props('DOG'))
+    expect(wordBox(container)).toHaveClass('border-red-500')
+    advance(500)
+    expect(wordBox(container)).not.toHaveClass('border-red-500')
+  })
+
+  it.each([
+    ['le bon mot', 'SEE'],
+    ['un homophone', 'SEA'],
+    ['un seul caractère', 'C'],
+  ])('%s : pas de cadre rouge', (_label, spoken) => {
+    const { container, rerender } = renderSkill('reading', { challenge, spokenText: '' })
+    rerender(
+      <SkillCard
+        config={skill('reading')} data={{ level: 1, xp: 0 }} themeData={THEME_CONFIG.minecraft}
+        isBattling mobName="Zombie" challenge={challenge} damageNumbers={[]} difficulty={1}
+        unlockedDifficulty={1} onMathSubmit={vi.fn()} spokenText={spoken}
+      />,
+    )
+    expect(wordBox(container)).not.toHaveClass('border-red-500')
+  })
+
+  it('"Skip / Manual Success" valide avec la bonne réponse', () => {
+    const { onMathSubmit } = renderSkill('reading', { challenge })
+    fireEvent.click(screen.getByText('Skip / Manual Success'))
+    expect(onMathSubmit).toHaveBeenCalledExactlyOnceWith('SEE')
+  })
+})
