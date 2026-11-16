@@ -257,7 +257,10 @@ function measureAssets() {
 
 // ---------------------------------------------------------------- tests
 function measureTests(files) {
-  const testFiles = files.filter((f) => /\.(test|spec)\.[jt]sx?$/.test(f)).length;
+  // Tests live next to the code (src/) or in the top-level tests/ folder.
+  const testsDir = join(ROOT, 'tests');
+  const candidates = [...files, ...(existsSync(testsDir) ? walk(testsDir) : [])];
+  const testFiles = candidates.filter((f) => /\.(test|spec)\.[jt]sx?$/.test(f)).length;
   const summaryPath = join(ROOT, 'coverage', 'coverage-summary.json');
   let coverage = null;
   if (existsSync(summaryPath)) {

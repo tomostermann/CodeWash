@@ -52,22 +52,24 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 
 | ID | Title | Category | Impact | Likelihood | Risk | Priority | Effort | Issue | Status |
 |---|---|---|---|---|---:|---|---|---|---|
-| DEBT-G-01 | UI and mob sounds never play | bug | high | high | 9 | P1 | S | #1 | open |
+| DEBT-G-01 | UI and mob sounds never play | bug | high | high | 9 | P1 | S | #1 | tested |
 | DEBT-G-02 | BGM `.wav` files are too heavy | performance | medium | high | 6 | P1 | M | #3 | open |
 | DEBT-G-03 | Speech recognition unverified in Electron | bug | high | medium | 6 | P1 | M | #7 | open |
-| DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | high | 6 | P1 | S | #9 | open |
-| DEBT-G-05 | 3 of 4 themes have missing images | bug | high | high | 9 | P1 | S | #10 | open |
-| DEBT-G-06 | Mob sound mapping incomplete | bug | low | high | 3 | P2 | S | #11 | open |
+| DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | high | 6 | P1 | S | #9 | tested |
+| DEBT-G-05 | 3 of 4 themes have missing images | bug | high | high | 9 | P1 | S | #10 | tested |
+| DEBT-G-06 | Mob sound mapping incomplete | bug | low | high | 3 | P2 | S | #11 | tested |
 | DEBT-G-07 | Missing assets fail silently | maintainability | medium | high | 6 | P1 | S | #12 | open |
-| DEBT-G-08 | 32 asset paths point to files that do not exist | tooling | medium | high | 6 | P1 | S | #13 | open |
+| DEBT-G-08 | 32 asset paths point to files that do not exist | tooling | medium | high | 6 | P1 | S | #13 | tested |
 | DEBT-G-09 | `SkillCard` holds every mini-game | maintainability | high | high | 9 | P1 | L | #14 | open |
-| DEBT-G-10 | `SkillCard` timers are never cleared | bug | medium | medium | 4 | P2 | M | #15 | open |
+| DEBT-G-10 | `SkillCard` timers are never cleared | bug | medium | medium | 4 | P2 | M | #15 | tested |
 | DEBT-G-11 | `SkillCard` plays audio without `soundManager` | maintainability | low | medium | 2 | P3 | S | #16 | open |
 | DEBT-G-12 | Randomness cannot be controlled in game rules | testability | medium | high | 6 | P1 | M | #17 | open |
 | DEBT-G-13 | `gameData.jsx` mixes content, assets and config | maintainability | medium | high | 6 | P1 | M | #18 | open |
 | DEBT-G-14 | Dead code in the Jeu zone | dead code | low | low | 1 | P3 | S | #19 | open |
 | DEBT-G-15 | `PhantomEvent` reads clock and storage directly | testability | low | low | 1 | P3 | S | #20 | open |
 | DEBT-G-16 | Origin and license of game assets undocumented | legal | medium | medium | 4 | P2 | M | #21 | open |
+| DEBT-G-17 | Math subtraction can ask for a negative answer | bug | medium | medium | 4 | P2 | S | | tested |
+| DEBT-G-18 | Reading list "8 letters" holds a 9-letter word and a phrase | bug | low | medium | 2 | P3 | S | | tested |
 | DEBT-P-01 | Errors swallowed on first launch | bug | low | high | 3 | P2 | S | #2 | open |
 | DEBT-P-02 | No Content-Security-Policy in Electron | security | medium | low | 2 | P3 | S | #4 | open |
 | DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | open |
@@ -81,8 +83,8 @@ Impact (rows) × likelihood (columns). Top right = treat first.
 | Impact ↓ / Likelihood → | low | medium | high |
 |---|---|---|---|
 | **high** | | G-03 | **G-01, G-05, G-09** (+ profile switch bug, to confirm) |
-| **medium** | P-02 | G-10, G-16 | G-02, G-04, G-07, G-08, G-12, G-13, P-04 |
-| **low** | G-14, G-15 | G-11, P-03, P-05 | G-06, P-01 |
+| **medium** | P-02 | G-10, G-16, G-17 | G-02, G-04, G-07, G-08, G-12, G-13, P-04 |
+| **low** | G-14, G-15 | G-11, G-18, P-03, P-05 | G-06, P-01 |
 
 Reading it:
 
@@ -159,7 +161,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: the code loads `assets/sounds/ui/<name>.wav` and `assets/sounds/mob/<mob>/<sound>.wav`; the files are in `public/assets/sounds/ui/ui/` and `public/assets/sounds/mob/mob/<mob>/`. The 8 UI paths all fail the existence check (see DEBT-G-08). Already broken in the original archive.
 - **Plan**: test that every path in `UI_SOUNDS` and every `MOB_FOLDER_MAP` folder exists under `public/`; then move the folders up one level (no code change), not the other way round.
 - **Issue**: #1
-- **Status**: open
+- **Status**: tested (`tests/unit/assets.test.js`)
 
 #### DEBT-G-03: Speech recognition unverified in Electron
 - **Where**: `src/App.jsx:999-1101` (`startVoiceListener`), `docs/MICROPHONE_FEATURE.md`
@@ -187,7 +189,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: `BASE_ASSETS.audio` lists 10 files (`assets/sounds/match_success.wav`, `mismatch.wav`, `click.wav`, `bgm_1.wav`…); none exists. Only `match` and `mismatch` are used.
 - **Plan**: covered by the asset existence test (DEBT-G-08). Fix: point `match`/`mismatch` to real sounds (e.g. `ui/successful_hit.wav`, `ui/fail.wav`) through `soundManager`, delete the 8 unused keys.
 - **Issue**: #9
-- **Status**: open
+- **Status**: tested (`tests/unit/assets.test.js`, `tests/components/SkillCard.minigames.test.jsx`)
 
 #### DEBT-G-05: 3 of 4 themes have missing images
 - **Where**: `src/constants/gameData.jsx:175-213` (`THEME_CONFIG`)
@@ -201,7 +203,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: `assets/themes/kpop_memorycard.jpg`, `pokemon_memorycard.jpg`, `spy_memorycard.jpg` and `spy_logo.png` do not exist in `public/assets/themes/`. Only Minecraft is complete.
 - **Plan**: asset existence test (DEBT-G-08) per theme, then a theme contract test (every theme has the same keys and existing files) before adding new themes.
 - **Issue**: #10
-- **Status**: open
+- **Status**: tested (`tests/unit/assets.test.js`)
 
 #### DEBT-G-06: Mob sound mapping incomplete
 - **Where**: `src/utils/soundManager.js:29-81` (`MOB_FOLDER_MAP`)
@@ -215,7 +217,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: mapped but no folder on disk: Witch, Warden, Creaking. Mobs in `gameData` with no mapping: Bogged, Breeze, Parched, Herobrine. 9 folders on disk never used: husk, illusionist, silverfish, stray, vex, vindicator, zoglin, zombie_villager, zombified_piglin.
 - **Plan**: test that every mob in `HOSTILE_MOBS`, `BOSS_MOBS`, `MINIBOSS_MOBS` has a sound folder or is explicitly listed as silent.
 - **Issue**: #11
-- **Status**: open
+- **Status**: tested (`tests/unit/assets.test.js`)
 
 #### DEBT-G-10: `SkillCard` timers are never cleared
 - **Where**: `src/components/skills/SkillCard.jsx:260-421`, e.g. `playSequence` at `:297-317`
@@ -229,7 +231,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: 14 `setTimeout` in `SkillCard`, 0 `clearTimeout`, no cleanup returned from effects. `PhantomEvent.jsx` does it right (`:105-110`). To reproduce: start Patterns, close the battle while the sequence plays.
 - **Plan**: characterization test with fake timers (Vitest) that unmounts mid-sequence and asserts no more notes; then keep timer ids in a ref and clear them on unmount/end.
 - **Issue**: #15
-- **Status**: open
+- **Status**: tested (`tests/components/SkillCard.minigames.test.jsx`)
 
 ### Code that slows us down
 
@@ -259,7 +261,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: script that extracts every `'assets/…'` string in `src/` (248 static paths) and checks `public/`: 32 missing. Paths built with templates (`${folder}`) are not covered.
 - **Plan**: turn it into a Vitest test (`assets.test.js`) that runs in CI. Later: build paths from one `assetPath()` helper so template paths are checked too.
 - **Issue**: #13
-- **Status**: open
+- **Status**: tested (`tests/unit/assets.test.js`)
 
 #### DEBT-G-09: `SkillCard` holds every mini-game
 - **Where**: `src/components/skills/SkillCard.jsx:65-778`
@@ -375,10 +377,40 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Issue**: #21
 - **Status**: open
 
+### Found by the characterization tests
+
+#### DEBT-G-17: Math subtraction can ask for a negative answer
+- **Where**: `src/utils/gameUtils.js:254-260` (`generateMathProblem`, case `'-'`)
+- **Category**: bug
+- **Severity**: medium
+- **Likelihood**: medium
+- **Risk**: 4 (medium × medium)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: from difficulty 3, about 1 subtraction in 21 is `0 - 1 = ?` with answer `-1`. A young child has not seen negative numbers, and the numeric keypad on touch screens has no minus key, so the problem cannot be solved.
+- **Evidence**: the range starts at 0 (`DIFFICULTY_CONTENT.math[3].range = [0, 20]`); when `a = 0`, `b = floor(random × 0) + 1 = 1`. The comment says "Ensure positive result". Reproduced with `Math.random` forced to `0.6, 0, 0`.
+- **Plan**: test in `tests/unit/gameUtils.challenges.test.js` (currently asserts the bug). Fix: draw `b` in `[0, a]` (or `a` from `max(min, 1)`), then flip the test to "never negative".
+- **Issue**:
+- **Status**: tested (`tests/unit/gameUtils.challenges.test.js`)
+
+#### DEBT-G-18: Reading list "8 letters" holds a 9-letter word and a phrase
+- **Where**: `src/constants/gameData.jsx:224` (`READING_WORDS[8]`)
+- **Category**: bug
+- **Severity**: low
+- **Likelihood**: medium
+- **Risk**: 2 (low × medium)
+- **Priority**: P3
+- **Effort**: S
+- **Impact**: at difficulty 6, 2 words out of 11 do not match the level: `CROCODILE` (9 letters) and `I LOVE MOM` (3 words, harder for speech recognition).
+- **Evidence**: `READING_WORDS[8].filter(w => w.length !== 8)` gives `['CROCODILE', 'I LOVE MOM']`.
+- **Plan**: test in `tests/unit/gameUtils.challenges.test.js`. Ask the client whether `I LOVE MOM` is intentional (personal message?) before moving it.
+- **Issue**:
+- **Status**: tested (`tests/unit/gameUtils.challenges.test.js`)
+
 ### Checked, no problem found
 
 - The 37 hard-coded Nightmare/PEMDAS math answers (`gameUtils.js:190-210`) are all correct (checked by evaluating each expression).
-- Generated math problems: subtraction never goes negative, division is always exact.
+- Generated math problems: division is always exact, answers always match the question (500 draws per difficulty in `tests/unit/gameUtils.challenges.test.js`). Subtraction can go negative: see DEBT-G-17.
 - Damage, mob HP and XP formulas (`gameUtils.js:93-165`) are pure functions: good first targets for tests.
 
 ---
