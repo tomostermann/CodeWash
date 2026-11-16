@@ -92,7 +92,7 @@ Every pull request to `dev` or `main` runs [.github/workflows/ci.yml](.github/wo
 
 ### Quality gates
 
-Each gate fails the CI. **Team rule: every change goes through a pull request, merged only when the check is green; no direct push to `dev` or `main`.** GitHub does not enforce it yet: students have no admin rights to add branch protection (see DEBT-P-09).
+Each gate fails the CI. **Team rule: every change goes through a pull request, merged only when the check is green; no direct push to `dev` or `main`.** GitHub does not enforce it: students have no admin rights to add branch protection, and we chose not to ask for them (accepted debt, see DEBT-P-09).
 
 | Gate | Command | Rule |
 |---|---|---|
