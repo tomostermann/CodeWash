@@ -1,0 +1,16 @@
+# Généré
+dist/
+release/
+coverage/
+node_modules/
+package-lock.json
+public/
+docs/metrics/
+
+# Code legacy pas encore formaté : voir DEBT-P-06 dans docs/DEBT.md.
+# À retirer d'ici quand src/ sera formaté en un seul commit, coordonné avec Tom.
+src/
+electron/
+scripts/
+index.html
+*.md

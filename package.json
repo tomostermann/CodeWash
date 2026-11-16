@@ -18,7 +18,9 @@
     "electron:build": "npm run build && electron-builder",
     "test": "vitest run",
     "test:watch": "vitest",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "lucide-react": "^0.555.0",
@@ -45,6 +47,7 @@
     "jsdom": "^31.0.1",
     "madge": "^8.0.0",
     "postcss": "^8.5.6",
+    "prettier": "^3.10.1",
     "vite": "npm:rolldown-vite@7.2.5",
     "vitest": "^5.1.0"
   },
