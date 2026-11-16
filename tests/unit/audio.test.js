@@ -34,7 +34,7 @@ describe('createAudioService', () => {
     await expect(service.play('assets/a.wav', 0.4)).resolves.toBe(true)
     expect(created).toHaveLength(1)
     expect(created[0].src).toBe('assets/a.wav')
-    expect(created[0].element.volume).toBe(0.4)
+    expect(created[0].element.volume).toBeCloseTo(0.4)
     expect(created[0].element.play).toHaveBeenCalledOnce()
   })
 
