@@ -1,7 +1,7 @@
 {
   "label": "latest",
   "date": "2026-11-16",
-  "commit": "f2bb7ac",
+  "commit": "c0a89a5",
   "tag": null,
   "thresholds": {
     "complexity": 10,
@@ -9,9 +9,9 @@
     "fileLines": 300
   },
   "size": {
-    "files": 25,
-    "lines": 7032,
-    "codeLines": 6411,
+    "files": 26,
+    "lines": 7119,
+    "codeLines": 6487,
     "filesOverLimit": 8,
     "largest": [
       {
@@ -26,8 +26,8 @@
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
-        "lines": 736,
-        "code": 677
+        "lines": 729,
+        "code": 670
       },
       {
         "file": "src/constants/gameData.jsx",
@@ -36,8 +36,8 @@
       },
       {
         "file": "src/utils/gameUtils.js",
-        "lines": 364,
-        "code": 316
+        "lines": 378,
+        "code": 328
       },
       {
         "file": "src/utils/soundManager.js",
@@ -67,18 +67,18 @@
     ]
   },
   "complexity": {
-    "functions": 388,
-    "average": 2.86,
+    "functions": 401,
+    "average": 2.84,
     "max": 107,
-    "overLimit": 14,
+    "overLimit": 13,
     "longFunctions": 23,
     "mostComplex": [
       {
         "file": "src/components/skills/SkillCard.jsx",
-        "line": 53,
+        "line": 51,
         "name": "SkillCard",
         "complexity": 107,
-        "lines": 586
+        "lines": 582
       },
       {
         "file": "src/App.jsx",
@@ -161,10 +161,10 @@
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
-        "line": 53,
+        "line": 51,
         "name": "SkillCard",
         "complexity": 107,
-        "lines": 586
+        "lines": 582
       },
       {
         "file": "src/components/drawers/CosmeticsDrawer.jsx",
@@ -219,11 +219,35 @@
   },
   "lint": {
     "errors": 0,
-    "warnings": 0,
-    "byRule": {}
+    "warnings": 147,
+    "byRule": {
+      "sonarjs/max-lines": 2,
+      "sonarjs/unused-import": 3,
+      "sonarjs/cyclomatic-complexity": 12,
+      "sonarjs/cognitive-complexity": 7,
+      "sonarjs/nested-control-flow": 7,
+      "sonarjs/shorthand-property-grouping": 2,
+      "sonarjs/elseif-without-else": 7,
+      "sonarjs/max-lines-per-function": 2,
+      "sonarjs/no-nested-incdec": 1,
+      "sonarjs/pseudo-random": 35,
+      "sonarjs/no-nested-conditional": 22,
+      "sonarjs/no-duplicate-string": 25,
+      "sonarjs/file-name-differ-from-class": 1,
+      "sonarjs/no-unused-function-argument": 10,
+      "sonarjs/no-redundant-assignments": 1,
+      "sonarjs/no-duplicated-branches": 1,
+      "sonarjs/destructuring-assignment-syntax": 1,
+      "sonarjs/no-collapsible-if": 1,
+      "sonarjs/expression-complexity": 3,
+      "sonarjs/no-nested-template-literals": 1,
+      "sonarjs/function-name": 1,
+      "sonarjs/no-tab": 1,
+      "sonarjs/prefer-immediate-return": 1
+    }
   },
   "duplication": {
-    "percentage": 5.88,
+    "percentage": 5.79,
     "duplicatedLines": 324,
     "clones": 9,
     "biggest": [
@@ -255,13 +279,14 @@
     ]
   },
   "dependencies": {
-    "modules": 26,
+    "modules": 27,
     "edges": 48,
     "circular": [],
     "orphans": [
       "components/drawers/MenuDrawer_old.jsx",
       "constants/assets.js",
-      "main.jsx"
+      "main.jsx",
+      "services/speech.js"
     ],
     "topFanOut": [
       {
@@ -359,14 +384,15 @@
       }
     },
     "SpeechRecognition": {
-      "total": 4,
+      "total": 6,
       "byFile": {
-        "src/App.jsx": 4
+        "src/App.jsx": 4,
+        "src/services/speech.js": 2
       }
     }
   },
   "bundle": {
-    "buildSeconds": 0.8,
+    "buildSeconds": 0.7,
     "jsKb": 354,
     "jsGzipKb": 100,
     "cssKb": 60,
@@ -409,12 +435,12 @@
     ]
   },
   "tests": {
-    "testFiles": 6,
+    "testFiles": 8,
     "coverage": {
-      "lines": 28.65,
-      "statements": 28.4,
-      "functions": 24.87,
-      "branches": 19.3
+      "lines": 30.31,
+      "statements": 30.18,
+      "functions": 27.56,
+      "branches": 22.17
     }
   }
 }
