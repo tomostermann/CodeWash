@@ -78,6 +78,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-06 | Legacy code not covered by the format check | tooling | low | low | 1 | P3 | S | # | open |
 | DEBT-P-07 | Windows build has no runner | tooling | medium | high | 6 | P1 | M | # | open |
 | DEBT-P-08 | Vulnerable Electron and build tooling | security | high | medium | 6 | P1 | M | # | open |
+| DEBT-P-09 | Merge on red CI is not technically blocked | tooling | medium | medium | 4 | P2 | S | # | open |
 
 ## Risk matrix
 
@@ -533,6 +534,20 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Plan**: upgrade `electron` to the latest patched major in its own PR, then run the characterization tests and launch the desktop app (`npm run electron:dev`) to check speech recognition and audio; upgrade `electron-builder` and `postcss` after. Once done, add `electron` to the audited set (move it to a dedicated audit step or to `dependencies`).
 - **Issue**: #
 - **Status**: open
+
+### DEBT-P-09: Merge on red CI is not technically blocked
+- **Where**: GitHub repository settings (branch rulesets on `dev` and `main`)
+- **Category**: tooling
+- **Severity**: medium
+- **Likelihood**: medium
+- **Risk**: 4 (medium × medium)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: the CI gates turn red but GitHub still lets anyone merge, push directly to `dev`/`main` or force-push. A red merge already happened once (PR #22, 16 Nov).
+- **Evidence**: students have no admin rights on the Epitech organization: **Settings** only shows Webhooks, Environments, Pages and Secrets, no **Rules** or **Branches**.
+- **Plan**: ask the teaching team to add a ruleset on `dev` and `main` (require a PR, require the `Build, lint, format, tests` check, block force pushes and deletions). Until then, team rule written in the README: every change goes through a PR, merged only on a green check.
+- **Issue**: #
+- **Status**: open (team rule in place)
 
 ### To triage (found while mapping, for Imran to confirm)
 
