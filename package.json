@@ -23,7 +23,8 @@
     "format:check": "prettier --check .",
     "lint:ci": "eslint . --max-warnings 149",
     "duplication": "jscpd src --min-tokens 50 --threshold 6 --silent",
-    "audit:prod": "npm audit --omit=dev --audit-level=high"
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "coverage:diff": "node scripts/diff-coverage.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.555.0",

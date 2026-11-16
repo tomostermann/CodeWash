@@ -27,6 +27,9 @@ jobs:
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Historique complet : la couverture du diff compare la PR à sa branche de base.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -54,6 +57,13 @@ jobs:
 
       - name: Tests + coverage (thresholds in vitest.config.js)
         run: npm run coverage
+
+      # Sujet : 100 % des lignes d'un fichier nouveau, 80 % des lignes modifiées (PR seulement).
+      - name: Diff coverage (new files 100 %, modified lines 80 %)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/diff-coverage.mjs "origin/$BASE_REF"
 
       - name: Build (Vite)
         run: npm run build
