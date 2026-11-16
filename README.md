@@ -36,6 +36,9 @@ npm ci
 | Production build (web) | `npm run build` | Output in `dist/` |
 | Preview the production build | `npm run preview` | Serves `dist/` |
 | Lint | `npm run lint` | ESLint |
+| Tests | `npm test` | Vitest, once. `npm run test:watch` reruns on every change |
+| Coverage | `npm run coverage` | Tests + coverage report in `coverage/` (open `coverage/index.html`) |
+| Format | `npm run format` | Prettier. `npm run format:check` only checks, like the CI |
 | Code health metrics | `npm run metrics` | Writes `docs/metrics/latest.md`, compared with the baseline. See [`docs/metrics/README.md`](docs/metrics/README.md) |
 
 The microphone is used by the Reading mini-game. Your OS will ask for microphone permission the first time. See [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md).
@@ -48,10 +51,14 @@ The game is shipped as a portable Windows executable, `LevelUpRPG-Portable.exe`.
 
 The Windows build is done by GitHub Actions ([.github/workflows/build-exe.yml](.github/workflows/build-exe.yml)) on a Windows runner:
 
-- it runs on every push to `main`, or by hand from the **Actions** tab (**Run workflow**);
-- the `.exe` is available as the `LevelUpRPG-Windows-Portable` artifact of the run.
+- it runs on every push to `main`, on every `v*` tag, or by hand from the **Actions** tab (**Run workflow**);
+- the `.exe` is available as the `LevelUpRPG-Windows-Portable` artifact of the run;
+- a public GitHub Release is published **only** when a version tag is pushed:
 
-> ⚠️ Every push to `main` also publishes a new public GitHub Release (`v<run number>`). See Known issues.
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
 
 ### macOS (local check)
 
@@ -79,6 +86,10 @@ scripts/               # Developer scripts (electron:watch)
 docs/                  # Documentation
 ```
 
+## Continuous integration
+
+Every pull request to `dev` or `main` runs [.github/workflows/ci.yml](.github/workflows/ci.yml): lint, format check, tests with coverage, then the web build. The coverage table is shown in the run summary and the full report is the `coverage-report` artifact. A red CI means no merge.
+
 ## Known issues
 
 Found while launching the original project. Each one is tracked as a GitHub issue and will go into the technical debt register (`docs/DEBT.md`).
@@ -88,7 +99,6 @@ Found while launching the original project. Each one is tracked as a GitHub issu
 - **Very heavy music files.** The 6 background tracks are uncompressed `.wav`, up to 50 MB each (about 200 MB in total). They slow down cloning, building and startup.
 - **No Content-Security-Policy.** Electron prints a security warning in development.
 - **`electron/` is not linted.** It is excluded in `eslint.config.js`.
-- **The Windows workflow publishes a release on every push to `main`.**
 - **Speech recognition in Electron is unverified.** The microphone doc says it works in the `.exe`, but Chromium's speech recognition usually needs Google services that Electron does not provide.
 
 ## Troubleshooting

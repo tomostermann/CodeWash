@@ -73,8 +73,9 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-01 | Errors swallowed on first launch | bug | low | high | 3 | P2 | S | #2 | open |
 | DEBT-P-02 | No Content-Security-Policy in Electron | security | medium | low | 2 | P3 | S | #4 | open |
 | DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | open |
-| DEBT-P-04 | Public release on every push to `main` | tooling | medium | high | 6 | P1 | S | #6 | open |
-| DEBT-P-05 | CI on Node 20, project on Node 24 | tooling | low | medium | 2 | P3 | S | #8 | open |
+| DEBT-P-04 | Public release on every push to `main` | tooling | medium | high | 6 | P1 | S | #6 | fixed |
+| DEBT-P-05 | CI on Node 20, project on Node 24 | tooling | low | medium | 2 | P3 | S | #8 | fixed |
+| DEBT-P-06 | Legacy code not covered by the format check | tooling | low | low | 1 | P3 | S | # | open |
 
 ## Risk matrix
 
@@ -470,10 +471,10 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Priority**: P1
 - **Effort**: S
 - **Impact**: every merge publishes a public GitHub Release.
-- **Evidence**: TODO
-- **Plan**: TODO
+- **Evidence**: the `Create Release` step ran on `github.ref == 'refs/heads/main'` with `tag_name: v${{ github.run_number }}`.
+- **Plan**: keep building the `.exe` artifact on `main`, publish a Release only when a `v*` tag is pushed.
 - **Issue**: #6
-- **Status**: open
+- **Status**: fixed (branch `chore/ci`)
 
 ### DEBT-P-05: CI on Node 20, project on Node 24
 - **Where**: `.github/workflows/build-exe.yml`, `.nvmrc`
@@ -484,10 +485,24 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Priority**: P3
 - **Effort**: S
 - **Impact**: CI does not build with the same Node as the team.
-- **Evidence**: TODO
-- **Plan**: TODO
+- **Evidence**: `node-version: '20'` in the workflow, `24` in `.nvmrc`.
+- **Plan**: every workflow reads `node-version-file: '.nvmrc'`, one source of truth.
 - **Issue**: #8
-- **Status**: open
+- **Status**: fixed (branch `chore/ci`)
+
+### DEBT-P-06: Legacy code not covered by the format check
+- **Where**: `.prettierignore` (`src/`, `electron/`, `scripts/`, `index.html`, `*.md`)
+- **Category**: tooling
+- **Severity**: low
+- **Likelihood**: low
+- **Risk**: 1 (low × low)
+- **Priority**: P3
+- **Effort**: S
+- **Impact**: the CI format gate only checks new code (tests, configs, workflows). Legacy files keep their mixed style.
+- **Evidence**: `npx prettier --check src` reports 25 of 25 files.
+- **Plan**: format `src/` in one dedicated commit, agreed with Tom when no game branch is open (end of Phase 3), add it to `.git-blame-ignore-revs`, then remove the paths from `.prettierignore`. Reformatting now would create a huge diff and conflicts with the open refactoring branches.
+- **Issue**: #
+- **Status**: open (gate lowered on purpose)
 
 ### To triage (found while mapping, for Imran to confirm)
 
