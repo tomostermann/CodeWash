@@ -39,13 +39,20 @@ jobs:
           # Le binaire Electron (~100 Mo) ne sert pas aux tests ni au build web.
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
 
-      - name: Lint (ESLint)
-        run: npm run lint
+      # Quality gates : chaque étape ci-dessous fait échouer la CI (voir README « Quality gates »).
+      - name: Lint + static analysis (ESLint + SonarJS, warnings ratchet)
+        run: npm run lint:ci
+
+      - name: Duplication (jscpd, max 6 %)
+        run: npm run duplication
+
+      - name: Dependency audit (shipped dependencies, high and critical)
+        run: npm run audit:prod
 
       - name: Format (Prettier)
         run: npm run format:check
 
-      - name: Tests + coverage
+      - name: Tests + coverage (thresholds in vitest.config.js)
         run: npm run coverage
 
       - name: Build (Vite)
