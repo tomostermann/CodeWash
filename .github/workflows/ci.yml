@@ -21,7 +21,10 @@ permissions:
 jobs:
   check:
     name: Build, lint, format, tests
-    runs-on: ubuntu-latest
+    # Les runners hébergés par GitHub sont désactivés sur l'organisation Epitech :
+    # la CI tourne sur les runners self-hosted fournis par Epitech (crédits de l'école).
+    # Voir la section « CI runners » du README.
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
 

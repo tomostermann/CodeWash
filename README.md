@@ -90,6 +90,14 @@ docs/                  # Documentation
 
 Every pull request to `dev` or `main` runs [.github/workflows/ci.yml](.github/workflows/ci.yml): lint, format check, tests with coverage, then the web build. The coverage table is shown in the run summary and the full report is the `coverage-report` artifact. A red CI means no merge.
 
+### CI runners
+
+GitHub-hosted runners are disabled for the Epitech organization: a job on `ubuntu-latest` fails in a few seconds without running. The CI runs on the **self-hosted runners provided by Epitech** to the organization (`runs-on: self-hosted`), which use the school's credits. Do not register a personal machine as a runner.
+
+If CI jobs stay **queued**, no Epitech runner is available for the repository: check **Settings → Actions → Runners** (runners shared by the organization) and ask the teaching team.
+
+The Windows build (`build-exe.yml`) still targets `windows-latest` and cannot run until a Windows runner exists. See DEBT-P-07.
+
 ## Known issues
 
 Found while launching the original project. Each one is tracked as a GitHub issue and will go into the technical debt register (`docs/DEBT.md`).
