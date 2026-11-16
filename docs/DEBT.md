@@ -76,6 +76,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-04 | Public release on every push to `main` | tooling | medium | high | 6 | P1 | S | #6 | fixed |
 | DEBT-P-05 | CI on Node 20, project on Node 24 | tooling | low | medium | 2 | P3 | S | #8 | fixed |
 | DEBT-P-06 | Legacy code not covered by the format check | tooling | low | low | 1 | P3 | S | # | open |
+| DEBT-P-07 | Windows build has no runner | tooling | medium | high | 6 | P1 | M | # | open |
 
 ## Risk matrix
 
@@ -503,6 +504,20 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Plan**: format `src/` in one dedicated commit, agreed with Tom when no game branch is open (end of Phase 3), add it to `.git-blame-ignore-revs`, then remove the paths from `.prettierignore`. Reformatting now would create a huge diff and conflicts with the open refactoring branches.
 - **Issue**: #
 - **Status**: open (gate lowered on purpose)
+
+### DEBT-P-07: Windows build has no runner
+- **Where**: `.github/workflows/build-exe.yml` (`runs-on: windows-latest`)
+- **Category**: tooling
+- **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
+- **Effort**: M
+- **Impact**: GitHub-hosted runners are disabled for the organization, so the `.exe` (the delivered product) cannot be built by the CI. The CI itself moved to the self-hosted runners provided by Epitech.
+- **Evidence**: run `Build Windows EXE #1` on `main` failed in 5 s; run `CI #1` on `ubuntu-latest` (16 Nov) also failed in 5 s, before any step; the teaching team confirmed that runs must be self-hosted.
+- **Plan**: check whether Epitech provides a Windows self-hosted runner; if so, switch to `runs-on: [self-hosted, windows]`. Otherwise build the `.exe` by hand on Windows with `npm run electron:build` and document it in the runbook. Decide with Tom.
+- **Issue**: #
+- **Status**: open
 
 ### To triage (found while mapping, for Imran to confirm)
 
