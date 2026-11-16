@@ -82,15 +82,18 @@ describe('createAudioService', () => {
 
   it('par défaut, utilise le constructeur Audio du navigateur', async () => {
     const instances = []
-    vi.stubGlobal('Audio', class {
-      constructor(src) {
-        this.src = src
-        instances.push(this)
-      }
-      play() {
-        return Promise.resolve()
-      }
-    })
+    vi.stubGlobal(
+      'Audio',
+      class {
+        constructor(src) {
+          this.src = src
+          instances.push(this)
+        }
+        play() {
+          return Promise.resolve()
+        }
+      },
+    )
     await createAudioService({ isDev: false }).play('assets/a.wav')
     expect(instances.map((a) => a.src)).toEqual(['assets/a.wav'])
     vi.unstubAllGlobals()

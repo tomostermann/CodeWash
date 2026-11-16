@@ -20,13 +20,14 @@ export default mergeConfig(
         reportsDirectory: './coverage',
         // Quality gate : la CI échoue si la couverture passe sous ces seuils.
         thresholds: {
-          // 1) Cliquet global : la couverture mesurée au 16/11 (lignes 23,44 %, branches 17,37 %…),
-          //    arrondie à l'entier inférieur. On ne recule jamais ; on remonte ces valeurs
-          //    à chaque palier franchi (voir README, « Quality gates »).
-          lines: 23,
-          statements: 23,
-          functions: 16,
-          branches: 17,
+          // 1) Cliquet global : la couverture mesurée, arrondie à l'entier inférieur. On ne recule
+          //    jamais ; on remonte ces valeurs dans la PR qui les fait progresser (ADR-0001).
+          //    16/11 matin : 23 / 23 / 16 / 17. 16/11 soir, après les tests de caractérisation
+          //    plateforme : lignes 62,44 %, instructions 61,15 %, fonctions 57,28 %, branches 55,82 %.
+          lines: 62,
+          statements: 61,
+          functions: 57,
+          branches: 55,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/services/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
