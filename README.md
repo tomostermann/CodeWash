@@ -35,7 +35,7 @@ npm ci
 | Play the built desktop app | `npm run electron:dev` | Builds to `dist/` then opens Electron on it. No hot reload: rerun after each change |
 | Production build (web) | `npm run build` | Output in `dist/` |
 | Preview the production build | `npm run preview` | Serves `dist/` |
-| Lint | `npm run lint` | ESLint |
+| Lint | `npm run lint` | ESLint + SonarJS (shows warnings). `npm run lint:ci` fails like the CI |
 | Tests | `npm test` | Vitest, once. `npm run test:watch` reruns on every change |
 | Coverage | `npm run coverage` | Tests + coverage report in `coverage/` (open `coverage/index.html`) |
 | Format | `npm run format` | Prettier. `npm run format:check` only checks, like the CI |
@@ -88,7 +88,34 @@ docs/                  # Documentation
 
 ## Continuous integration
 
-Every pull request to `dev` or `main` runs [.github/workflows/ci.yml](.github/workflows/ci.yml): lint, format check, tests with coverage, then the web build. The coverage table is shown in the run summary and the full report is the `coverage-report` artifact. A red CI means no merge.
+Every pull request to `dev` or `main` runs [.github/workflows/ci.yml](.github/workflows/ci.yml): lint, format check, tests with coverage, then the web build. The coverage table is shown in the run summary and the full report is the `coverage-report` artifact. A red CI means no merge. The gates are listed below.
+
+### Quality gates
+
+Each gate fails the CI. **Team rule: every change goes through a pull request, merged only when the check is green; no direct push to `dev` or `main`.** GitHub does not enforce it yet: students have no admin rights to add branch protection (see DEBT-P-09).
+
+| Gate | Command | Rule |
+|---|---|---|
+| Tests | `npm run coverage` | Every test passes |
+| Coverage, whole project | `npm run coverage` | Never below the measured level (ratchet in `vitest.config.js`: 23 % lines, 23 % statements, 16 % functions, 17 % branches on 16 Nov) |
+| Coverage, new code | `npm run coverage` | 80 % in every folder created by the refactoring: `src/services`, `src/hooks`, `src/i18n`, `src/games`, `src/themes` |
+| Diff coverage (pull requests) | `npm run coverage && npm run coverage:diff` | 100 % of the executable lines of a new file in `src/`, 80 % of the lines changed in an existing file, compared with `origin/dev` |
+| Lint + static analysis | `npm run lint:ci` | ESLint and SonarJS rules (complexity, duplication, uncontrolled randomness…). 0 errors. Legacy findings are warnings, capped at their current count (`--max-warnings 149`). New code: SonarJS findings are errors |
+| Duplication | `npm run duplication` | jscpd, at most 6 % duplicated lines in `src/` (5.95 % on 16 Nov) |
+| Dependencies | `npm run audit:prod` | No high or critical vulnerability in the dependencies shipped with the game |
+| Format | `npm run format:check` | Prettier (see DEBT-P-06 for the excluded legacy files) |
+
+Why these tools and thresholds: [ADR-0001](docs/adr/0001-static-analysis-and-quality-gates.md).
+
+**Ratchets go one way.** When a refactoring raises the coverage or removes warnings, lower `--max-warnings` and raise the thresholds in the same PR, so the gain cannot be lost. Lowering a threshold is debt: write it in `docs/DEBT.md` with the reason.
+
+### CI runners
+
+GitHub-hosted runners are disabled for the Epitech organization: a job on `ubuntu-latest` fails in a few seconds without running. The CI runs on the **self-hosted runners provided by Epitech** to the organization (`runs-on: self-hosted`), which use the school's credits. Do not register a personal machine as a runner.
+
+If CI jobs stay **queued**, no Epitech runner is available for the repository: check **Settings → Actions → Runners** (runners shared by the organization) and ask the teaching team.
+
+The Windows build (`build-exe.yml`) still targets `windows-latest` and cannot run until a Windows runner exists. See DEBT-P-07.
 
 ## Known issues
 

@@ -2,6 +2,7 @@ import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import sonarjs from 'eslint-plugin-sonarjs'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
@@ -24,6 +25,39 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+    },
+  },
+  // Analyse statique (code smells, complexité, bugs probables) avec les règles SonarJS.
+  // Sur le code legacy elles sont en avertissement : le CI bloque si leur nombre augmente
+  // (cliquet --max-warnings dans le script lint:ci, voir README « Quality gates »).
+  {
+    files: ['src/**/*.{js,jsx}'],
+    extends: [sonarjs.configs.recommended],
+    rules: Object.fromEntries(
+      Object.keys(sonarjs.configs.recommended.rules).map((rule) => [rule, 'warn']),
+    ),
+  },
+  // Code nouveau (dossiers créés pendant le refactoring) et tests : SonarJS en erreur.
+  {
+    files: ['src/{services,hooks,i18n,games,themes}/**/*.{js,jsx}', 'tests/**/*.{js,jsx}'],
+    extends: [sonarjs.configs.recommended],
+  },
+  // Règles SonarJS de pure forme, en conflit avec Prettier ou sans lien avec la dette : désactivées.
+  {
+    files: ['src/**/*.{js,jsx}', 'tests/**/*.{js,jsx}'],
+    rules: {
+      'sonarjs/arrow-function-convention': 'off',
+      'sonarjs/file-header': 'off',
+    },
+  },
+  {
+    files: ['tests/**/*.{js,jsx}'],
+    languageOptions: { globals: { ...globals.node } },
+    rules: {
+      // Déjà couvert par no-unused-vars ; les tests nomment exprès des variables ignorées en _x.
+      'sonarjs/no-unused-vars': 'off',
+      // Les tests peuvent tirer du hasard pour générer des cas ; seul le jeu doit l'injecter.
+      'sonarjs/pseudo-random': 'off',
     },
   },
 ])

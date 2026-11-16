@@ -4,7 +4,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react'
 import SkillCard from '../../src/components/skills/SkillCard.jsx'
-import { SKILL_DATA, THEME_CONFIG, FRIENDLY_MOBS, BASE_ASSETS } from '../../src/constants/gameData.jsx'
+import {
+  SKILL_DATA,
+  THEME_CONFIG,
+  FRIENDLY_MOBS,
+  BASE_ASSETS,
+} from '../../src/constants/gameData.jsx'
 
 // Seul le clic est neutralisé : les autres sons passent par le vrai soundManager
 // et son adapter audio, ce qui vérifie le chemin réel jusqu'à Audio.
@@ -79,7 +84,9 @@ describe('mini-jeu mémoire', () => {
 
   it('distribue 2 × le nombre de paires de la difficulté, dans l’ordre du tirage', () => {
     const { container } = renderSkill('memory')
-    const faces = cards(container).map((card) => card.querySelectorAll('img')[1].getAttribute('src'))
+    const faces = cards(container).map((card) =>
+      card.querySelectorAll('img')[1].getAttribute('src'),
+    )
     expect(faces).toEqual([A, B, C, A, B, C].map((key) => FRIENDLY_MOBS[key]))
 
     const { container: hard } = renderSkill('memory', { difficulty: 7 })
@@ -235,7 +242,11 @@ describe('mini-jeu Simon (patterns)', () => {
 })
 
 describe('mini-jeu écriture', () => {
-  const challenge = { question: 'Write: CAT', answer: 'CAT', images: ['assets/mobs/friendly/cat.gif'] }
+  const challenge = {
+    question: 'Write: CAT',
+    answer: 'CAT',
+    images: ['assets/mobs/friendly/cat.gif'],
+  }
   const input = (container) => container.querySelector('input')
 
   it('affiche une case par lettre et l’image de l’objet', () => {
