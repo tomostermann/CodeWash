@@ -173,6 +173,8 @@ Counted by `npm run metrics` on `src/` (see [`metrics/baseline.md`](metrics/base
 | `localStorage` | 30 | App 28, PhantomEvent 2 |
 | `setTimeout` / `setInterval` | 30 | SkillCard 14, App 13, PhantomEvent 3 |
 | Audio (`new Audio`, `.play()`) | 25 | soundManager 12, SkillCard 12 (**bypasses soundManager**), App 1 |
+
+> **Update (DEBT-G-11, `refactor/audio-speech-adapters`)**: audio now has a single entry point. `src/services/audio.js` is the only module that creates `Audio` elements; `soundManager` uses it, and `SkillCard` calls `soundManager` (`playAxolotlNote`, `playMatch`, `playMismatch`). See [ADR-001](adr/ADR-001-audio-adapter.md).
 | `console.*` | 28 | App only |
 | `Date.now` / `new Date` | 4 | PhantomEvent 2, achievementUtils 1, App 1 |
 | Speech recognition | 4 | App only (`window.webkitSpeechRecognition`) |

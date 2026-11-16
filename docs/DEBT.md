@@ -58,11 +58,11 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | high | 6 | P1 | S | #9 | tested |
 | DEBT-G-05 | 3 of 4 themes have missing images | bug | high | high | 9 | P1 | S | #10 | tested |
 | DEBT-G-06 | Mob sound mapping incomplete | bug | low | high | 3 | P2 | S | #11 | tested |
-| DEBT-G-07 | Missing assets fail silently | maintainability | medium | high | 6 | P1 | S | #12 | open |
+| DEBT-G-07 | Missing assets fail silently | maintainability | medium | high | 6 | P1 | S | #12 | tested |
 | DEBT-G-08 | 32 asset paths point to files that do not exist | tooling | medium | high | 6 | P1 | S | #13 | tested |
 | DEBT-G-09 | `SkillCard` holds every mini-game | maintainability | high | high | 9 | P1 | L | #14 | open |
 | DEBT-G-10 | `SkillCard` timers are never cleared | bug | medium | medium | 4 | P2 | M | #15 | tested |
-| DEBT-G-11 | `SkillCard` plays audio without `soundManager` | maintainability | low | medium | 2 | P3 | S | #16 | open |
+| DEBT-G-11 | `SkillCard` plays audio without `soundManager` | maintainability | low | medium | 2 | P3 | S | #16 | fixed |
 | DEBT-G-12 | Randomness cannot be controlled in game rules | testability | medium | high | 6 | P1 | M | #17 | open |
 | DEBT-G-13 | `gameData.jsx` mixes content, assets and config | maintainability | medium | high | 6 | P1 | M | #18 | open |
 | DEBT-G-14 | Dead code in the Jeu zone | dead code | low | low | 1 | P3 | S | #19 | open |
@@ -248,7 +248,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: every `play()` ends with an empty `catch`; `SafeImage` swallows `onError`.
 - **Plan**: in development, log the failing path once (`console.warn` behind `import.meta.env.DEV`). Keep the silent fallback for players.
 - **Issue**: #12
-- **Status**: open
+- **Status**: tested (`tests/unit/audio.test.js`). Sounds: done, the audio adapter warns once per broken path in development and stays silent for players. Images: still open, `SafeImage` is in `src/components/ui/` (Plateforme zone), to do with Imran.
 
 #### DEBT-G-08: 32 asset paths point to files that do not exist
 - **Where**: `src/constants/gameData.jsx` (14), `src/constants/assets.js` (10), `src/utils/soundManager.js` (8)
@@ -290,7 +290,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: `grep -n "new Audio" src/components/skills/SkillCard.jsx`
 - **Plan**: add `playAxolotlNote`, `playMatch`, `playMismatch` to `soundManager`; done as part of the audio adapter.
 - **Issue**: #16
-- **Status**: open
+- **Status**: fixed (`refactor/audio-speech-adapters`): SkillCard has no `new Audio` left, it calls `playAxolotlNote`, `playMatch`, `playMismatch` from `soundManager`, which goes through `src/services/audio.js` ([ADR-001](adr/ADR-001-audio-adapter.md)). Behavior unchanged: the SkillCard characterization tests pass with the same assertions.
 
 #### DEBT-G-12: Randomness cannot be controlled in game rules
 - **Where**: `src/utils/gameUtils.js` (23 `Math.random`), `SkillCard.jsx` (5), `PhantomEvent.jsx` (3), `mobDisplayUtils.js` (1), `soundManager.js` (1)

@@ -1,7 +1,7 @@
 {
   "label": "latest",
   "date": "2026-11-16",
-  "commit": "ebaf1f1",
+  "commit": "f2bb7ac",
   "tag": null,
   "thresholds": {
     "complexity": 10,
@@ -9,10 +9,10 @@
     "fileLines": 300
   },
   "size": {
-    "files": 24,
-    "lines": 6962,
-    "codeLines": 6351,
-    "filesOverLimit": 7,
+    "files": 25,
+    "lines": 7032,
+    "codeLines": 6411,
+    "filesOverLimit": 8,
     "largest": [
       {
         "file": "src/App.jsx",
@@ -26,8 +26,8 @@
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
-        "lines": 779,
-        "code": 717
+        "lines": 736,
+        "code": 677
       },
       {
         "file": "src/constants/gameData.jsx",
@@ -40,6 +40,11 @@
         "code": 316
       },
       {
+        "file": "src/utils/soundManager.js",
+        "lines": 333,
+        "code": 287
+      },
+      {
         "file": "src/components/drawers/CosmeticsDrawer.jsx",
         "lines": 323,
         "code": 309
@@ -48,11 +53,6 @@
         "file": "src/constants/achievements.js",
         "lines": 319,
         "code": 289
-      },
-      {
-        "file": "src/utils/soundManager.js",
-        "lines": 288,
-        "code": 249
       },
       {
         "file": "src/components/drawers/MenuDrawer.jsx",
@@ -67,18 +67,18 @@
     ]
   },
   "complexity": {
-    "functions": 385,
-    "average": 2.85,
+    "functions": 388,
+    "average": 2.86,
     "max": 107,
     "overLimit": 14,
     "longFunctions": 23,
     "mostComplex": [
       {
         "file": "src/components/skills/SkillCard.jsx",
-        "line": 65,
+        "line": 53,
         "name": "SkillCard",
         "complexity": 107,
-        "lines": 611
+        "lines": 586
       },
       {
         "file": "src/App.jsx",
@@ -161,10 +161,10 @@
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
-        "line": 65,
+        "line": 53,
         "name": "SkillCard",
         "complexity": 107,
-        "lines": 611
+        "lines": 586
       },
       {
         "file": "src/components/drawers/CosmeticsDrawer.jsx",
@@ -223,7 +223,7 @@
     "byRule": {}
   },
   "duplication": {
-    "percentage": 5.95,
+    "percentage": 5.88,
     "duplicatedLines": 324,
     "clones": 9,
     "biggest": [
@@ -255,8 +255,8 @@
     ]
   },
   "dependencies": {
-    "modules": 25,
-    "edges": 46,
+    "modules": 26,
+    "edges": 48,
     "circular": [],
     "orphans": [
       "components/drawers/MenuDrawer_old.jsx",
@@ -288,7 +288,7 @@
     "topFanIn": [
       {
         "module": "constants/gameData.jsx",
-        "count": 8
+        "count": 9
       },
       {
         "module": "components/ui/SafeImage.jsx",
@@ -336,17 +336,18 @@
       }
     },
     "Audio": {
-      "total": 25,
+      "total": 5,
       "byFile": {
         "src/App.jsx": 1,
-        "src/components/skills/SkillCard.jsx": 12,
-        "src/utils/soundManager.js": 12
+        "src/services/audio.js": 3,
+        "src/utils/soundManager.js": 1
       }
     },
     "console.*": {
-      "total": 28,
+      "total": 29,
       "byFile": {
-        "src/App.jsx": 28
+        "src/App.jsx": 28,
+        "src/services/audio.js": 1
       }
     },
     "Date.now/new Date": {
@@ -365,9 +366,9 @@
     }
   },
   "bundle": {
-    "buildSeconds": 1,
+    "buildSeconds": 0.8,
     "jsKb": 354,
-    "jsGzipKb": 99,
+    "jsGzipKb": 100,
     "cssKb": 60,
     "cssGzipKb": 11,
     "distMb": 241.3
@@ -408,12 +409,12 @@
     ]
   },
   "tests": {
-    "testFiles": 4,
+    "testFiles": 6,
     "coverage": {
-      "lines": 23.44,
-      "statements": 23.27,
-      "functions": 16.66,
-      "branches": 17.37
+      "lines": 28.65,
+      "statements": 28.4,
+      "functions": 24.87,
+      "branches": 19.3
     }
   }
 }
