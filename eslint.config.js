@@ -58,6 +58,10 @@ export default defineConfig([
       'sonarjs/no-unused-vars': 'off',
       // Les tests peuvent tirer du hasard pour générer des cas ; seul le jeu doit l'injecter.
       'sonarjs/pseudo-random': 'off',
+      // Faux positifs dans les assertions : la règle signale toHaveBeenCalledTimes(2) (un entier)
+      // et des valeurs relues telles qu'écrites (volume = 0.4 puis lu 0.4), sans calcul flottant.
+      // Dans le code du jeu, la règle reste active.
+      'sonarjs/no-floating-point-equality': 'off',
     },
   },
 ])

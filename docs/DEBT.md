@@ -293,7 +293,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: `grep -n "new Audio" src/components/skills/SkillCard.jsx`
 - **Plan**: add `playAxolotlNote`, `playMatch`, `playMismatch` to `soundManager`; done as part of the audio adapter.
 - **Issue**: #16
-- **Status**: fixed (`refactor/audio-speech-adapters`): SkillCard has no `new Audio` left, it calls `playAxolotlNote`, `playMatch`, `playMismatch` from `soundManager`, which goes through `src/services/audio.js` ([ADR-001](adr/ADR-001-audio-adapter.md)). Behavior unchanged: the SkillCard characterization tests pass with the same assertions.
+- **Status**: fixed (`refactor/audio-speech-adapters`): SkillCard has no `new Audio` left, it calls `playAxolotlNote`, `playMatch`, `playMismatch` from `soundManager`, which goes through `src/services/audio.js` ([ADR-0002](adr/0002-audio-adapter.md)). Behavior unchanged: the SkillCard characterization tests pass with the same assertions.
 
 #### DEBT-G-12: Randomness cannot be controlled in game rules
 - **Where**: `src/utils/gameUtils.js` (23 `Math.random`), `SkillCard.jsx` (5), `PhantomEvent.jsx` (3), `mobDisplayUtils.js` (1), `soundManager.js` (1)
