@@ -75,28 +75,28 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | open |
 | DEBT-P-04 | Public release on every push to `main` | tooling | medium | high | 6 | P1 | S | #6 | fixed |
 | DEBT-P-05 | CI on Node 20, project on Node 24 | tooling | low | medium | 2 | P3 | S | #8 | fixed |
-| DEBT-P-06 | Legacy code not covered by the format check | tooling | low | low | 1 | P3 | S | # | open |
-| DEBT-P-07 | Windows build has no runner | tooling | medium | high | 6 | P1 | M | # | open |
-| DEBT-P-08 | Vulnerable Electron and build tooling | security | high | medium | 6 | P1 | M | # | open |
-| DEBT-P-09 | Merge on red CI is not technically blocked | tooling | medium | medium | 4 | P2 | S | # | accepted |
-| DEBT-P-10 | Switching profile overwrites the new profile's stats and cosmetics | bug | high | high | 9 | P1 | S | | tested |
-| DEBT-P-11 | `App.jsx` holds all the state and the battle logic | maintainability | high | high | 9 | P1 | L | | open |
-| DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | | open |
-| DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | | open |
-| DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | | open |
-| DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | | open |
-| DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | | open |
-| DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | | accepted |
-| DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | | open |
+| DEBT-P-06 | Legacy code not covered by the format check | tooling | low | low | 1 | P3 | S | #35 | open |
+| DEBT-P-07 | Windows build has no runner | tooling | medium | high | 6 | P1 | M | #36 | open |
+| DEBT-P-08 | Vulnerable Electron and build tooling | security | high | medium | 6 | P1 | M | #37 | open |
+| DEBT-P-09 | Merge on red CI is not technically blocked | tooling | medium | medium | 4 | P2 | S | #38 | accepted |
+| DEBT-P-10 | Switching profile overwrites the new profile's stats and cosmetics | bug | high | high | 9 | P1 | S | #39 | tested |
+| DEBT-P-11 | `App.jsx` holds all the state and the battle logic | maintainability | high | high | 9 | P1 | L | #40 | open |
+| DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | #41 | open |
+| DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | open |
+| DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | open |
+| DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | open |
+| DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | open |
+| DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | #46 | accepted |
+| DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | #47 | open |
 | DEBT-P-19 | Login date logic copied instead of calling `recordLoginDate` | testability | low | high | 3 | P2 | S | | fixed |
-| DEBT-P-20 | Misleading comment on badge tiers | docs | low | medium | 2 | P3 | S | | open |
-| DEBT-P-21 | Stray comma on profile cards | bug | low | high | 3 | P2 | S | | open |
-| DEBT-P-22 | Icon-only buttons have no accessible name | bug | medium | medium | 4 | P2 | S | | open |
-| DEBT-P-23 | Bug report window is empty | bug | low | medium | 2 | P3 | S | | open |
-| DEBT-P-24 | Reset keeps the profile's cosmetics | bug | low | medium | 2 | P3 | S | | tested |
-| DEBT-P-25 | Difficulty 2 unlocks before the level 20 boss is beaten | bug | low | high | 3 | P2 | S | | tested |
-| DEBT-P-26 | Parental check is a quiz any child can pass | security | medium | medium | 4 | P2 | M | | tested |
-| DEBT-P-27 | Boss toast shows the boss level, not the level reached | bug | low | high | 3 | P2 | S | | tested |
+| DEBT-P-20 | Misleading comment on badge tiers | docs | low | medium | 2 | P3 | S | #48 | open |
+| DEBT-P-21 | Stray comma on profile cards | bug | low | high | 3 | P2 | S | #49 | open |
+| DEBT-P-22 | Icon-only buttons have no accessible name | bug | medium | medium | 4 | P2 | S | #50 | open |
+| DEBT-P-23 | Bug report window is empty | bug | low | medium | 2 | P3 | S | #51 | open |
+| DEBT-P-24 | Reset keeps the profile's cosmetics | bug | low | medium | 2 | P3 | S | #52 | tested |
+| DEBT-P-25 | Difficulty 2 unlocks before the level 20 boss is beaten | bug | low | high | 3 | P2 | S | #53 | tested |
+| DEBT-P-26 | Parental check is a quiz any child can pass | security | medium | medium | 4 | P2 | M | #54 | tested |
+| DEBT-P-27 | Boss toast shows the boss level, not the level reached | bug | low | high | 3 | P2 | S | #55 | tested |
 
 ## Risk matrix
 
@@ -523,7 +523,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: the CI format gate only checks new code (tests, configs, workflows). Legacy files keep their mixed style.
 - **Evidence**: `npx prettier --check src` reports 25 of 25 files.
 - **Plan**: format `src/` in one dedicated commit, agreed with Tom when no game branch is open (end of Phase 3), add it to `.git-blame-ignore-revs`, then remove the paths from `.prettierignore`. Reformatting now would create a huge diff and conflicts with the open refactoring branches.
-- **Issue**: #
+- **Issue**: #35
 - **Status**: open (gate lowered on purpose)
 
 ### DEBT-P-07: Windows build has no runner
@@ -537,7 +537,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: GitHub-hosted runners are disabled for the organization, so the `.exe` (the delivered product) cannot be built by the CI. The CI itself moved to the self-hosted runners provided by Epitech.
 - **Evidence**: run `Build Windows EXE #1` on `main` failed in 5 s; run `CI #1` on `ubuntu-latest` (16 Nov) also failed in 5 s, before any step; the teaching team confirmed that runs must be self-hosted.
 - **Plan**: check whether Epitech provides a Windows self-hosted runner; if so, switch to `runs-on: [self-hosted, windows]`. Otherwise build the `.exe` by hand on Windows with `npm run electron:build` and document it in the runbook. Decide with Tom.
-- **Issue**: #
+- **Issue**: #36
 - **Status**: open
 
 ### DEBT-P-08: Vulnerable Electron and build tooling
@@ -551,7 +551,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: `npm audit` reports 31 vulnerabilities (1 critical in `tar`, 18 high). Most are in build tools that never reach the player, but **`electron` is shipped inside the `.exe`** although it is declared as a dev dependency, so its high vulnerability reaches the player. The CI gate `npm run audit:prod` (`--omit=dev`) cannot see it.
 - **Evidence**: `npm audit` on 16 Nov; `npm audit --omit=dev --audit-level=high` passes.
 - **Plan**: upgrade `electron` to the latest patched major in its own PR, then run the characterization tests and launch the desktop app (`npm run electron:dev`) to check speech recognition and audio; upgrade `electron-builder` and `postcss` after. Once done, add `electron` to the audited set (move it to a dedicated audit step or to `dependencies`).
-- **Issue**: #
+- **Issue**: #37
 - **Status**: open
 
 ### DEBT-P-09: Merge on red CI is not technically blocked
@@ -566,7 +566,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: students have no admin rights on the Epitech organization: **Settings** only shows Webhooks, Environments, Pages and Secrets, no **Rules** or **Branches**.
 - **Plan**: none on the repository side. Team decision (16 Nov): we only change what we can change ourselves, so we do not ask for admin rights or a ruleset. The rule is applied by the team and written in the README: every change goes through a PR, merged only on a green check, no direct push to `dev` or `main`.
 - **If the next team gets admin rights**: add a ruleset on `dev` and `main` (require a PR, require the `Build, lint, format, tests` check, block force pushes and deletions), then close this item.
-- **Issue**: #
+- **Issue**: #38
 - **Status**: accepted (team rule in place)
 
 ### DEBT-P-10: Switching profile overwrites the new profile's stats and cosmetics
@@ -580,7 +580,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: Data loss: the player who switches to profile 2 gets profile 1's stats (mobs defeated, achievements progress) and border written over their own.
 - **Evidence**: `tests/characterization/platform/persistence.test.jsx`, test « BUG figé »: after the switch, profile 2 has 5 mobs instead of 99 and a `solid` border instead of `rainbow`.
 - **Plan**: Reload `stats`, `selectedBorder` and `borderColor` on switch (in the persistence hook, see P-11), then flip the « BUG figé » assertions.
-- **Issue**: #
+- **Issue**: #39
 - **Status**: tested
 
 ### DEBT-P-11: `App.jsx` holds all the state and the battle logic
@@ -594,7 +594,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: Every feature (translation, performance, Trivia) has to edit the same file. `handleSuccessHit` is 268 lines with complexity 17, its `setSkills` callback complexity 24. The whole save is rewritten on every change.
 - **Evidence**: `npm run metrics` (docs/metrics/), ESLint SonarJS cognitive complexity warnings.
 - **Plan**: Characterization tests first (done for persistence), then extract hooks: profiles, persistence, achievements, carousel (Imran), battle (`useBattle`, Tom).
-- **Issue**: #
+- **Issue**: #40
 - **Status**: open
 
 ### DEBT-P-12: Same save key parsed in 4 places, no schema version
@@ -609,7 +609,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: `grep -n "heroSkills_v23" src/App.jsx`.
 - **Plan**: One storage adapter with a single load/save and a `version` field; the persistence tests protect the current formats.
 - **Progress**: 18 Nov, the storage adapter and the key names (`src/services/config.js`) are in place (ADR-0003). The four parsers remain, for `refactor/app-hooks`.
-- **Issue**: #
+- **Issue**: #41
 - **Status**: open
 
 ### DEBT-P-13: Timers in effects are never cleared
@@ -623,7 +623,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: Loot box and achievement toast timers keep running after unmount or a new toast: a toast can disappear too early.
 - **Evidence**: Read the two `useEffect`: no cleanup function.
 - **Plan**: Return `clearTimeout` from the effects; test with fake timers.
-- **Issue**: #
+- **Issue**: #42
 - **Status**: open
 
 ### DEBT-P-14: Volumes are not saved between launches
@@ -637,7 +637,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: The player sets music and sound volume every time the game starts.
 - **Evidence**: Change the volume, restart: back to 0.3 / 0.5. No `localStorage` key for volume.
 - **Plan**: Save volumes through the storage adapter.
-- **Issue**: #
+- **Issue**: #43
 - **Status**: open
 
 ### DEBT-P-15: 28 `console.*` calls in `App.jsx`
@@ -651,7 +651,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: Noise in the console hides real errors; some errors are only logged (see P-01).
 - **Evidence**: `grep -c "console\." src/App.jsx` → 28.
 - **Plan**: Remove debug logs during the hook split; keep real errors behind one logger.
-- **Issue**: #
+- **Issue**: #44
 - **Status**: open
 
 ### DEBT-P-16: Dead code in the Plateforme zone
@@ -665,7 +665,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: `MenuDrawer_old.jsx` alone is 214 of the 324 duplicated lines measured by jscpd; nothing imports it.
 - **Evidence**: `grep -rn MenuDrawer_old src` → no import.
 - **Plan**: Delete in `refactor/cleanup-platform`; the duplication gate goes down.
-- **Issue**: #
+- **Issue**: #45
 - **Status**: open
 
 ### DEBT-P-17: `GlobalStyles.jsx` is CSS in a JS string
@@ -679,7 +679,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: Hard to read and to edit, no CSS tooling.
 - **Evidence**: File size.
 - **Plan**: None planned: it works and no feature needs it (see « What we accept to leave »).
-- **Issue**: #
+- **Issue**: #46
 - **Status**: accepted
 
 ### DEBT-P-18: `generateChallenge` repeats the game type chain of `SkillCard`
@@ -693,7 +693,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: A new game (Trivia) must be added in two places that can drift apart.
 - **Evidence**: Compare the `type ===` chains in `App.jsx:383` and `SkillCard.jsx` (DEBT-G-09).
 - **Plan**: The games registry (Tom) owns challenge generation; `App.jsx` calls it.
-- **Issue**: #
+- **Issue**: #47
 - **Status**: open
 
 ### DEBT-P-19: Login date logic copied instead of calling `recordLoginDate`
@@ -721,7 +721,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: The comment says tiers 1-7; `BADGE_TIERS` has 8 and `full_set` needs 8. It already misled us when writing tests.
 - **Evidence**: Read the comment and `BADGE_TIERS`.
 - **Plan**: Fix the comment.
-- **Issue**: #
+- **Issue**: #48
 - **Status**: open
 
 ### DEBT-P-21: Stray comma on profile cards
@@ -735,7 +735,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: The player sees « P2, Player 2, ».
 - **Evidence**: Open settings; tests have to look for the text `Player 2,`.
 - **Plan**: Remove the comma, update the test selector.
-- **Issue**: #
+- **Issue**: #49
 - **Status**: open
 
 ### DEBT-P-22: Icon-only buttons have no accessible name
@@ -749,7 +749,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: Settings, cosmetics and menu buttons cannot be used with a screen reader, and tests cannot find them by role (fullscreen has an `aria-label`).
 - **Evidence**: `getByRole('button', { name: /settings/i })` finds nothing.
 - **Plan**: Add `aria-label` (translated once i18n lands).
-- **Issue**: #
+- **Issue**: #50
 - **Status**: open
 
 ### DEBT-P-23: Bug report window is empty
@@ -763,7 +763,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: The menu offers « Discovered a bug? », but the window only says « Whoa... That sucks... »: no form, no link, nothing is sent. A player who finds a bug has no way to tell us.
 - **Evidence**: Read the component: a title, one sentence, a backdrop that closes it.
 - **Plan**: Link to the GitHub bug issue template, or remove the menu entry until a Bug Reporting feature is planned.
-- **Issue**: #
+- **Issue**: #51
 - **Status**: open
 
 ### DEBT-P-24: Reset keeps the profile's cosmetics
@@ -777,7 +777,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: « Delete all progress » removes skills, theme and stats, but not `borderEffect_pN` and `borderColor_pN`. The profile starts again at level 1 with a border its badges no longer unlock.
 - **Evidence**: `tests/characterization/platform/profile-actions.test.jsx`, test « garde les cosmétiques du profil »: after reset and reload, `borderEffect_p1` is still `rainbow`.
 - **Plan**: Decide with Tom whether cosmetics are progress. If yes, remove both keys in the reset and flip the test.
-- **Issue**: #
+- **Issue**: #52
 - **Status**: tested
 
 ### DEBT-P-25: Difficulty 2 unlocks before the level 20 boss is beaten
@@ -791,7 +791,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: Two rules for the same thing. The selector uses `floor(level / 20) + 1`, so difficulty 2 is open at level 20, before the boss. The XP formulas use `floor((level - 1) / 20) + 1`, which still expects difficulty 1 there. The player can pick a harder difficulty than the game expects for one level.
 - **Evidence**: `tests/characterization/platform/progression.test.jsx`, test « niveau 20 : la difficulté 2 est déjà débloquée, avant le boss ».
 - **Plan**: Agree with Tom on one rule (the code comments say « after the boss »), expose it from `gameUtils.js` and use it in `App.jsx`, then flip the test.
-- **Issue**: #
+- **Issue**: #53
 - **Status**: tested
 
 ### DEBT-P-26: Parental check is a quiz any child can pass
@@ -805,7 +805,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: The answer is the hard-coded word FLOPPY DISK. Passing it sets the current profile's 6 skills to level 200, difficulty 7 and all 8 badges, and there is no way to undo it except a full reset. A child who learns the word skips the whole game.
 - **Evidence**: `tests/characterization/platform/parental-verification.test.jsx`: « floppy disk » in any case is accepted, and the profile is maxed out.
 - **Plan**: Accepted for the school project if the client agrees; otherwise a parent PIN chosen on first use. In both cases add a way to leave parent mode.
-- **Issue**: #
+- **Issue**: #54
 - **Status**: tested
 
 ### DEBT-P-27: Boss toast shows the boss level, not the level reached
@@ -819,7 +819,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: After beating the level 20 boss the player is level 21, but the toast says « LEVEL 20 REACHED! ».
 - **Evidence**: `tests/characterization/platform/progression.test.jsx`, test « vaincre le boss du niveau 20 ».
 - **Plan**: Pass the new level, or reword the toast to « Boss defeated! » (with i18n), then flip the test.
-- **Issue**: #
+- **Issue**: #55
 - **Status**: tested
 
 ### Triage done (16 Nov)
