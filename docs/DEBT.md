@@ -54,7 +54,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 |---|---|---|---|---|---:|---|---|---|---|
 | DEBT-G-01 | UI and mob sounds never play | bug | high | high | 9 | P1 | S | #1 | tested |
 | DEBT-G-02 | BGM `.wav` files are too heavy | performance | medium | high | 6 | P1 | M | #3 | open |
-| DEBT-G-03 | Speech recognition unverified in Electron | bug | high | medium | 6 | P1 | M | #7 | open |
+| DEBT-G-03 | Speech recognition unverified in Electron | bug | high | medium | 6 | P1 | M | #7 | tested |
 | DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | high | 6 | P1 | S | #9 | tested |
 | DEBT-G-05 | 3 of 4 themes have missing images | bug | high | high | 9 | P1 | S | #10 | tested |
 | DEBT-G-06 | Mob sound mapping incomplete | bug | low | high | 3 | P2 | S | #11 | tested |
@@ -195,10 +195,10 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Priority**: P1
 - **Effort**: M
 - **Impact**: the Reading skill is answered by voice only. `docs/MICROPHONE_FEATURE.md` says it works in the desktop app; nobody checked.
-- **Evidence**: to do. Expected risk: `webkitSpeechRecognition` exists in Electron's Chromium but relies on Google's online speech service, which Electron builds do not ship keys for; it usually ends with a `network` error. Also needs microphone permission handling in `electron/main.cjs` (Imran's zone).
-- **Plan**: run the packaged app, start a Reading battle, record what `recognition.onerror` gets. If it fails, the speech adapter (Notion task "Adapters audio + micro") gets a fallback: type the word or tap "I read it".
+- **Evidence**: checked on 2026-11-16 with `npx electron scripts/check-electron-speech.cjs` (Electron 39): `onstart`, `onaudiostart`, then `onerror = network` and `onend`, every time. `webkitSpeechRecognition` sends audio to Google's online service and Electron does not ship the keys. In the game, `App.jsx` does not handle `network`: the card keeps showing "Listening..." and nothing happens. Only "Skip / Manual Success" lets the child go on. `docs/MICROPHONE_FEATURE.md` said the opposite; corrected.
+- **Plan**: done: speech adapter `src/services/speech.js` (ADR-002), which classifies `network` as `service-unavailable`. Next: App.jsx uses the adapter (proposed to Imran), then a fallback in the Reading card when the service is unavailable ("read it to a grown-up, then tap I read it"). Longer term: an offline engine (e.g. Vosk/whisper in the main process) if the client wants real voice in the desktop app.
 - **Issue**: #7
-- **Status**: open
+- **Status**: tested (bug confirmed by `scripts/check-electron-speech.cjs`; the adapter's handling is covered by `tests/unit/speech.test.js`)
 
 #### DEBT-G-04: Memory game match/mismatch sounds point to missing files
 - **Where**: `src/constants/gameData.jsx:4` (`BASE_ASSETS.audio`), used in `src/components/skills/SkillCard.jsx:228, 338, 374, 409, 417`

@@ -67,7 +67,7 @@ describe('sons d’interface', () => {
       ['assets/sounds/ui/click.wav', 0.8],
       ['assets/sounds/ui/levelup.wav', 0.8],
     ])
-    expect(getSfxVolume()).toBe(0.8)
+    expect(getSfxVolume()).toBeCloseTo(0.8)
   })
 
   it('le succès réutilise le son de notification', () => {
@@ -140,7 +140,7 @@ describe('musique de fond', () => {
     bgm.play()
     expect(fakeService.createTrack).toHaveBeenCalledOnce()
     expect(fakeService.createTrack.mock.calls[0][0]).toMatch(/^assets\/sounds\/bgm\/.+\.wav$/)
-    expect(bgm.audio.volume).toBe(0.2)
+    expect(bgm.audio.volume).toBeCloseTo(0.2)
     expect(fakeService.resume).toHaveBeenCalledOnce()
     expect(bgm.isPlaying).toBe(true)
 

@@ -4,15 +4,13 @@ import { Mic, Plus, Minus } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
 import MobWithAura from '../ui/MobWithAura';
 import ParentalVerificationModal from '../ui/ParentalVerificationModal';
-import { BASE_ASSETS, FRIENDLY_MOBS, HOSTILE_MOBS, CHEST_BLOCKS, BOSS_MOBS, MINIBOSS_MOBS, DIFFICULTY_IMAGES, DIFFICULTY_CONTENT, HOMOPHONES } from '../../constants/gameData';
+import { BASE_ASSETS, FRIENDLY_MOBS, HOSTILE_MOBS, CHEST_BLOCKS, BOSS_MOBS, MINIBOSS_MOBS, DIFFICULTY_IMAGES, DIFFICULTY_CONTENT } from '../../constants/gameData';
 import { playClick, playAxolotlNote, playMatch, playMismatch } from '../../utils/soundManager';
-import { calculateXPToLevel } from '../../utils/gameUtils';
+import { calculateXPToLevel, checkReadingAnswer } from '../../utils/gameUtils';
 import { AURA_ADJECTIVES } from '../../utils/mobDisplayUtils';
 
 const PRESTIGE_LEVEL_THRESHOLD = 20;
 
-// Voice recognition constants
-const MIN_SPOKEN_TEXT_LENGTH = 2;
 // Tempo constants for pattern recognition
 const MAX_TEMPO_DELAY = 800; // Slowest tempo (difficulty 1, round 1)
 const MIN_TEMPO_DELAY = 200; // Fastest tempo (difficulty 7, always)
@@ -231,15 +229,10 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
         if (config.challengeType === 'reading' && isBattling && spokenText && spokenText !== 'Listening...' && spokenText !== 'Mic Off') {
             // Check if spoken text changed
             if (spokenText !== prevSpokenTextRef.current) {
-                if (challenge?.answer) {
-                    const homophones = HOMOPHONES[challenge.answer];
-                    const isCorrect = spokenText === challenge.answer || (homophones && homophones.includes(spokenText));
-                    // Assume wrong if text is substantial and doesn't match (including homophones)
-                    if (!isCorrect && spokenText.length >= MIN_SPOKEN_TEXT_LENGTH) {
-                        // Trigger wrong animation
-                        setIsReadingWrong(true);
-                        setTimeout(() => setIsReadingWrong(false), 500);
-                    }
+                // Same rule as App.jsx: homophones count, very short text is noise.
+                if (checkReadingAnswer(spokenText, challenge?.answer) === 'wrong') {
+                    setIsReadingWrong(true);
+                    setTimeout(() => setIsReadingWrong(false), 500);
                 }
                 prevSpokenTextRef.current = spokenText;
             }
