@@ -100,7 +100,7 @@ Each gate fails the CI. **Team rule: every change goes through a pull request, m
 | Coverage, whole project | `npm run coverage` | Never below the measured level (ratchet in `vitest.config.js`: 23 % lines, 23 % statements, 16 % functions, 17 % branches on 16 Nov) |
 | Coverage, new code | `npm run coverage` | 80 % in every folder created by the refactoring: `src/services`, `src/hooks`, `src/i18n`, `src/games`, `src/themes` |
 | Diff coverage (pull requests) | `npm run coverage && npm run coverage:diff` | 100 % of the executable lines of a new file in `src/`, 80 % of the lines changed in an existing file, compared with `origin/dev` |
-| Lint + static analysis | `npm run lint:ci` | ESLint and SonarJS rules (complexity, duplication, uncontrolled randomness…). 0 errors. Legacy findings are warnings, capped at their current count (`--max-warnings 149`). New code: SonarJS findings are errors |
+| Lint + static analysis | `npm run lint:ci` | ESLint and SonarJS rules (complexity, duplication, uncontrolled randomness…). 0 errors. Legacy findings are warnings, capped at their current count (`--max-warnings 147`, lowered as warnings disappear). New code: SonarJS findings are errors |
 | Duplication | `npm run duplication` | jscpd, at most 6 % duplicated lines in `src/` (5.95 % on 16 Nov) |
 | Dependencies | `npm run audit:prod` | No high or critical vulnerability in the dependencies shipped with the game |
 | Format | `npm run format:check` | Prettier (see DEBT-P-06 for the excluded legacy files) |

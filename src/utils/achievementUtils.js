@@ -184,10 +184,11 @@ export const addUniqueToArray = (arr, value) => {
 /**
  * Record a login date (only once per day)
  * @param {array} loginDates - Array of date strings
+ * @param {string} [today] - Today as YYYY-MM-DD; pass `clock.today()` (services/clock.js).
+ *   The default reads the system date and is kept for older callers.
  * @returns {array} - Updated login dates
  */
-export const recordLoginDate = (loginDates) => {
-    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+export const recordLoginDate = (loginDates, today = new Date().toISOString().split('T')[0]) => {
     if (!loginDates.includes(today)) {
         return [...loginDates, today];
     }
