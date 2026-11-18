@@ -321,9 +321,17 @@ describe('mini-jeu lecture', () => {
     const { container, rerender } = renderSkill('reading', { challenge, spokenText: '' })
     const props = (spokenText) => (
       <SkillCard
-        config={skill('reading')} data={{ level: 1, xp: 0 }} themeData={THEME_CONFIG.minecraft}
-        isBattling mobName="Zombie" challenge={challenge} damageNumbers={[]} difficulty={1}
-        unlockedDifficulty={1} onMathSubmit={vi.fn()} spokenText={spokenText}
+        config={skill('reading')}
+        data={{ level: 1, xp: 0 }}
+        themeData={THEME_CONFIG.minecraft}
+        isBattling
+        mobName="Zombie"
+        challenge={challenge}
+        damageNumbers={[]}
+        difficulty={1}
+        unlockedDifficulty={1}
+        onMathSubmit={vi.fn()}
+        spokenText={spokenText}
       />
     )
     rerender(props('DOG'))
@@ -340,9 +348,17 @@ describe('mini-jeu lecture', () => {
     const { container, rerender } = renderSkill('reading', { challenge, spokenText: '' })
     rerender(
       <SkillCard
-        config={skill('reading')} data={{ level: 1, xp: 0 }} themeData={THEME_CONFIG.minecraft}
-        isBattling mobName="Zombie" challenge={challenge} damageNumbers={[]} difficulty={1}
-        unlockedDifficulty={1} onMathSubmit={vi.fn()} spokenText={spoken}
+        config={skill('reading')}
+        data={{ level: 1, xp: 0 }}
+        themeData={THEME_CONFIG.minecraft}
+        isBattling
+        mobName="Zombie"
+        challenge={challenge}
+        damageNumbers={[]}
+        difficulty={1}
+        unlockedDifficulty={1}
+        onMathSubmit={vi.fn()}
+        spokenText={spoken}
       />,
     )
     expect(wordBox(container)).not.toHaveClass('border-red-500')
