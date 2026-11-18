@@ -31,8 +31,10 @@ import {
 } from './utils/soundManager';
 import { 
     getDefaultStats, getNewlyUnlockedAchievements, getNewTierAchievements,
-    addUniqueToArray, isAchievementUnlocked
+    addUniqueToArray, isAchievementUnlocked, recordLoginDate
 } from './utils/achievementUtils';
+import { useServices } from './services/servicesContext';
+import { STORAGE_KEYS } from './services/config';
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -47,12 +49,12 @@ const MIC_OFF_TEXT = "Mic Off";
 const BOSS_HEALING_ANIMATION_DURATION = 600;
 
 const App = () => {
-    const [currentProfile, setCurrentProfile] = useState(() => localStorage.getItem('currentProfile_v1') ? parseInt(localStorage.getItem('currentProfile_v1')) : 1);
-    const [profileNames, setProfileNames] = useState(() => localStorage.getItem('heroProfileNames_v1') ? JSON.parse(localStorage.getItem('heroProfileNames_v1')) : { 1: "Player 1", 2: "Player 2", 3: "Player 3" });
-    const [parentStatus, setParentStatus] = useState(() => localStorage.getItem('heroParentStatus_v1') ? JSON.parse(localStorage.getItem('heroParentStatus_v1')) : { 1: false, 2: false, 3: false });
+    const { storage, clock, random } = useServices();
+    const [currentProfile, setCurrentProfile] = useState(() => storage.get(STORAGE_KEYS.CURRENT_PROFILE) ? parseInt(storage.get(STORAGE_KEYS.CURRENT_PROFILE)) : 1);
+    const [profileNames, setProfileNames] = useState(() => storage.get(STORAGE_KEYS.PROFILE_NAMES) ? JSON.parse(storage.get(STORAGE_KEYS.PROFILE_NAMES)) : { 1: "Player 1", 2: "Player 2", 3: "Player 3" });
+    const [parentStatus, setParentStatus] = useState(() => storage.get(STORAGE_KEYS.PARENT_STATUS) ? JSON.parse(storage.get(STORAGE_KEYS.PARENT_STATUS)) : { 1: false, 2: false, 3: false });
     const [playerHealth, setPlayerHealth] = useState(10);
     
-    const getStorageKey = (profileId) => `heroSkills_v23_p${profileId}`;
     const loadSkills = (profileId) => {
         const initial = {};
         // Initialize each skill with level, xp, currentMob, difficulty (1-7), earnedBadges array,
@@ -85,8 +87,8 @@ const App = () => {
                 currentBossAura: getRandomAura() // Aura for boss encounters
             }; 
         });
-        let saved = localStorage.getItem(getStorageKey(profileId));
-        if (!saved && profileId === 1) saved = localStorage.getItem('heroSkills_v23');
+        let saved = storage.get(STORAGE_KEYS.skills(profileId));
+        if (!saved && profileId === 1) saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
         try { 
             if (saved) { 
                 const parsed = JSON.parse(saved); 
@@ -170,9 +172,9 @@ const App = () => {
         return initial;
     };
     const loadTheme = (profileId) => {
-        let saved = localStorage.getItem(getStorageKey(profileId));
+        let saved = storage.get(STORAGE_KEYS.skills(profileId));
         if (!saved && profileId === 1) {
-            saved = localStorage.getItem('heroSkills_v23');
+            saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
         }
         try {
             return JSON.parse(saved).theme || 'minecraft';
@@ -183,9 +185,9 @@ const App = () => {
     };
     
     const loadStats = (profileId) => {
-        let saved = localStorage.getItem(getStorageKey(profileId));
+        let saved = storage.get(STORAGE_KEYS.skills(profileId));
         if (!saved && profileId === 1) {
-            saved = localStorage.getItem('heroSkills_v23');
+            saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
         }
         try {
             const data = JSON.parse(saved);
@@ -216,9 +218,9 @@ const App = () => {
             return { totalLevel, highestLevel, skills: liveSkills, theme: activeTheme };
         }
         
-        const key = getStorageKey(id);
-        let saved = localStorage.getItem(key);
-        if (!saved && id === 1) saved = localStorage.getItem('heroSkills_v23');
+        const key = STORAGE_KEYS.skills(id);
+        let saved = storage.get(key);
+        if (!saved && id === 1) saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
         if (!saved) return null;
         try {
             const data = JSON.parse(saved);
@@ -272,27 +274,27 @@ const App = () => {
     
     // Cosmetics state
     const [selectedBorder, setSelectedBorder] = useState(() => {
-        const saved = localStorage.getItem(`borderEffect_p${currentProfile}`);
+        const saved = storage.get(STORAGE_KEYS.borderEffect(currentProfile));
         return saved || 'solid';
     });
     const [borderColor, setBorderColor] = useState(() => {
-        const saved = localStorage.getItem(`borderColor_p${currentProfile}`);
+        const saved = storage.get(STORAGE_KEYS.borderColor(currentProfile));
         return saved || '#FFD700';
     });
 
     useEffect(() => { 
         const dataToSave = { skills: skills, theme: activeTheme, stats: stats };
-        localStorage.setItem(getStorageKey(currentProfile), JSON.stringify(dataToSave)); 
-        localStorage.setItem('currentProfile_v1', currentProfile);
-        localStorage.setItem('heroProfileNames_v1', JSON.stringify(profileNames));
-        localStorage.setItem('heroParentStatus_v1', JSON.stringify(parentStatus));
-    }, [skills, currentProfile, activeTheme, profileNames, parentStatus, stats]);
+        storage.set(STORAGE_KEYS.skills(currentProfile), JSON.stringify(dataToSave)); 
+        storage.set(STORAGE_KEYS.CURRENT_PROFILE, currentProfile);
+        storage.set(STORAGE_KEYS.PROFILE_NAMES, JSON.stringify(profileNames));
+        storage.set(STORAGE_KEYS.PARENT_STATUS, JSON.stringify(parentStatus));
+    }, [storage, skills, currentProfile, activeTheme, profileNames, parentStatus, stats]);
     
     // Save cosmetics preferences
     useEffect(() => {
-        localStorage.setItem(`borderEffect_p${currentProfile}`, selectedBorder);
-        localStorage.setItem(`borderColor_p${currentProfile}`, borderColor);
-    }, [selectedBorder, borderColor, currentProfile]);
+        storage.set(STORAGE_KEYS.borderEffect(currentProfile), selectedBorder);
+        storage.set(STORAGE_KEYS.borderColor(currentProfile), borderColor);
+    }, [storage, selectedBorder, borderColor, currentProfile]);
     
     // Calculate unlocked borders based on earned badges (memoized)
     const unlockedBorders = React.useMemo(() => {
@@ -552,7 +554,7 @@ const App = () => {
         // Show damage numbers and play sounds
         if (skillConfig.id !== 'memory') {
             const id = ++damageIdRef.current;
-            setDamageNumbers(prev => [...prev, { id, skillId, val: actualDamage, x: Math.random() * 100 - 50, y: Math.random() * 50 - 25 }]);
+            setDamageNumbers(prev => [...prev, { id, skillId, val: actualDamage, x: random.next() * 100 - 50, y: random.next() * 50 - 25 }]);
             setTimeout(() => setDamageNumbers(prev => prev.filter(n => n.id !== id)), 800);
             
             // Play mob hurt or death sound based on if mob is defeated
@@ -963,20 +965,20 @@ const App = () => {
     };
     const handleReset = () => {
         // Remove skills data for current profile
-        localStorage.removeItem(getStorageKey(currentProfile));
-        if (currentProfile === 1) localStorage.removeItem('heroSkills_v23');
+        storage.remove(STORAGE_KEYS.skills(currentProfile));
+        if (currentProfile === 1) storage.remove(STORAGE_KEYS.LEGACY_SKILLS);
         
-        // Update parent status in localStorage directly
-        const currentParentStatus = localStorage.getItem('heroParentStatus_v1');
+        // Update parent status in storage directly
+        const currentParentStatus = storage.get(STORAGE_KEYS.PARENT_STATUS);
         const parentStatusObj = currentParentStatus ? JSON.parse(currentParentStatus) : { 1: false, 2: false, 3: false };
         parentStatusObj[currentProfile] = false;
-        localStorage.setItem('heroParentStatus_v1', JSON.stringify(parentStatusObj));
+        storage.set(STORAGE_KEYS.PARENT_STATUS, JSON.stringify(parentStatusObj));
         
-        // Update profile name in localStorage directly
-        const currentProfileNames = localStorage.getItem('heroProfileNames_v1');
+        // Update profile name in storage directly
+        const currentProfileNames = storage.get(STORAGE_KEYS.PROFILE_NAMES);
         const profileNamesObj = currentProfileNames ? JSON.parse(currentProfileNames) : { 1: "Player 1", 2: "Player 2", 3: "Player 3" };
         profileNamesObj[currentProfile] = `Player ${currentProfile}`;
-        localStorage.setItem('heroProfileNames_v1', JSON.stringify(profileNamesObj));
+        storage.set(STORAGE_KEYS.PROFILE_NAMES, JSON.stringify(profileNamesObj));
         
         window.location.reload();
     };
@@ -1114,15 +1116,11 @@ const App = () => {
         if (loginTrackedRef.current) return; // Skip if already tracked
         loginTrackedRef.current = true;
         
-        const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
-        const currentDates = stats.loginDates || [];
-        // Only set if today's date is not already recorded
-        if (!currentDates.includes(today)) {
-            setStats(prev => ({
-                ...prev,
-                loginDates: [...(prev.loginDates || []), today]
-            }));
-        }
+        // recordLoginDate adds today only once; returning prev skips the re-render.
+        setStats(prev => {
+            const loginDates = recordLoginDate(prev.loginDates || [], clock.today());
+            return loginDates === prev.loginDates ? prev : { ...prev, loginDates };
+        });
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []); // Run once on mount, guarded by loginTrackedRef
     

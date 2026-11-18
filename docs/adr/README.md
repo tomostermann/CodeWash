@@ -42,3 +42,4 @@ What gets better, what it costs, what we must watch, and how to undo it.
 |---|---|---|
 | [0001](0001-static-analysis-and-quality-gates.md) | Static analysis and quality gates in the CI | Accepted |
 | [0002](0002-audio-adapter.md) | Audio goes through one adapter | Accepted |
+| [0003](0003-io-adapters.md) | Clock, random and storage go through injected adapters | Proposed |

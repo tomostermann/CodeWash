@@ -88,7 +88,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | | open |
 | DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | | accepted |
 | DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | | open |
-| DEBT-P-19 | Login date logic copied instead of calling `recordLoginDate` | testability | low | high | 3 | P2 | S | | open |
+| DEBT-P-19 | Login date logic copied instead of calling `recordLoginDate` | testability | low | high | 3 | P2 | S | | fixed |
 | DEBT-P-20 | Misleading comment on badge tiers | docs | low | medium | 2 | P3 | S | | open |
 | DEBT-P-21 | Stray comma on profile cards | bug | low | high | 3 | P2 | S | | open |
 | DEBT-P-22 | Icon-only buttons have no accessible name | bug | medium | medium | 4 | P2 | S | | open |
@@ -608,6 +608,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: A format change must be made in 4 functions; without a version number, migrations are guessed from the shape of the data.
 - **Evidence**: `grep -n "heroSkills_v23" src/App.jsx`.
 - **Plan**: One storage adapter with a single load/save and a `version` field; the persistence tests protect the current formats.
+- **Progress**: 18 Nov, the storage adapter and the key names (`src/services/config.js`) are in place (ADR-0003). The four parsers remain, for `refactor/app-hooks`.
 - **Issue**: #
 - **Status**: open
 
@@ -707,7 +708,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: Read both; `recordLoginDate` is tested in `achievements.test.js`, the copy is not.
 - **Plan**: Call `recordLoginDate` with the clock adapter.
 - **Issue**: #
-- **Status**: open
+- **Status**: fixed (ADR-0003, `refactor/io-adapters`): the login effect calls `recordLoginDate(dates, clock.today())`.
 
 ### DEBT-P-20: Misleading comment on badge tiers
 - **Where**: `src/App.jsx:67`

@@ -26,10 +26,12 @@ export default mergeConfig(
           //    plateforme : lignes 62,44 %, instructions 61,15 %, fonctions 57,28 %, branches 55,82 %.
           //    18/11, après renommage, reset, progression et contrôle parental : lignes 77,82 %,
           //    instructions 76,98 %, fonctions 72,11 %, branches 70,69 %.
-          lines: 77,
-          statements: 76,
-          functions: 72,
-          branches: 70,
+          //    18/11, adapters horloge, hasard, stockage : lignes 78,5 %, instructions 77,66 %,
+          //    fonctions 74,12 %, branches 71,07 %.
+          lines: 78,
+          statements: 77,
+          functions: 74,
+          branches: 71,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/services/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
