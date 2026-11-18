@@ -92,6 +92,11 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-20 | Misleading comment on badge tiers | docs | low | medium | 2 | P3 | S | | open |
 | DEBT-P-21 | Stray comma on profile cards | bug | low | high | 3 | P2 | S | | open |
 | DEBT-P-22 | Icon-only buttons have no accessible name | bug | medium | medium | 4 | P2 | S | | open |
+| DEBT-P-23 | Bug report window is empty | bug | low | medium | 2 | P3 | S | | open |
+| DEBT-P-24 | Reset keeps the profile's cosmetics | bug | low | medium | 2 | P3 | S | | tested |
+| DEBT-P-25 | Difficulty 2 unlocks before the level 20 boss is beaten | bug | low | high | 3 | P2 | S | | tested |
+| DEBT-P-26 | Parental check is a quiz any child can pass | security | medium | medium | 4 | P2 | M | | tested |
+| DEBT-P-27 | Boss toast shows the boss level, not the level reached | bug | low | high | 3 | P2 | S | | tested |
 
 ## Risk matrix
 
@@ -100,8 +105,8 @@ Impact (rows) × likelihood (columns). Top right = treat first.
 | Impact ↓ / Likelihood → | low | medium | high |
 |---|---|---|---|
 | **high** | | G-03, P-08 | **G-01, G-05, G-09, P-10, P-11** |
-| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22 | G-02, G-04, G-07, G-08, G-12, G-13, P-04, P-07, P-12, P-18 |
-| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20 | G-06, P-01, P-14, P-16, P-19, P-21 |
+| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, P-04, P-07, P-12, P-18 |
+| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27 |
 
 Reading it:
 
@@ -109,6 +114,7 @@ Reading it:
 - **Medium × high (risk 6)**: mostly what blocks the safety net (no way to control randomness, no asset check, errors swallowed) and the 241 MB build. P-04 is here because every merge on `main` publishes a public release.
 - **Bottom left**: dead code and testability of rarely touched code. Cheap, but nothing breaks if it waits.
 - Plateforme triage rated on 16 Nov (P-10 to P-22). The profile switch bug is now **P-10**, confirmed by a test: data loss on every switch, so top right. **P-11** (`App.jsx` holds everything) sits there too: every feature goes through it.
+- P-23 to P-27 added on 18 Nov. P-24 to P-27 were found by the second batch of characterization tests (rename, reset, progression, parental check). None is top right: they are frozen by a test and wait for the refactor of `App.jsx`.
 
 ## Attack plan
 
@@ -744,6 +750,76 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Plan**: Add `aria-label` (translated once i18n lands).
 - **Issue**: #
 - **Status**: open
+
+### DEBT-P-23: Bug report window is empty
+- **Where**: `src/components/modals/BugReportModal.jsx`, opened from the menu (`src/App.jsx:1304`)
+- **Category**: bug
+- **Severity**: low
+- **Likelihood**: medium
+- **Risk**: 2 (low × medium)
+- **Priority**: P3
+- **Effort**: S
+- **Impact**: The menu offers « Discovered a bug? », but the window only says « Whoa... That sucks... »: no form, no link, nothing is sent. A player who finds a bug has no way to tell us.
+- **Evidence**: Read the component: a title, one sentence, a backdrop that closes it.
+- **Plan**: Link to the GitHub bug issue template, or remove the menu entry until a Bug Reporting feature is planned.
+- **Issue**: #
+- **Status**: open
+
+### DEBT-P-24: Reset keeps the profile's cosmetics
+- **Where**: `src/App.jsx:964` (`handleReset`)
+- **Category**: bug
+- **Severity**: low
+- **Likelihood**: medium
+- **Risk**: 2 (low × medium)
+- **Priority**: P3
+- **Effort**: S
+- **Impact**: « Delete all progress » removes skills, theme and stats, but not `borderEffect_pN` and `borderColor_pN`. The profile starts again at level 1 with a border its badges no longer unlock.
+- **Evidence**: `tests/characterization/platform/profile-actions.test.jsx`, test « garde les cosmétiques du profil »: after reset and reload, `borderEffect_p1` is still `rainbow`.
+- **Plan**: Decide with Tom whether cosmetics are progress. If yes, remove both keys in the reset and flip the test.
+- **Issue**: #
+- **Status**: tested
+
+### DEBT-P-25: Difficulty 2 unlocks before the level 20 boss is beaten
+- **Where**: `src/App.jsx:1424` (`unlockedDifficulty`), `src/utils/gameUtils.js:112` (`getExpectedDifficulty`)
+- **Category**: bug
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: Two rules for the same thing. The selector uses `floor(level / 20) + 1`, so difficulty 2 is open at level 20, before the boss. The XP formulas use `floor((level - 1) / 20) + 1`, which still expects difficulty 1 there. The player can pick a harder difficulty than the game expects for one level.
+- **Evidence**: `tests/characterization/platform/progression.test.jsx`, test « niveau 20 : la difficulté 2 est déjà débloquée, avant le boss ».
+- **Plan**: Agree with Tom on one rule (the code comments say « after the boss »), expose it from `gameUtils.js` and use it in `App.jsx`, then flip the test.
+- **Issue**: #
+- **Status**: tested
+
+### DEBT-P-26: Parental check is a quiz any child can pass
+- **Where**: `src/components/ui/ParentalVerificationModal.jsx:8`, `src/App.jsx:937` (`handleParentVerified`)
+- **Category**: security
+- **Severity**: medium
+- **Likelihood**: medium
+- **Risk**: 4 (medium × medium)
+- **Priority**: P2
+- **Effort**: M
+- **Impact**: The answer is the hard-coded word FLOPPY DISK. Passing it sets the current profile's 6 skills to level 200, difficulty 7 and all 8 badges, and there is no way to undo it except a full reset. A child who learns the word skips the whole game.
+- **Evidence**: `tests/characterization/platform/parental-verification.test.jsx`: « floppy disk » in any case is accepted, and the profile is maxed out.
+- **Plan**: Accepted for the school project if the client agrees; otherwise a parent PIN chosen on first use. In both cases add a way to leave parent mode.
+- **Issue**: #
+- **Status**: tested
+
+### DEBT-P-27: Boss toast shows the boss level, not the level reached
+- **Where**: `src/App.jsx:735`
+- **Category**: bug
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: After beating the level 20 boss the player is level 21, but the toast says « LEVEL 20 REACHED! ».
+- **Evidence**: `tests/characterization/platform/progression.test.jsx`, test « vaincre le boss du niveau 20 ».
+- **Plan**: Pass the new level, or reword the toast to « Boss defeated! » (with i18n), then flip the test.
+- **Issue**: #
+- **Status**: tested
 
 ### Triage done (16 Nov)
 

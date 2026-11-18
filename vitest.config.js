@@ -24,10 +24,12 @@ export default mergeConfig(
           //    jamais ; on remonte ces valeurs dans la PR qui les fait progresser (ADR-0001).
           //    16/11 matin : 23 / 23 / 16 / 17. 16/11 soir, après les tests de caractérisation
           //    plateforme : lignes 62,44 %, instructions 61,15 %, fonctions 57,28 %, branches 55,82 %.
-          lines: 62,
-          statements: 61,
-          functions: 57,
-          branches: 55,
+          //    18/11, après renommage, reset, progression et contrôle parental : lignes 77,82 %,
+          //    instructions 76,98 %, fonctions 72,11 %, branches 70,69 %.
+          lines: 77,
+          statements: 76,
+          functions: 72,
+          branches: 70,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/services/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
