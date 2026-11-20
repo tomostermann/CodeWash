@@ -135,6 +135,34 @@ describe('usePersistence : chargement', () => {
   })
 })
 
+describe('usePersistence : complétion qui plante', () => {
+  // Le filet de loadSkills (DEBT-P-01 : erreur avalée, seulement en console). Les valeurs
+  // par défaut contiennent déjà tous les mobs ; un `readingMob: null` sauvegardé les écrase
+  // et force un tirage pendant la complétion. On fait échouer ce tirage-là uniquement.
+  it('garde ce qui est déjà fusionné, n’ajoute pas le reste, et avertit en console', () => {
+    let calls = 0
+    Math.random.mockImplementation(() => {
+      calls++
+      return 0
+    })
+    setup()
+    const defaultDraws = calls
+    calls = 0
+    Math.random.mockImplementation(() => {
+      calls++
+      if (calls === defaultDraws + 1) throw new Error('tirage impossible')
+      return 0
+    })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { result } = setup({
+      heroSkills_v23_p1: JSON.stringify({ skills: { reading: { level: 12, readingMob: null } } }),
+    })
+    expect(result.current.skills.reading.level).toBe(12)
+    expect(result.current.skills.reading.readingMob).toBeNull()
+    expect(warn).toHaveBeenCalledWith('Failed to parse saved skills:', expect.any(Error))
+  })
+})
+
 describe('usePersistence : sauvegarde et changement de profil', () => {
   it('écrit chaque changement dans la sauvegarde du profil ouvert', () => {
     const { result, saved, storage } = setup()

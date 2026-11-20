@@ -106,7 +106,10 @@ export const usePersistence = (currentProfile) => {
             if (save) { 
                 const data = save.skills; 
                 Object.keys(data).forEach(key => { 
-                    initial[key] = fillMissingFields(key, { ...initial[key], ...data[key] });
+                    // Merge first, then complete in place, as before: if completing throws,
+                    // the saved values already merged are kept (checked against the old code).
+                    initial[key] = { ...initial[key], ...data[key] };
+                    fillMissingFields(key, initial[key]);
                 }); 
                 return initial; 
             } 
