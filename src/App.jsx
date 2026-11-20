@@ -36,6 +36,7 @@ import {
 import { useServices } from './services/servicesContext';
 import { STORAGE_KEYS } from './services/config';
 import { readProfileSave, writeProfileSave } from './platform/profileSave';
+import { DEFAULT_PARENT_STATUS, DEFAULT_PROFILE_NAMES, useProfiles } from './hooks/useProfiles';
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -51,9 +52,9 @@ const BOSS_HEALING_ANIMATION_DURATION = 600;
 
 const App = () => {
     const { storage, clock, random, speech } = useServices();
-    const [currentProfile, setCurrentProfile] = useState(() => storage.get(STORAGE_KEYS.CURRENT_PROFILE) ? parseInt(storage.get(STORAGE_KEYS.CURRENT_PROFILE)) : 1);
-    const [profileNames, setProfileNames] = useState(() => storage.get(STORAGE_KEYS.PROFILE_NAMES) ? JSON.parse(storage.get(STORAGE_KEYS.PROFILE_NAMES)) : { 1: "Player 1", 2: "Player 2", 3: "Player 3" });
-    const [parentStatus, setParentStatus] = useState(() => storage.get(STORAGE_KEYS.PARENT_STATUS) ? JSON.parse(storage.get(STORAGE_KEYS.PARENT_STATUS)) : { 1: false, 2: false, 3: false });
+    const {
+        currentProfile, setCurrentProfile, profileNames, renameProfile, parentStatus, setParentVerified,
+    } = useProfiles();
     const [playerHealth, setPlayerHealth] = useState(10);
     
     const loadSkills = (profileId) => {
@@ -253,10 +254,7 @@ const App = () => {
 
     useEffect(() => { 
         writeProfileSave(storage, currentProfile, { theme: activeTheme, skills, stats });
-        storage.set(STORAGE_KEYS.CURRENT_PROFILE, currentProfile);
-        storage.set(STORAGE_KEYS.PROFILE_NAMES, JSON.stringify(profileNames));
-        storage.set(STORAGE_KEYS.PARENT_STATUS, JSON.stringify(parentStatus));
-    }, [storage, skills, currentProfile, activeTheme, profileNames, parentStatus, stats]);
+    }, [storage, skills, currentProfile, activeTheme, stats]);
     
     // Save cosmetics preferences
     useEffect(() => {
@@ -902,10 +900,10 @@ const App = () => {
         setCurrentProfile(newId);
     };
     const handleRenameProfile = (id, newName) => {
-        setProfileNames(prev => ({ ...prev, [id]: newName }));
+        renameProfile(id, newName);
     };
     const handleParentVerified = (profileId, verified) => {
-        setParentStatus(prev => ({ ...prev, [profileId]: verified }));
+        setParentVerified(profileId, verified);
         
         if (verified && profileId === currentProfile) {
             // When parent verification passes, apply parent privileges to all skills
@@ -938,13 +936,13 @@ const App = () => {
         
         // Update parent status in storage directly
         const currentParentStatus = storage.get(STORAGE_KEYS.PARENT_STATUS);
-        const parentStatusObj = currentParentStatus ? JSON.parse(currentParentStatus) : { 1: false, 2: false, 3: false };
+        const parentStatusObj = currentParentStatus ? JSON.parse(currentParentStatus) : { ...DEFAULT_PARENT_STATUS };
         parentStatusObj[currentProfile] = false;
         storage.set(STORAGE_KEYS.PARENT_STATUS, JSON.stringify(parentStatusObj));
         
         // Update profile name in storage directly
         const currentProfileNames = storage.get(STORAGE_KEYS.PROFILE_NAMES);
-        const profileNamesObj = currentProfileNames ? JSON.parse(currentProfileNames) : { 1: "Player 1", 2: "Player 2", 3: "Player 3" };
+        const profileNamesObj = currentProfileNames ? JSON.parse(currentProfileNames) : { ...DEFAULT_PROFILE_NAMES };
         profileNamesObj[currentProfile] = `Player ${currentProfile}`;
         storage.set(STORAGE_KEYS.PROFILE_NAMES, JSON.stringify(profileNamesObj));
         
