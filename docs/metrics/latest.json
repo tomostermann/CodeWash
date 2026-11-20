@@ -1,7 +1,7 @@
 {
   "label": "latest",
   "date": "2026-11-20",
-  "commit": "8c88d25",
+  "commit": "1db5015",
   "tag": null,
   "thresholds": {
     "complexity": 10,
@@ -9,20 +9,20 @@
     "fileLines": 300
   },
   "size": {
-    "files": 36,
-    "lines": 7441,
-    "codeLines": 6767,
+    "files": 37,
+    "lines": 7470,
+    "codeLines": 6787,
     "filesOverLimit": 8,
     "largest": [
-      {
-        "file": "src/App.jsx",
-        "lines": 1362,
-        "code": 1236
-      },
       {
         "file": "src/components/ui/GlobalStyles.jsx",
         "lines": 1303,
         "code": 1219
+      },
+      {
+        "file": "src/App.jsx",
+        "lines": 1188,
+        "code": 1069
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
@@ -67,11 +67,11 @@
     ]
   },
   "complexity": {
-    "functions": 440,
-    "average": 2.7,
+    "functions": 457,
+    "average": 2.59,
     "max": 107,
-    "overLimit": 13,
-    "longFunctions": 23,
+    "overLimit": 12,
+    "longFunctions": 22,
     "mostComplex": [
       {
         "file": "src/components/skills/SkillCard.jsx",
@@ -79,13 +79,6 @@
         "name": "SkillCard",
         "complexity": 107,
         "lines": 582
-      },
-      {
-        "file": "src/App.jsx",
-        "line": 97,
-        "name": "(anonymous) Object.keys(data).forEach(key ",
-        "complexity": 31,
-        "lines": 61
       },
       {
         "file": "src/components/drawers/MenuDrawer.jsx",
@@ -96,7 +89,7 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 501,
+        "line": 334,
         "name": "(anonymous) setSkills(prev => {",
         "complexity": 24,
         "lines": 170
@@ -110,7 +103,7 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 376,
+        "line": 209,
         "name": "handleSuccessHit",
         "complexity": 17,
         "lines": 268
@@ -120,11 +113,11 @@
         "line": 54,
         "name": "App",
         "complexity": 16,
-        "lines": 1053
+        "lines": 905
       },
       {
         "file": "src/App.jsx",
-        "line": 1256,
+        "line": 1082,
         "name": "(anonymous) {visibleItems.map((item) => {",
         "complexity": 16,
         "lines": 41
@@ -142,6 +135,13 @@
         "name": "getMobForSkill",
         "complexity": 15,
         "lines": 30
+      },
+      {
+        "file": "src/utils/gameUtils.js",
+        "line": 198,
+        "name": "generateMathProblem",
+        "complexity": 12,
+        "lines": 93
       }
     ],
     "longest": [
@@ -157,7 +157,7 @@
         "line": 54,
         "name": "App",
         "complexity": 16,
-        "lines": 1053
+        "lines": 905
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
@@ -175,7 +175,7 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 376,
+        "line": 209,
         "name": "handleSuccessHit",
         "complexity": 17,
         "lines": 268
@@ -196,7 +196,7 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 501,
+        "line": 334,
         "name": "(anonymous) setSkills(prev => {",
         "complexity": 24,
         "lines": 170
@@ -219,17 +219,17 @@
   },
   "lint": {
     "errors": 0,
-    "warnings": 144,
+    "warnings": 138,
     "byRule": {
-      "sonarjs/max-lines": 2,
       "sonarjs/unused-import": 3,
-      "sonarjs/cyclomatic-complexity": 12,
-      "sonarjs/cognitive-complexity": 7,
-      "sonarjs/nested-control-flow": 7,
-      "sonarjs/shorthand-property-grouping": 2,
+      "sonarjs/cyclomatic-complexity": 11,
+      "sonarjs/shorthand-property-grouping": 1,
+      "sonarjs/cognitive-complexity": 6,
       "sonarjs/max-lines-per-function": 2,
       "sonarjs/no-nested-incdec": 1,
+      "sonarjs/nested-control-flow": 3,
       "sonarjs/elseif-without-else": 6,
+      "react-hooks/exhaustive-deps": 2,
       "sonarjs/no-nested-conditional": 22,
       "sonarjs/pseudo-random": 33,
       "sonarjs/no-duplicate-string": 25,
@@ -241,15 +241,16 @@
       "sonarjs/no-collapsible-if": 1,
       "sonarjs/expression-complexity": 3,
       "sonarjs/no-nested-template-literals": 1,
+      "sonarjs/max-lines": 1,
       "sonarjs/function-name": 1,
       "sonarjs/no-tab": 1,
       "sonarjs/prefer-immediate-return": 1
     }
   },
   "duplication": {
-    "percentage": 5.36,
-    "duplicatedLines": 324,
-    "clones": 9,
+    "percentage": 5.29,
+    "duplicatedLines": 330,
+    "clones": 10,
     "biggest": [
       {
         "lines": 134,
@@ -279,8 +280,8 @@
     ]
   },
   "dependencies": {
-    "modules": 37,
-    "edges": 64,
+    "modules": 38,
+    "edges": 71,
     "circular": [],
     "orphans": [
       "components/drawers/MenuDrawer_old.jsx",
@@ -298,37 +299,37 @@
         "count": 7
       },
       {
+        "module": "hooks/usePersistence.js",
+        "count": 7
+      },
+      {
         "module": "components/drawers/MenuDrawer.jsx",
         "count": 5
       },
       {
         "module": "services/servicesContext.js",
         "count": 4
-      },
-      {
-        "module": "components/drawers/CosmeticsDrawer.jsx",
-        "count": 3
       }
     ],
     "topFanIn": [
       {
         "module": "constants/gameData.jsx",
-        "count": 9
+        "count": 10
       },
       {
         "module": "components/ui/SafeImage.jsx",
         "count": 7
       },
       {
+        "module": "utils/gameUtils.js",
+        "count": 5
+      },
+      {
         "module": "constants/achievements.js",
         "count": 4
       },
       {
-        "module": "utils/gameUtils.js",
-        "count": 4
-      },
-      {
-        "module": "utils/soundManager.js",
+        "module": "services/config.js",
         "count": 4
       }
     ]
@@ -371,7 +372,8 @@
     "console.*": {
       "total": 25,
       "byFile": {
-        "src/App.jsx": 23,
+        "src/App.jsx": 22,
+        "src/hooks/usePersistence.js": 1,
         "src/platform/profileSave.js": 1,
         "src/services/audio.js": 1
       }
@@ -392,7 +394,7 @@
     }
   },
   "bundle": {
-    "buildSeconds": 0.8,
+    "buildSeconds": 1,
     "jsKb": 356,
     "jsGzipKb": 100,
     "cssKb": 60,
@@ -435,12 +437,12 @@
     ]
   },
   "tests": {
-    "testFiles": 23,
+    "testFiles": 24,
     "coverage": {
-      "lines": 85.92,
-      "statements": 84.94,
-      "functions": 82.18,
-      "branches": 77.51
+      "lines": 87.01,
+      "statements": 85.94,
+      "functions": 82.83,
+      "branches": 78.24
     }
   }
 }
