@@ -55,7 +55,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-01 | UI and mob sounds never play | bug | high | high | 9 | P1 | S | #1 | fixed |
 | DEBT-G-02 | BGM `.wav` files are too heavy | performance | medium | high | 6 | P1 | M | #3 | open |
 | DEBT-G-03 | Speech recognition unverified in Electron | bug | high | medium | 6 | P1 | M | #7 | tested |
-| DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | high | 6 | P1 | S | #9 | tested |
+| DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | high | 6 | P1 | S | #9 | fixed |
 | DEBT-G-05 | 3 of 4 themes have missing images | bug | high | high | 9 | P1 | S | #10 | tested |
 | DEBT-G-06 | Mob sound mapping incomplete | bug | low | high | 3 | P2 | S | #11 | tested |
 | DEBT-G-07 | Missing assets fail silently | maintainability | medium | high | 6 | P1 | S | #12 | tested |
@@ -212,7 +212,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: `BASE_ASSETS.audio` lists 10 files (`assets/sounds/match_success.wav`, `mismatch.wav`, `click.wav`, `bgm_1.wav`…); none exists. Only `match` and `mismatch` are used.
 - **Plan**: covered by the asset existence test (DEBT-G-08). Fix: point `match`/`mismatch` to real sounds (e.g. `ui/successful_hit.wav`, `ui/fail.wav`) through `soundManager`, delete the 8 unused keys.
 - **Issue**: #9
-- **Status**: tested (`tests/unit/assets.test.js`, `tests/components/SkillCard.minigames.test.jsx`)
+- **Status**: fixed (`feat/fix-memory-sounds`): `playMatch` and `playMismatch` play `ui/successful_hit.wav` and `ui/fail.wav` (existing sounds, see DEBT-G-01); the 10-key `BASE_ASSETS.audio` was removed (none of its files existed). The same two functions also give a sound to wrong answers in Math, Writing and Simon. Tests: `tests/unit/soundManager.test.js`, `tests/components/SkillCard.minigames.test.jsx`.
 
 #### DEBT-G-05: 3 of 4 themes have missing images
 - **Where**: `src/constants/gameData.jsx:175-213` (`THEME_CONFIG`)
@@ -284,7 +284,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: script that extracts every `'assets/…'` string in `src/` (248 static paths) and checks `public/`: 32 missing. Paths built with templates (`${folder}`) are not covered.
 - **Plan**: turn it into a Vitest test (`assets.test.js`) that runs in CI. Later: build paths from one `assetPath()` helper so template paths are checked too.
 - **Issue**: #13
-- **Status**: tested (`tests/unit/assets.test.js`). 24 paths left after the DEBT-G-01 fix.
+- **Status**: tested (`tests/unit/assets.test.js`). 14 paths left after the DEBT-G-01 and G-04 fixes.
 
 #### DEBT-G-09: `SkillCard` holds every mini-game
 - **Where**: `src/components/skills/SkillCard.jsx:65-778`
@@ -343,7 +343,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Status**: open
 
 #### DEBT-G-14: Dead code in the Jeu zone
-- **Where**: `src/constants/assets.js` (whole file), exports `generateMobWithAura` (`mobDisplayUtils.js:32`), `getItemsForLength` (`gameUtils.js:321`), `WRITING_ITEMS_BY_LENGTH`, `MOB_KEYS`, `formatDisplayName` (`gameData.jsx`), `UI_SOUND_NAMES`, `playMobSay` (`soundManager.js`), 8 unused keys of `BASE_ASSETS.audio`
+- **Where**: `src/constants/assets.js` (whole file), exports `generateMobWithAura` (`mobDisplayUtils.js:32`), `getItemsForLength` (`gameUtils.js:321`), `WRITING_ITEMS_BY_LENGTH`, `MOB_KEYS`, `formatDisplayName` (`gameData.jsx`), `UI_SOUND_NAMES`, `playMobSay` (`soundManager.js`) (the 8 unused keys of `BASE_ASSETS.audio` were removed with DEBT-G-04)
 - **Category**: dead code
 - **Severity**: low
 - **Likelihood**: low
