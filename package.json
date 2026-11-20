@@ -21,7 +21,7 @@
     "coverage": "vitest run --coverage",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint:ci": "eslint . --max-warnings 144",
+    "lint:ci": "eslint . --max-warnings 138",
     "duplication": "jscpd src --min-tokens 50 --threshold 6 --silent",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "coverage:diff": "node scripts/diff-coverage.mjs"
