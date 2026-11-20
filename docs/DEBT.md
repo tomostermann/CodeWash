@@ -52,7 +52,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 
 | ID | Title | Category | Impact | Likelihood | Risk | Priority | Effort | Issue | Status |
 |---|---|---|---|---|---:|---|---|---|---|
-| DEBT-G-01 | UI and mob sounds never play | bug | high | high | 9 | P1 | S | #1 | tested |
+| DEBT-G-01 | UI and mob sounds never play | bug | high | high | 9 | P1 | S | #1 | fixed |
 | DEBT-G-02 | BGM `.wav` files are too heavy | performance | medium | high | 6 | P1 | M | #3 | open |
 | DEBT-G-03 | Speech recognition unverified in Electron | bug | high | medium | 6 | P1 | M | #7 | tested |
 | DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | high | 6 | P1 | S | #9 | tested |
@@ -184,7 +184,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: the code loads `assets/sounds/ui/<name>.wav` and `assets/sounds/mob/<mob>/<sound>.wav`; the files are in `public/assets/sounds/ui/ui/` and `public/assets/sounds/mob/mob/<mob>/`. The 8 UI paths all fail the existence check (see DEBT-G-08). Already broken in the original archive.
 - **Plan**: test that every path in `UI_SOUNDS` and every `MOB_FOLDER_MAP` folder exists under `public/`; then move the folders up one level (no code change), not the other way round.
 - **Issue**: #1
-- **Status**: tested (`tests/unit/assets.test.js`)
+- **Status**: fixed (`feat/fix-sound-folders`): `sounds/ui/ui/` and `sounds/mob/mob/` moved up one level, no code change. The 8 UI paths left `KNOWN_MISSING`; `tests/unit/assets.test.js` now checks that the files sit where the code loads them.
 
 #### DEBT-G-03: Speech recognition unverified in Electron
 - **Where**: `src/App.jsx:999-1101` (`startVoiceListener`), `docs/MICROPHONE_FEATURE.md`
@@ -231,7 +231,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 #### DEBT-G-06: Mob sound mapping incomplete
 - **Where**: `src/utils/soundManager.js:29-81` (`MOB_FOLDER_MAP`)
 - **Category**: bug
-- **Severity**: low (hidden by DEBT-G-01 today)
+- **Severity**: low (visible since DEBT-G-01 was fixed)
 - **Likelihood**: high
 - **Risk**: 3 (low × high)
 - **Priority**: P2
@@ -284,7 +284,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: script that extracts every `'assets/…'` string in `src/` (248 static paths) and checks `public/`: 32 missing. Paths built with templates (`${folder}`) are not covered.
 - **Plan**: turn it into a Vitest test (`assets.test.js`) that runs in CI. Later: build paths from one `assetPath()` helper so template paths are checked too.
 - **Issue**: #13
-- **Status**: tested (`tests/unit/assets.test.js`)
+- **Status**: tested (`tests/unit/assets.test.js`). 24 paths left after the DEBT-G-01 fix.
 
 #### DEBT-G-09: `SkillCard` holds every mini-game
 - **Where**: `src/components/skills/SkillCard.jsx:65-778`
