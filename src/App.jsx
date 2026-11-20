@@ -35,6 +35,8 @@ import {
 } from './utils/achievementUtils';
 import { useServices } from './services/servicesContext';
 import { STORAGE_KEYS } from './services/config';
+import { readProfileSave, writeProfileSave } from './platform/profileSave';
+import { DEFAULT_PARENT_STATUS, DEFAULT_PROFILE_NAMES, useProfiles } from './hooks/useProfiles';
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -49,10 +51,10 @@ const MIC_OFF_TEXT = "Mic Off";
 const BOSS_HEALING_ANIMATION_DURATION = 600;
 
 const App = () => {
-    const { storage, clock, random } = useServices();
-    const [currentProfile, setCurrentProfile] = useState(() => storage.get(STORAGE_KEYS.CURRENT_PROFILE) ? parseInt(storage.get(STORAGE_KEYS.CURRENT_PROFILE)) : 1);
-    const [profileNames, setProfileNames] = useState(() => storage.get(STORAGE_KEYS.PROFILE_NAMES) ? JSON.parse(storage.get(STORAGE_KEYS.PROFILE_NAMES)) : { 1: "Player 1", 2: "Player 2", 3: "Player 3" });
-    const [parentStatus, setParentStatus] = useState(() => storage.get(STORAGE_KEYS.PARENT_STATUS) ? JSON.parse(storage.get(STORAGE_KEYS.PARENT_STATUS)) : { 1: false, 2: false, 3: false });
+    const { storage, clock, random, speech } = useServices();
+    const {
+        currentProfile, setCurrentProfile, profileNames, renameProfile, parentStatus, setParentVerified,
+    } = useProfiles();
     const [playerHealth, setPlayerHealth] = useState(10);
     
     const loadSkills = (profileId) => {
@@ -87,12 +89,10 @@ const App = () => {
                 currentBossAura: getRandomAura() // Aura for boss encounters
             }; 
         });
-        let saved = storage.get(STORAGE_KEYS.skills(profileId));
-        if (!saved && profileId === 1) saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
+        const save = readProfileSave(storage, profileId);
         try { 
-            if (saved) { 
-                const parsed = JSON.parse(saved); 
-                const data = parsed.skills || parsed; 
+            if (save) { 
+                const data = save.skills; 
                 Object.keys(data).forEach(key => { 
                     initial[key] = { ...initial[key], ...data[key] };
                     // Ensure difficulty exists (backward compatibility)
@@ -171,34 +171,12 @@ const App = () => {
         }
         return initial;
     };
-    const loadTheme = (profileId) => {
-        let saved = storage.get(STORAGE_KEYS.skills(profileId));
-        if (!saved && profileId === 1) {
-            saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
-        }
-        try {
-            return JSON.parse(saved).theme || 'minecraft';
-        } catch (e) {
-            console.warn('Failed to parse theme:', e);
-        }
-        return 'minecraft';
-    };
+    const loadTheme = (profileId) => readProfileSave(storage, profileId)?.theme || 'minecraft';
     
     const loadStats = (profileId) => {
-        let saved = storage.get(STORAGE_KEYS.skills(profileId));
-        if (!saved && profileId === 1) {
-            saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
-        }
-        try {
-            const data = JSON.parse(saved);
-            if (data.stats) {
-                // Merge with default stats to ensure all fields exist
-                return { ...getDefaultStats(), ...data.stats };
-            }
-        } catch (e) {
-            console.warn('Failed to parse stats:', e);
-        }
-        return getDefaultStats();
+        const stats = readProfileSave(storage, profileId)?.stats;
+        // Merge with default stats to ensure all fields exist
+        return stats ? { ...getDefaultStats(), ...stats } : getDefaultStats();
     };
     
     const getProfileStats = (id, liveSkills = null) => {
@@ -218,27 +196,19 @@ const App = () => {
             return { totalLevel, highestLevel, skills: liveSkills, theme: activeTheme };
         }
         
-        const key = STORAGE_KEYS.skills(id);
-        let saved = storage.get(key);
-        if (!saved && id === 1) saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
-        if (!saved) return null;
-        try {
-            const data = JSON.parse(saved);
-            const skillsData = data.skills || data;
-            const theme = data.theme || 'minecraft';
-            let totalLevel = 0;
-            let highestLevel = 0;
-            Object.values(skillsData).forEach(s => {
-                if (s && typeof s.level === 'number') {
-                    totalLevel += s.level;
-                    if (s.level > highestLevel) highestLevel = s.level;
-                }
-            });
-            return { totalLevel, highestLevel, skills: skillsData, theme };
-        } catch (e) {
-            console.warn('Failed to parse profile stats:', e);
-            return null;
-        }
+        const save = readProfileSave(storage, id);
+        if (!save) return null;
+        const skillsData = save.skills;
+        const theme = save.theme || 'minecraft';
+        let totalLevel = 0;
+        let highestLevel = 0;
+        Object.values(skillsData).forEach(s => {
+            if (s && typeof s.level === 'number') {
+                totalLevel += s.level;
+                if (s.level > highestLevel) highestLevel = s.level;
+            }
+        });
+        return { totalLevel, highestLevel, skills: skillsData, theme };
     };
 
     const [skills, setSkills] = useState(() => loadSkills(currentProfile));
@@ -273,22 +243,14 @@ const App = () => {
     const bgmManager = useRef(getBGMManager());
     
     // Cosmetics state
-    const [selectedBorder, setSelectedBorder] = useState(() => {
-        const saved = storage.get(STORAGE_KEYS.borderEffect(currentProfile));
-        return saved || 'solid';
-    });
-    const [borderColor, setBorderColor] = useState(() => {
-        const saved = storage.get(STORAGE_KEYS.borderColor(currentProfile));
-        return saved || '#FFD700';
-    });
+    const loadBorder = (profileId) => storage.get(STORAGE_KEYS.borderEffect(profileId)) || 'solid';
+    const loadBorderColor = (profileId) => storage.get(STORAGE_KEYS.borderColor(profileId)) || '#FFD700';
+    const [selectedBorder, setSelectedBorder] = useState(() => loadBorder(currentProfile));
+    const [borderColor, setBorderColor] = useState(() => loadBorderColor(currentProfile));
 
     useEffect(() => { 
-        const dataToSave = { skills: skills, theme: activeTheme, stats: stats };
-        storage.set(STORAGE_KEYS.skills(currentProfile), JSON.stringify(dataToSave)); 
-        storage.set(STORAGE_KEYS.CURRENT_PROFILE, currentProfile);
-        storage.set(STORAGE_KEYS.PROFILE_NAMES, JSON.stringify(profileNames));
-        storage.set(STORAGE_KEYS.PARENT_STATUS, JSON.stringify(parentStatus));
-    }, [storage, skills, currentProfile, activeTheme, profileNames, parentStatus, stats]);
+        writeProfileSave(storage, currentProfile, { theme: activeTheme, skills, stats });
+    }, [storage, skills, currentProfile, activeTheme, stats]);
     
     // Save cosmetics preferences
     useEffect(() => {
@@ -912,7 +874,7 @@ const App = () => {
         setChallengeData(generateChallenge(skill.challengeType, challengeDiff));
         playClick();
         startBGM(); // Start BGM on first battle (user interaction)
-        if (skill.challengeType === 'reading' && window.webkitSpeechRecognition) startVoiceListener(id);
+        if (skill.challengeType === 'reading' && speech.isAvailable()) startVoiceListener(id);
     };
 
     const endBattle = () => {
@@ -927,17 +889,23 @@ const App = () => {
     const handleSwitchProfile = (newId) => {
         if (newId === currentProfile) return;
         playClick();
-        const newSkills = loadSkills(newId);
-        const newTheme = loadTheme(newId);
-        setSkills(newSkills);
-        setActiveTheme(newTheme);
+        // Load EVERYTHING the save effects write for a profile, in the same render as
+        // the profile change: otherwise they write the old profile's values into the new
+        // one (DEBT-P-10: stats and cosmetics were missing here).
+        setSkills(loadSkills(newId));
+        setActiveTheme(loadTheme(newId));
+        // The login effect only runs on mount: record today for the profile we open now.
+        const newStats = loadStats(newId);
+        setStats({ ...newStats, loginDates: recordLoginDate(newStats.loginDates || [], clock.today()) });
+        setSelectedBorder(loadBorder(newId));
+        setBorderColor(loadBorderColor(newId));
         setCurrentProfile(newId);
     };
     const handleRenameProfile = (id, newName) => {
-        setProfileNames(prev => ({ ...prev, [id]: newName }));
+        renameProfile(id, newName);
     };
     const handleParentVerified = (profileId, verified) => {
-        setParentStatus(prev => ({ ...prev, [profileId]: verified }));
+        setParentVerified(profileId, verified);
         
         if (verified && profileId === currentProfile) {
             // When parent verification passes, apply parent privileges to all skills
@@ -970,13 +938,13 @@ const App = () => {
         
         // Update parent status in storage directly
         const currentParentStatus = storage.get(STORAGE_KEYS.PARENT_STATUS);
-        const parentStatusObj = currentParentStatus ? JSON.parse(currentParentStatus) : { 1: false, 2: false, 3: false };
+        const parentStatusObj = currentParentStatus ? JSON.parse(currentParentStatus) : { ...DEFAULT_PARENT_STATUS };
         parentStatusObj[currentProfile] = false;
         storage.set(STORAGE_KEYS.PARENT_STATUS, JSON.stringify(parentStatusObj));
         
         // Update profile name in storage directly
         const currentProfileNames = storage.get(STORAGE_KEYS.PROFILE_NAMES);
-        const profileNamesObj = currentProfileNames ? JSON.parse(currentProfileNames) : { 1: "Player 1", 2: "Player 2", 3: "Player 3" };
+        const profileNamesObj = currentProfileNames ? JSON.parse(currentProfileNames) : { ...DEFAULT_PROFILE_NAMES };
         profileNamesObj[currentProfile] = `Player ${currentProfile}`;
         storage.set(STORAGE_KEYS.PROFILE_NAMES, JSON.stringify(profileNamesObj));
         
@@ -984,14 +952,11 @@ const App = () => {
     };
 
     // Helper function to stop and cleanup speech recognition
+    // recognitionRef holds the handle returned by speech.listen(): { stop }.
     const stopVoiceRecognition = () => {
         if (recognitionRef.current) {
-            try {
-                recognitionRef.current.stop();
-                console.log('[Speech Recognition] Stopped');
-            } catch (error) {
-                console.warn('[Speech Recognition] Error stopping:', error);
-            }
+            recognitionRef.current.stop();
+            console.log('[Speech Recognition] Stopped');
             recognitionRef.current = null;
         }
         setIsListening(false);
@@ -999,7 +964,7 @@ const App = () => {
     };
 
     const startVoiceListener = (targetId) => {
-        if (!window.webkitSpeechRecognition) {
+        if (!speech.isAvailable()) {
             console.warn('[Speech Recognition] Web Speech API not available');
             return;
         }
@@ -1011,81 +976,70 @@ const App = () => {
         }
         
         console.log('[Speech Recognition] Initializing for skill:', targetId);
-        recognitionRef.current = new window.webkitSpeechRecognition();
-        recognitionRef.current.lang = 'en-US';
-        recognitionRef.current.continuous = true;
-        
-        recognitionRef.current.onstart = () => { 
-            console.log('[Speech Recognition] Started listening');
-            setIsListening(true); 
-            setSpokenText("Listening..."); 
-        };
-        
-        recognitionRef.current.onend = () => {
-            console.log('[Speech Recognition] Ended');
-            setIsListening(false);
-            // Auto-restart if still in Reading challenge
-            // Note: battlingSkillId is intentionally checked from closure - if battle has ended
-            // by the time this timeout fires, we don't want to restart (which is the desired behavior)
-            if (battlingSkillId === 'reading' || targetId === 'reading') {
-                // Small delay before restarting to avoid rapid restarts
-                setTimeout(() => {
-                    // Double-check that we're still in reading challenge
-                    if (battlingSkillId === 'reading') {
-                        console.log('[Speech Recognition] Auto-restarting');
-                        recognitionRef.current = null; // Clear ref to allow restart
-                        startVoiceListener(targetId);
-                    }
-                }, 100);
-            } else {
-                setSpokenText(MIC_OFF_TEXT);
-            }
-        };
-        
-        recognitionRef.current.onerror = (event) => {
-            console.error('[Speech Recognition] Error:', event.error);
-            if (event.error === 'no-speech') {
-                console.log('[Speech Recognition] No speech detected, continuing...');
-            } else if (event.error === 'not-allowed') {
-                console.error('[Speech Recognition] Microphone permission denied');
-                setSpokenText("Mic permission denied");
+        recognitionRef.current = speech.listen({
+            onStart: () => {
+                console.log('[Speech Recognition] Started listening');
+                setIsListening(true);
+                setSpokenText("Listening...");
+            },
+            onEnd: () => {
+                console.log('[Speech Recognition] Ended');
                 setIsListening(false);
-            } else {
-                console.error('[Speech Recognition] Error type:', event.error);
-            }
-        };
-        
-        recognitionRef.current.onresult = (e) => { 
-            const t = e.results[e.results.length - 1][0].transcript.toUpperCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, ""); 
-            console.log('[Speech Recognition] Recognized text:', t);
-            setSpokenText(t); 
-            // Use the ref to get the CURRENT challenge data
-            const currentChallenge = challengeDataRef.current;
-            if (currentChallenge && currentChallenge.type === 'reading') {
-                if (t === currentChallenge.answer || HOMOPHONES[currentChallenge.answer]?.includes(t)) {
-                    console.log('[Speech Recognition] Correct answer!');
-                    handleSuccessHit(targetId || battlingSkillId);
-                } else if (t && t.length >= MIN_SPOKEN_TEXT_LENGTH) {
-                    // Wrong answer - trigger error feedback
-                    console.log('[Speech Recognition] Wrong answer');
-                    handleSuccessHit(targetId || battlingSkillId, 'WRONG');
+                // Auto-restart if still in Reading challenge
+                // Note: battlingSkillId is intentionally checked from closure - if battle has ended
+                // by the time this timeout fires, we don't want to restart (which is the desired behavior)
+                if (battlingSkillId === 'reading' || targetId === 'reading') {
+                    // Small delay before restarting to avoid rapid restarts
+                    setTimeout(() => {
+                        // Double-check that we're still in reading challenge
+                        if (battlingSkillId === 'reading') {
+                            console.log('[Speech Recognition] Auto-restarting');
+                            recognitionRef.current = null; // Clear ref to allow restart
+                            startVoiceListener(targetId);
+                        }
+                    }, 100);
+                } else {
+                    setSpokenText(MIC_OFF_TEXT);
                 }
-            }
-        };
-        
-        try {
-            recognitionRef.current.start();
-            console.log('[Speech Recognition] Start command issued');
-        } catch (error) {
-            console.error('[Speech Recognition] Failed to start:', error);
-        }
+            },
+            onError: (code, kind) => {
+                console.error('[Speech Recognition] Error:', code);
+                if (code === 'no-speech') {
+                    console.log('[Speech Recognition] No speech detected, continuing...');
+                } else if (code === 'not-allowed') {
+                    console.error('[Speech Recognition] Microphone permission denied');
+                    setSpokenText("Mic permission denied");
+                    setIsListening(false);
+                } else {
+                    console.error('[Speech Recognition] Error type:', code, kind);
+                }
+            },
+            // t is already upper-cased and stripped of punctuation by the adapter.
+            onResult: (t) => {
+                console.log('[Speech Recognition] Recognized text:', t);
+                setSpokenText(t);
+                // Use the ref to get the CURRENT challenge data
+                const currentChallenge = challengeDataRef.current;
+                if (currentChallenge && currentChallenge.type === 'reading') {
+                    if (t === currentChallenge.answer || HOMOPHONES[currentChallenge.answer]?.includes(t)) {
+                        console.log('[Speech Recognition] Correct answer!');
+                        handleSuccessHit(targetId || battlingSkillId);
+                    } else if (t && t.length >= MIN_SPOKEN_TEXT_LENGTH) {
+                        // Wrong answer - trigger error feedback
+                        console.log('[Speech Recognition] Wrong answer');
+                        handleSuccessHit(targetId || battlingSkillId, 'WRONG');
+                    }
+                }
+            },
+        });
+        console.log('[Speech Recognition] Start command issued');
     };
 
     // Toggle mic on/off when mic button is clicked
     const toggleMicListener = (targetId) => {
         console.log('[Mic Toggle] isListening:', isListening);
         
-        if (!window.webkitSpeechRecognition) {
+        if (!speech.isAvailable()) {
             console.warn('[Mic Toggle] Web Speech API not available');
             setSpokenText("Mic not available");
             return;

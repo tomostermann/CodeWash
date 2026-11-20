@@ -25,9 +25,9 @@ const Probe = () => {
 }
 
 describe('createServices', () => {
-  it('donne les trois services réels', () => {
+  it('donne les quatre services réels', () => {
     const services = createServices()
-    expect(Object.keys(services).sort()).toEqual(['clock', 'random', 'storage'])
+    expect(Object.keys(services).sort()).toEqual(['clock', 'random', 'speech', 'storage'])
     expect(typeof services.clock.now()).toBe('number')
   })
 
