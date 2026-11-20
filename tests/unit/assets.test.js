@@ -13,17 +13,6 @@ const PUBLIC = join(ROOT, 'public')
 
 // Chemins cassés connus → entrée du registre docs/DEBT.md.
 const KNOWN_MISSING = {
-  // G-04 : BASE_ASSETS.audio pointe vers des fichiers qui n'ont jamais existé.
-  'assets/sounds/bgm_1.wav': 'G-04',
-  'assets/sounds/click.wav': 'G-04',
-  'assets/sounds/damage.wav': 'G-04',
-  'assets/sounds/fail.wav': 'G-04',
-  'assets/sounds/faint.wav': 'G-04',
-  'assets/sounds/hit_1.wav': 'G-04',
-  'assets/sounds/levelup.wav': 'G-04',
-  'assets/sounds/match_success.wav': 'G-04',
-  'assets/sounds/mismatch.wav': 'G-04',
-  'assets/sounds/success.wav': 'G-04',
   // G-05 : images de thème manquantes (dos de cartes, logo spy).
   'assets/themes/kpop_memorycard.jpg': 'G-05',
   'assets/themes/pokemon_memorycard.jpg': 'G-05',

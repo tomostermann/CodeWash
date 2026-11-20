@@ -122,12 +122,12 @@ describe('sons des mini-jeux', () => {
     expect(played).toEqual([['assets/sounds/ui/click.wav', 0.5]])
   })
 
-  it('match / mismatch utilisent BASE_ASSETS.audio (fichiers absents, DEBT-G-04)', () => {
+  it('DEBT-G-04 : match / mismatch jouent les sons UI "successful_hit" et "fail"', () => {
     playMatch()
     playMismatch()
     expect(played).toEqual([
-      [BASE_ASSETS.audio.match, 0.5],
-      [BASE_ASSETS.audio.mismatch, 0.5],
+      ['assets/sounds/ui/successful_hit.wav', 0.5],
+      ['assets/sounds/ui/fail.wav', 0.5],
     ])
   })
 })
