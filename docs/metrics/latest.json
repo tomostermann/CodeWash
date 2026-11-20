@@ -1,7 +1,7 @@
 {
   "label": "latest",
-  "date": "2026-11-16",
-  "commit": "c0a89a5",
+  "date": "2026-11-20",
+  "commit": "8c88d25",
   "tag": null,
   "thresholds": {
     "complexity": 10,
@@ -9,15 +9,15 @@
     "fileLines": 300
   },
   "size": {
-    "files": 26,
-    "lines": 7119,
-    "codeLines": 6487,
+    "files": 36,
+    "lines": 7441,
+    "codeLines": 6767,
     "filesOverLimit": 8,
     "largest": [
       {
         "file": "src/App.jsx",
-        "lines": 1493,
-        "code": 1354
+        "lines": 1362,
+        "code": 1236
       },
       {
         "file": "src/components/ui/GlobalStyles.jsx",
@@ -67,8 +67,8 @@
     ]
   },
   "complexity": {
-    "functions": 401,
-    "average": 2.84,
+    "functions": 440,
+    "average": 2.7,
     "max": 107,
     "overLimit": 13,
     "longFunctions": 23,
@@ -82,7 +82,7 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 94,
+        "line": 97,
         "name": "(anonymous) Object.keys(data).forEach(key ",
         "complexity": 31,
         "lines": 61
@@ -96,7 +96,7 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 569,
+        "line": 501,
         "name": "(anonymous) setSkills(prev => {",
         "complexity": 24,
         "lines": 170
@@ -110,22 +110,22 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 444,
+        "line": 376,
         "name": "handleSuccessHit",
         "complexity": 17,
         "lines": 268
       },
       {
         "file": "src/App.jsx",
-        "line": 49,
+        "line": 54,
         "name": "App",
         "complexity": 16,
-        "lines": 1172
+        "lines": 1053
       },
       {
         "file": "src/App.jsx",
-        "line": 1387,
-        "name": "(anonymous) {getVisibleItems().map((item) ",
+        "line": 1256,
+        "name": "(anonymous) {visibleItems.map((item) => {",
         "complexity": 16,
         "lines": 41
       },
@@ -154,10 +154,10 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 49,
+        "line": 54,
         "name": "App",
         "complexity": 16,
-        "lines": 1172
+        "lines": 1053
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
@@ -175,7 +175,7 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 444,
+        "line": 376,
         "name": "handleSuccessHit",
         "complexity": 17,
         "lines": 268
@@ -196,7 +196,7 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 569,
+        "line": 501,
         "name": "(anonymous) setSkills(prev => {",
         "complexity": 24,
         "lines": 170
@@ -219,7 +219,7 @@
   },
   "lint": {
     "errors": 0,
-    "warnings": 147,
+    "warnings": 144,
     "byRule": {
       "sonarjs/max-lines": 2,
       "sonarjs/unused-import": 3,
@@ -227,11 +227,11 @@
       "sonarjs/cognitive-complexity": 7,
       "sonarjs/nested-control-flow": 7,
       "sonarjs/shorthand-property-grouping": 2,
-      "sonarjs/elseif-without-else": 7,
       "sonarjs/max-lines-per-function": 2,
       "sonarjs/no-nested-incdec": 1,
-      "sonarjs/pseudo-random": 35,
+      "sonarjs/elseif-without-else": 6,
       "sonarjs/no-nested-conditional": 22,
+      "sonarjs/pseudo-random": 33,
       "sonarjs/no-duplicate-string": 25,
       "sonarjs/file-name-differ-from-class": 1,
       "sonarjs/no-unused-function-argument": 10,
@@ -247,7 +247,7 @@
     }
   },
   "duplication": {
-    "percentage": 5.79,
+    "percentage": 5.36,
     "duplicatedLines": 324,
     "clones": 9,
     "biggest": [
@@ -279,19 +279,19 @@
     ]
   },
   "dependencies": {
-    "modules": 27,
-    "edges": 48,
+    "modules": 37,
+    "edges": 64,
     "circular": [],
     "orphans": [
       "components/drawers/MenuDrawer_old.jsx",
       "constants/assets.js",
       "main.jsx",
-      "services/speech.js"
+      "services/ServicesProvider.jsx"
     ],
     "topFanOut": [
       {
         "module": "App.jsx",
-        "count": 16
+        "count": 22
       },
       {
         "module": "components/skills/SkillCard.jsx",
@@ -302,11 +302,11 @@
         "count": 5
       },
       {
-        "module": "components/drawers/CosmeticsDrawer.jsx",
-        "count": 3
+        "module": "services/servicesContext.js",
+        "count": 4
       },
       {
-        "module": "components/drawers/MenuDrawer_old.jsx",
+        "module": "components/drawers/CosmeticsDrawer.jsx",
         "count": 3
       }
     ],
@@ -329,7 +329,7 @@
       },
       {
         "module": "utils/soundManager.js",
-        "count": 3
+        "count": 4
       }
     ]
   },
@@ -337,27 +337,27 @@
     "Math.random": {
       "total": 35,
       "byFile": {
-        "src/App.jsx": 2,
         "src/components/PhantomEvent.jsx": 3,
         "src/components/skills/SkillCard.jsx": 5,
+        "src/services/random.js": 2,
         "src/utils/gameUtils.js": 23,
         "src/utils/mobDisplayUtils.js": 1,
         "src/utils/soundManager.js": 1
       }
     },
     "localStorage": {
-      "total": 30,
+      "total": 2,
       "byFile": {
-        "src/App.jsx": 28,
         "src/components/PhantomEvent.jsx": 2
       }
     },
     "setTimeout/setInterval": {
       "total": 30,
       "byFile": {
-        "src/App.jsx": 13,
+        "src/App.jsx": 12,
         "src/components/PhantomEvent.jsx": 3,
-        "src/components/skills/SkillCard.jsx": 14
+        "src/components/skills/SkillCard.jsx": 14,
+        "src/hooks/useAchievements.js": 1
       }
     },
     "Audio": {
@@ -369,31 +369,31 @@
       }
     },
     "console.*": {
-      "total": 29,
+      "total": 25,
       "byFile": {
-        "src/App.jsx": 28,
+        "src/App.jsx": 23,
+        "src/platform/profileSave.js": 1,
         "src/services/audio.js": 1
       }
     },
     "Date.now/new Date": {
-      "total": 4,
+      "total": 8,
       "byFile": {
-        "src/App.jsx": 1,
         "src/components/PhantomEvent.jsx": 2,
+        "src/services/clock.js": 5,
         "src/utils/achievementUtils.js": 1
       }
     },
     "SpeechRecognition": {
-      "total": 6,
+      "total": 2,
       "byFile": {
-        "src/App.jsx": 4,
         "src/services/speech.js": 2
       }
     }
   },
   "bundle": {
-    "buildSeconds": 0.7,
-    "jsKb": 354,
+    "buildSeconds": 0.8,
+    "jsKb": 356,
     "jsGzipKb": 100,
     "cssKb": 60,
     "cssGzipKb": 11,
@@ -435,12 +435,12 @@
     ]
   },
   "tests": {
-    "testFiles": 8,
+    "testFiles": 23,
     "coverage": {
-      "lines": 30.31,
-      "statements": 30.18,
-      "functions": 27.56,
-      "branches": 22.17
+      "lines": 85.92,
+      "statements": 84.94,
+      "functions": 82.18,
+      "branches": 77.51
     }
   }
 }
