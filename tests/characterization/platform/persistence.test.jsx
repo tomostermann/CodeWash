@@ -250,6 +250,8 @@ describe('changement de profil depuis les réglages', () => {
     )
     localStorage.setItem('borderEffect_p1', 'solid')
     localStorage.setItem('borderEffect_p2', 'rainbow')
+    localStorage.setItem('borderColor_p1', '#FF0000')
+    localStorage.setItem('borderColor_p2', '#00FF00')
   }
 
   const switchToProfile2 = () => {
@@ -268,14 +270,29 @@ describe('changement de profil depuis les réglages', () => {
     expect(save(1).skills.reading.level).toBe(3) // profil 1 intact
   })
 
-  // BUG connu (DEBT-P-10) : handleSwitchProfile recharge skills et theme,
-  // mais pas stats ni les cosmétiques. L'effet de sauvegarde écrit alors les stats et la bordure
-  // du profil 1 dans le profil 2 : le profil 2 perd ses 99 mobs vaincus et sa bordure.
-  // Ce test fige le comportement ACTUEL. La PR qui corrige le bug doit inverser ces assertions.
-  it('BUG figé : écrase les stats et la bordure du profil choisi avec celles du profil précédent', () => {
+  // DEBT-P-10, corrigé le 20/11. Avant, handleSwitchProfile rechargeait skills et theme
+  // mais pas stats ni les cosmétiques : l'effet de sauvegarde écrivait les stats et la bordure
+  // du profil 1 dans le profil 2. Ce test figeait le bug (toBe(5), toBe('solid')) ; il est
+  // inversé dans la PR de correction et attend maintenant le bon comportement.
+  it('P-10 corrigé : garde les stats et la bordure du profil choisi', () => {
     seedTwoProfiles()
     switchToProfile2()
-    expect(save(2).stats.totalMobsDefeated).toBe(5) // devrait rester 99
-    expect(localStorage.getItem('borderEffect_p2')).toBe('solid') // devrait rester 'rainbow'
+    expect(save(2).stats.totalMobsDefeated).toBe(99)
+    expect(localStorage.getItem('borderEffect_p2')).toBe('rainbow')
+    expect(localStorage.getItem('borderColor_p2')).toBe('#00FF00')
+    expect(save(1).stats.totalMobsDefeated).toBe(5) // profil 1 intact
+    expect(localStorage.getItem('borderEffect_p1')).toBe('solid')
+    expect(localStorage.getItem('borderColor_p1')).toBe('#FF0000')
+  })
+
+  // Relu le 20/11 : l'effet « date de connexion » ne tourne qu'au montage. Sans ce cas, un
+  // profil toujours ouvert par changement de profil n'aurait jamais sa connexion du jour.
+  it('enregistre la connexion du jour pour le profil ouvert par changement', () => {
+    seedTwoProfiles()
+    const p2 = JSON.parse(localStorage.getItem('heroSkills_v23_p2'))
+    p2.stats.loginDates = ['2026-11-10']
+    localStorage.setItem('heroSkills_v23_p2', JSON.stringify(p2))
+    switchToProfile2()
+    expect(save(2).stats.loginDates).toEqual(['2026-11-10', TODAY])
   })
 })

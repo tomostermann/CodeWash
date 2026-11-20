@@ -243,14 +243,10 @@ const App = () => {
     const bgmManager = useRef(getBGMManager());
     
     // Cosmetics state
-    const [selectedBorder, setSelectedBorder] = useState(() => {
-        const saved = storage.get(STORAGE_KEYS.borderEffect(currentProfile));
-        return saved || 'solid';
-    });
-    const [borderColor, setBorderColor] = useState(() => {
-        const saved = storage.get(STORAGE_KEYS.borderColor(currentProfile));
-        return saved || '#FFD700';
-    });
+    const loadBorder = (profileId) => storage.get(STORAGE_KEYS.borderEffect(profileId)) || 'solid';
+    const loadBorderColor = (profileId) => storage.get(STORAGE_KEYS.borderColor(profileId)) || '#FFD700';
+    const [selectedBorder, setSelectedBorder] = useState(() => loadBorder(currentProfile));
+    const [borderColor, setBorderColor] = useState(() => loadBorderColor(currentProfile));
 
     useEffect(() => { 
         writeProfileSave(storage, currentProfile, { theme: activeTheme, skills, stats });
@@ -893,10 +889,16 @@ const App = () => {
     const handleSwitchProfile = (newId) => {
         if (newId === currentProfile) return;
         playClick();
-        const newSkills = loadSkills(newId);
-        const newTheme = loadTheme(newId);
-        setSkills(newSkills);
-        setActiveTheme(newTheme);
+        // Load EVERYTHING the save effects write for a profile, in the same render as
+        // the profile change: otherwise they write the old profile's values into the new
+        // one (DEBT-P-10: stats and cosmetics were missing here).
+        setSkills(loadSkills(newId));
+        setActiveTheme(loadTheme(newId));
+        // The login effect only runs on mount: record today for the profile we open now.
+        const newStats = loadStats(newId);
+        setStats({ ...newStats, loginDates: recordLoginDate(newStats.loginDates || [], clock.today()) });
+        setSelectedBorder(loadBorder(newId));
+        setBorderColor(loadBorderColor(newId));
         setCurrentProfile(newId);
     };
     const handleRenameProfile = (id, newName) => {

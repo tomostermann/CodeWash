@@ -107,6 +107,17 @@ describe('erreurs et arrêt', () => {
     expect(screen.getByText('Mic permission denied')).toBeInTheDocument()
   })
 
+  // Relu le 20/11 : le redémarrage automatique de onend lit `battlingSkillId` dans la
+  // closure du moment où le micro a démarré, c'est-à-dire null au lancement du combat.
+  // Résultat ACTUEL, identique avant et après l'adapter : le micro ne redémarre jamais seul.
+  it('quand la reconnaissance s’arrête seule, elle ne redémarre pas (comportement actuel)', async () => {
+    render(<App />)
+    startReadingBattle()
+    act(() => last().onend())
+    await act(() => new Promise((resolve) => setTimeout(resolve, 150)))
+    expect(instances).toHaveLength(1)
+  })
+
   it('quitter le combat arrête la reconnaissance', () => {
     render(<App />)
     startReadingBattle()

@@ -30,10 +30,12 @@ export default mergeConfig(
           //    fonctions 74,12 %, branches 71,07 %.
           //    20/11, après la PR #32 (speech) et les tests du micro : lignes 82,37 %,
           //    instructions 81,31 %, fonctions 76,87 %, branches 74,52 %.
-          lines: 82,
-          statements: 81,
-          functions: 76,
-          branches: 74,
+          //    20/11, profileSave, useProfiles et P-10 : lignes 83,46 %, instructions 82,3 %,
+          //    fonctions 78,22 %, branches 75,29 %.
+          lines: 83,
+          statements: 82,
+          functions: 78,
+          branches: 75,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/platform/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
