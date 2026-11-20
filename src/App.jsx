@@ -27,16 +27,17 @@ import {
     getBGMManager, setSfxVolume, 
     playActionCardLeft, playActionCardRight, playClick, 
     playDeath, playFail, playLevelUp, playNotification, playSuccessfulHit,
-    playMobHurt, playMobDeath, playAchievement
+    playMobHurt, playMobDeath
 } from './utils/soundManager';
 import { 
-    getDefaultStats, getNewlyUnlockedAchievements, getNewTierAchievements,
-    addUniqueToArray, isAchievementUnlocked, recordLoginDate
+    getDefaultStats, addUniqueToArray, recordLoginDate
 } from './utils/achievementUtils';
 import { useServices } from './services/servicesContext';
 import { STORAGE_KEYS } from './services/config';
 import { readProfileSave, writeProfileSave } from './platform/profileSave';
 import { DEFAULT_PARENT_STATUS, DEFAULT_PROFILE_NAMES, useProfiles } from './hooks/useProfiles';
+import { useCarousel } from './hooks/useCarousel';
+import { useAchievements } from './hooks/useAchievements';
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -214,7 +215,7 @@ const App = () => {
     const [skills, setSkills] = useState(() => loadSkills(currentProfile));
     const [activeTheme, setActiveTheme] = useState(() => loadTheme(currentProfile));
     const [stats, setStats] = useState(() => loadStats(currentProfile));
-    const [achievementToast, setAchievementToast] = useState(null);
+    const { achievementToast, unlockedAchievements, checkAchievements } = useAchievements({ stats, skills });
     const [battlingSkillId, setBattlingSkillId] = useState(null);
     const [battleDifficulty, setBattleDifficulty] = useState(null); // Track battle's starting difficulty for consistent challenge generation
     const [challengeData, setChallengeData] = useState(null);
@@ -227,9 +228,13 @@ const App = () => {
     const [isListening, setIsListening] = useState(false);
     const [spokenText, setSpokenText] = useState("");
     const [damageNumbers, setDamageNumbers] = useState([]);
-    const [selectedIndex, setSelectedIndex] = useState(0);
-    const [isDragging, setIsDragging] = useState(false);
-    const [dragStartX, setDragStartX] = useState(0);
+    const {
+        isDragging, visibleItems, step, startDrag, moveDrag, endDrag, clickCard,
+    } = useCarousel({
+        items: SKILL_DATA,
+        locked: Boolean(battlingSkillId),
+        onStep: (direction) => (direction > 0 ? playActionCardRight() : playActionCardLeft()),
+    });
     const [showDeathOverlay, setShowDeathOverlay] = useState(false);
     const [showLevelRestored, setShowLevelRestored] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
@@ -281,20 +286,6 @@ const App = () => {
         return Array.from(unlockedBadges);
     }, [skills]);
     
-    // Calculate unlocked achievements (memoized)
-    const unlockedAchievements = React.useMemo(() => {
-        const unlocked = [];
-        const achievementIds = ['speed_demon', 'world_ender', 'monster_manual', 'perfectionist', 'full_set'];
-        
-        achievementIds.forEach(id => {
-            if (isAchievementUnlocked(id, stats, skills)) {
-                unlocked.push(id);
-            }
-        });
-        
-        return unlocked;
-    }, [stats, skills]);
-
     // Update BGM volume
     useEffect(() => { 
         bgmManager.current.setVolume(bgmVol); 
@@ -381,29 +372,6 @@ const App = () => {
     // This fixes the issue where challenges use stale difficulty after leveling up
     // Removed problematic useEffect that was causing infinite loop
     // The startBattle function already sets battleDifficulty correctly
-
-    // Check for achievement unlocks
-    const checkAchievements = useCallback((oldStats, newStats, oldSkills, newSkills) => {
-        // Check for newly unlocked one-time achievements
-        const newlyUnlocked = getNewlyUnlockedAchievements(oldStats, newStats, oldSkills, newSkills);
-        
-        // Check for tiered achievement progress
-        const newTiers = getNewTierAchievements(oldStats, newStats, oldSkills, newSkills);
-        
-        // Show toast for the first achievement/tier unlocked
-        if (newlyUnlocked.length > 0) {
-            // Show first newly unlocked achievement
-            setAchievementToast({ achievementId: newlyUnlocked[0], tierIndex: null });
-            playAchievement();
-        } else if (newTiers.length > 0) {
-            // Show first new tier
-            setAchievementToast({ 
-                achievementId: newTiers[0].achievementId, 
-                tierIndex: newTiers[0].tierIndex 
-            });
-            playAchievement();
-        }
-    }, []);
 
     const handleSuccessHit = (skillId, isWrong) => {
         // Handle wrong answer
@@ -1058,13 +1026,6 @@ const App = () => {
 
     useEffect(() => { if(lootBox) setTimeout(() => setLootBox(null), 4000); }, [lootBox]);
     
-    // Achievement toast auto-dismiss
-    useEffect(() => { 
-        if(achievementToast) {
-            setTimeout(() => setAchievementToast(null), 6000); 
-        }
-    }, [achievementToast]);
-    
     // Track login date (once per day)
     useEffect(() => {
         if (loginTrackedRef.current) return; // Skip if already tracked
@@ -1078,52 +1039,8 @@ const App = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []); // Run once on mount, guarded by loginTrackedRef
     
-    const getVisibleItems = () => {
-        const items = [];
-        // Generate 7 items: 5 visible cards (offsets -2 to +2) + 2 hidden positions (±3) for smooth entry/exit animation
-        for (let i = -3; i <= 3; i++) {
-            let idx = selectedIndex + i;
-            let dataIndex = idx % SKILL_DATA.length;
-            if (dataIndex < 0) dataIndex += SKILL_DATA.length;
-            items.push({ ...SKILL_DATA[dataIndex], offset: i, key: idx });
-        }
-        return items;
-    };
     const currentThemeData = THEME_CONFIG[activeTheme] || THEME_CONFIG.minecraft;
     const containerStyle = { ...currentThemeData.style, fontFamily: '"VT323", monospace' };
-
-    // Drag handlers for carousel navigation
-    const handleDragStart = (clientX) => {
-        if (battlingSkillId) return;
-        setIsDragging(true);
-        setDragStartX(clientX);
-    };
-    const handleDragMove = (clientX) => {
-        if (!isDragging || battlingSkillId) return;
-        const diff = dragStartX - clientX;
-        if (Math.abs(diff) >= 100) {
-            if (diff > 0) {
-                setSelectedIndex(p => p + 1);
-                playActionCardRight();
-            } else {
-                setSelectedIndex(p => p - 1);
-                playActionCardLeft();
-            }
-            setIsDragging(false);
-        }
-    };
-    const handleDragEnd = () => {
-        setIsDragging(false);
-    };
-    const handleCardClick = (offset) => {
-        if (battlingSkillId || offset === 0) return;
-        setSelectedIndex(p => p + offset);
-        if (offset > 0) {
-            playActionCardRight();
-        } else {
-            playActionCardLeft();
-        }
-    };
 
     // Helper to get the aura for the current mob encounter
     const getAuraForSkill = (skillConfig, userSkill) => {
@@ -1274,7 +1191,7 @@ const App = () => {
                 
                 {/* Left Chevron - Parenthesis style with gradient fade */}
                 <button 
-                    onClick={() => {setSelectedIndex(p => p - 1); playActionCardLeft();}} 
+                    onClick={() => step(-1)} 
                     className="flex absolute left-0 z-30 items-center justify-center h-full"
                     style={{ 
                         background: 'linear-gradient(to right, rgba(100, 100, 100, 0.6), transparent)',
@@ -1301,7 +1218,7 @@ const App = () => {
                 
                 {/* Right Chevron - Parenthesis style with gradient fade */}
                 <button 
-                    onClick={() => {setSelectedIndex(p => p + 1); playActionCardRight();}} 
+                    onClick={() => step(1)} 
                     className="flex absolute right-0 z-30 items-center justify-center h-full"
                     style={{ 
                         background: 'linear-gradient(to left, rgba(100, 100, 100, 0.6), transparent)',
@@ -1328,15 +1245,15 @@ const App = () => {
                 <div 
                     className={`relative w-full flex items-center justify-center perspective-1000 h-[650px] mb-12 ${battlingSkillId ? 'z-50' : ''}`}
                     style={{ cursor: battlingSkillId ? 'default' : (isDragging ? 'grabbing' : 'grab') }}
-                    onMouseDown={(e) => handleDragStart(e.clientX)}
-                    onMouseMove={(e) => handleDragMove(e.clientX)}
-                    onMouseUp={handleDragEnd}
-                    onMouseLeave={handleDragEnd}
-                    onTouchStart={(e) => handleDragStart(e.touches[0].clientX)}
-                    onTouchMove={(e) => { e.preventDefault(); handleDragMove(e.touches[0].clientX); }}
-                    onTouchEnd={handleDragEnd}
+                    onMouseDown={(e) => startDrag(e.clientX)}
+                    onMouseMove={(e) => moveDrag(e.clientX)}
+                    onMouseUp={endDrag}
+                    onMouseLeave={endDrag}
+                    onTouchStart={(e) => startDrag(e.touches[0].clientX)}
+                    onTouchMove={(e) => { e.preventDefault(); moveDrag(e.touches[0].clientX); }}
+                    onTouchEnd={endDrag}
                 >
-                    {getVisibleItems().map((item) => {
+                    {visibleItems.map((item) => {
                         const isItemBattling = item.offset === 0 && battlingSkillId === item.id;
                         // Calculate curved positioning based on offset
                         const getVerticalOffset = (offset) => {
@@ -1362,7 +1279,7 @@ const App = () => {
                                 // Smooth entry/exit transitions along the parabola
                                 transitionTimingFunction: 'cubic-bezier(0.4, 0.0, 0.2, 1)'
                             }} 
-                            onClick={() => handleCardClick(item.offset)}
+                            onClick={() => clickCard(item.offset)}
                         >
                             <SkillCard 
                                 config={item} data={skills[item.id]} themeData={currentThemeData} isCenter={item.offset === 0} isBattling={item.offset === 0 && battlingSkillId === item.id}

@@ -32,10 +32,13 @@ export default mergeConfig(
           //    instructions 81,31 %, fonctions 76,87 %, branches 74,52 %.
           //    20/11, profileSave, useProfiles et P-10 : lignes 83,46 %, instructions 82,3 %,
           //    fonctions 78,22 %, branches 75,29 %.
-          lines: 83,
-          statements: 82,
-          functions: 78,
-          branches: 75,
+          //    20/11, useCarousel et useAchievements : lignes 85,92 %, instructions 85,05 %,
+          //    fonctions 82,62 %, branches 77,51 %. Puis les tests de caractérisation
+          //    espionnent 3 sons (vi.mock de soundManager) : instructions 84,94 %, d'où 84.
+          lines: 85,
+          statements: 84,
+          functions: 82,
+          branches: 77,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/platform/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
