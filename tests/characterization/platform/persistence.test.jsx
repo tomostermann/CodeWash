@@ -67,10 +67,13 @@ describe('premier lancement (aucune sauvegarde)', () => {
     expect(localStorage.getItem('borderColor_p1')).toBe('#FFD700')
   })
 
-  it('format de la sauvegarde : { skills, theme, stats }, 6 compétences au niveau 1', () => {
+  // 20/11 (DEBT-P-12) : seul changement voulu du format, le champ `version` s'ajoute.
+  // Les anciennes sauvegardes, sans ce champ, se lisent toujours (tests/unit/platform).
+  it('format de la sauvegarde : { version: 1, skills, theme, stats }, 6 compétences au niveau 1', () => {
     render(<App />)
     const data = save(1)
-    expect(Object.keys(data).sort()).toEqual(['skills', 'stats', 'theme'])
+    expect(Object.keys(data).sort()).toEqual(['skills', 'stats', 'theme', 'version'])
+    expect(data.version).toBe(1)
     expect(data.theme).toBe('minecraft')
     expect(Object.keys(data.skills)).toEqual(SKILL_IDS)
     for (const id of SKILL_IDS) {

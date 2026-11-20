@@ -36,6 +36,7 @@ export default mergeConfig(
           branches: 74,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
+          'src/platform/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
           'src/services/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
           'src/hooks/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
           'src/i18n/**': { lines: 80, statements: 80, functions: 80, branches: 80 },

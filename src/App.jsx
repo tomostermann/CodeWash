@@ -35,6 +35,7 @@ import {
 } from './utils/achievementUtils';
 import { useServices } from './services/servicesContext';
 import { STORAGE_KEYS } from './services/config';
+import { readProfileSave, writeProfileSave } from './platform/profileSave';
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -87,12 +88,10 @@ const App = () => {
                 currentBossAura: getRandomAura() // Aura for boss encounters
             }; 
         });
-        let saved = storage.get(STORAGE_KEYS.skills(profileId));
-        if (!saved && profileId === 1) saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
+        const save = readProfileSave(storage, profileId);
         try { 
-            if (saved) { 
-                const parsed = JSON.parse(saved); 
-                const data = parsed.skills || parsed; 
+            if (save) { 
+                const data = save.skills; 
                 Object.keys(data).forEach(key => { 
                     initial[key] = { ...initial[key], ...data[key] };
                     // Ensure difficulty exists (backward compatibility)
@@ -171,34 +170,12 @@ const App = () => {
         }
         return initial;
     };
-    const loadTheme = (profileId) => {
-        let saved = storage.get(STORAGE_KEYS.skills(profileId));
-        if (!saved && profileId === 1) {
-            saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
-        }
-        try {
-            return JSON.parse(saved).theme || 'minecraft';
-        } catch (e) {
-            console.warn('Failed to parse theme:', e);
-        }
-        return 'minecraft';
-    };
+    const loadTheme = (profileId) => readProfileSave(storage, profileId)?.theme || 'minecraft';
     
     const loadStats = (profileId) => {
-        let saved = storage.get(STORAGE_KEYS.skills(profileId));
-        if (!saved && profileId === 1) {
-            saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
-        }
-        try {
-            const data = JSON.parse(saved);
-            if (data.stats) {
-                // Merge with default stats to ensure all fields exist
-                return { ...getDefaultStats(), ...data.stats };
-            }
-        } catch (e) {
-            console.warn('Failed to parse stats:', e);
-        }
-        return getDefaultStats();
+        const stats = readProfileSave(storage, profileId)?.stats;
+        // Merge with default stats to ensure all fields exist
+        return stats ? { ...getDefaultStats(), ...stats } : getDefaultStats();
     };
     
     const getProfileStats = (id, liveSkills = null) => {
@@ -218,27 +195,19 @@ const App = () => {
             return { totalLevel, highestLevel, skills: liveSkills, theme: activeTheme };
         }
         
-        const key = STORAGE_KEYS.skills(id);
-        let saved = storage.get(key);
-        if (!saved && id === 1) saved = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
-        if (!saved) return null;
-        try {
-            const data = JSON.parse(saved);
-            const skillsData = data.skills || data;
-            const theme = data.theme || 'minecraft';
-            let totalLevel = 0;
-            let highestLevel = 0;
-            Object.values(skillsData).forEach(s => {
-                if (s && typeof s.level === 'number') {
-                    totalLevel += s.level;
-                    if (s.level > highestLevel) highestLevel = s.level;
-                }
-            });
-            return { totalLevel, highestLevel, skills: skillsData, theme };
-        } catch (e) {
-            console.warn('Failed to parse profile stats:', e);
-            return null;
-        }
+        const save = readProfileSave(storage, id);
+        if (!save) return null;
+        const skillsData = save.skills;
+        const theme = save.theme || 'minecraft';
+        let totalLevel = 0;
+        let highestLevel = 0;
+        Object.values(skillsData).forEach(s => {
+            if (s && typeof s.level === 'number') {
+                totalLevel += s.level;
+                if (s.level > highestLevel) highestLevel = s.level;
+            }
+        });
+        return { totalLevel, highestLevel, skills: skillsData, theme };
     };
 
     const [skills, setSkills] = useState(() => loadSkills(currentProfile));
@@ -283,8 +252,7 @@ const App = () => {
     });
 
     useEffect(() => { 
-        const dataToSave = { skills: skills, theme: activeTheme, stats: stats };
-        storage.set(STORAGE_KEYS.skills(currentProfile), JSON.stringify(dataToSave)); 
+        writeProfileSave(storage, currentProfile, { theme: activeTheme, skills, stats });
         storage.set(STORAGE_KEYS.CURRENT_PROFILE, currentProfile);
         storage.set(STORAGE_KEYS.PROFILE_NAMES, JSON.stringify(profileNames));
         storage.set(STORAGE_KEYS.PARENT_STATUS, JSON.stringify(parentStatus));
