@@ -38,8 +38,12 @@ What gets better, what it costs, what we must watch, and how to undo it.
 
 ## Index
 
-| ADR | Title | Status |
-|---|---|---|
-| [0001](0001-static-analysis-and-quality-gates.md) | Static analysis and quality gates in the CI | Accepted |
-| [0002](0002-audio-adapter.md) | Audio goes through one adapter | Accepted |
-| [0003](0003-io-adapters.md) | Clock, random and storage go through injected adapters | Proposed |
+Each ADR settles or frames debt items of [`docs/DEBT.md`](../DEBT.md); the register links back in its « Decisions (ADR) » section.
+
+| ADR | Title | Debt items | Status |
+|---|---|---|---|
+| [0001](0001-static-analysis-and-quality-gates.md) | Static analysis and quality gates in the CI | DEBT-P-06, P-08, P-09 | Accepted |
+| [0002](0002-audio-adapter.md) | Audio goes through one adapter | DEBT-G-11 (fixed), G-07 | Accepted |
+| [ADR-002 (speech)](ADR-002-speech-adapter.md) | Speech recognition goes through one adapter | DEBT-G-03 | Accepted. Numbering clash with 0002: to rename `0004-speech-adapter.md` (Game zone) |
+| [0003](0003-io-adapters.md) | Clock, random and storage go through injected adapters | DEBT-P-12, P-19, G-12 | Proposed |
+| [0005](0005-split-app-into-hooks.md) | Split `App.jsx` into platform hooks, keep the save format | DEBT-P-10, P-11, P-12 | Accepted |
