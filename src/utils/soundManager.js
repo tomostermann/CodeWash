@@ -38,8 +38,9 @@ const UI_SOUNDS = {
     successful_hit: 'assets/sounds/ui/successful_hit.wav'
 };
 
-// Mob name to folder name mapping (handles differences between display names and folder names)
-const MOB_FOLDER_MAP = {
+// Mob name to folder name mapping (handles differences between display names and folder names).
+// Mobs with no sound folder of their own borrow the folder of a close mob (DEBT-G-06).
+export const MOB_FOLDER_MAP = {
     // Hostile mobs
     'Zombie': 'zombie',
     'Creeper': 'creeper',
@@ -57,16 +58,19 @@ const MOB_FOLDER_MAP = {
     'Evoker': 'evoker',
     'Guardian': 'guardian',
     'Magma Cube': 'magmacube',
-    'Witch': 'witch',
+    'Witch': 'illusionist', // no witch folder: magic illager
+    'Bogged': 'skeleton', // swamp skeleton
+    'Parched': 'stray', // desert skeleton
+    'Breeze': 'vex', // small flying magic mob
     // Boss mobs
     'Ender Dragon': 'enderdragon',
     'Wither': 'wither',
-    'Warden': 'warden',
+    'Warden': 'zoglin', // no warden folder: deep growl
     // Miniboss mobs
     'Elder Guardian': 'elderguardian',
     'Ravager': 'ravager',
     'Wither Skeleton': 'wither_skeleton',
-    'Creaking': 'creaking',
+    'Creaking': 'irongolem', // no creaking folder: heavy, creaky
     // Friendly mobs
     'Cat': 'cat',
     'Chicken': 'chicken',
@@ -91,6 +95,18 @@ const MOB_FOLDER_MAP = {
     'Iron Golem': 'irongolem',
     'Wandering Trader': 'wandering_trader',
     'Strider': 'strider'
+};
+
+// Mobs that make no sound on purpose (DEBT-G-06): Herobrine is a legend, silence fits him.
+export const SILENT_MOBS = ['Herobrine'];
+
+// Folders that hold only one of hurt/death: play the other one instead (DEBT-G-06).
+const MOB_SOUND_FALLBACK = {
+    enderdragon: { death: 'hurt' },
+    magmacube: { death: 'hurt' },
+    slime: { death: 'hurt' },
+    phantom: { hurt: 'death' },
+    spider: { hurt: 'death' }
 };
 
 // Class for managing BGM playback with shuffle
@@ -252,40 +268,31 @@ const getMobFolder = (mobName) => {
 };
 
 /**
- * Play mob hurt sound
+ * Path of a mob sound, after folder mapping and missing-file fallback
  * @param {string} mobName - Display name of the mob
+ * @param {'hurt'|'death'|'say'} kind - Sound kind (files are named hurt.wav, death.wav, say.wav)
+ * @returns {string|null} - Asset path, or null if the mob has no sound
  */
-export const playMobHurt = (mobName) => {
+export const getMobSoundPath = (mobName, kind) => {
     const folder = getMobFolder(mobName);
-    if (!folder) return;
-    
-    // Use standardized naming (all files renamed to hurt.wav)
-    audioService.play(`assets/sounds/mob/${folder}/hurt.wav`, sfxVolume);
+    if (!folder) return null;
+    const file = MOB_SOUND_FALLBACK[folder]?.[kind] ?? kind;
+    return `assets/sounds/mob/${folder}/${file}.wav`;
 };
 
-/**
- * Play mob death sound
- * @param {string} mobName - Display name of the mob
- */
-export const playMobDeath = (mobName) => {
-    const folder = getMobFolder(mobName);
-    if (!folder) return;
-    
-    // Use standardized naming (all files renamed to death.wav)
-    audioService.play(`assets/sounds/mob/${folder}/death.wav`, sfxVolume);
+const playMobSound = (mobName, kind) => {
+    const path = getMobSoundPath(mobName, kind);
+    if (path) audioService.play(path, sfxVolume);
 };
 
-/**
- * Play mob say sound (for friendly mobs)
- * @param {string} mobName - Display name of the mob
- */
-export const playMobSay = (mobName) => {
-    const folder = getMobFolder(mobName);
-    if (!folder) return;
-    
-    // Use standardized naming (all files renamed to say.wav)
-    audioService.play(`assets/sounds/mob/${folder}/say.wav`, sfxVolume);
-};
+/** Play mob hurt sound @param {string} mobName - Display name of the mob */
+export const playMobHurt = (mobName) => playMobSound(mobName, 'hurt');
+
+/** Play mob death sound @param {string} mobName - Display name of the mob */
+export const playMobDeath = (mobName) => playMobSound(mobName, 'death');
+
+/** Play mob say sound (for friendly mobs) @param {string} mobName - Display name of the mob */
+export const playMobSay = (mobName) => playMobSound(mobName, 'say');
 
 // ===== Mini-game sounds (moved from SkillCard, DEBT-G-11) =====
 

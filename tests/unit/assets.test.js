@@ -6,7 +6,13 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { THEME_CONFIG } from '../../src/constants/gameData.jsx'
+import {
+  THEME_CONFIG,
+  HOSTILE_MOBS,
+  BOSS_MOBS,
+  MINIBOSS_MOBS,
+} from '../../src/constants/gameData.jsx'
+import { MOB_FOLDER_MAP, SILENT_MOBS, getMobSoundPath } from '../../src/utils/soundManager.js'
 
 const ROOT = resolve(import.meta.dirname, '../..')
 const SRC = join(ROOT, 'src')
@@ -28,9 +34,8 @@ const KNOWN_MISSING = {
 }
 
 // soundManager cherche les sons de mobs dans sounds/mob/<dossier>/ (G-01 réparé :
-// les dossiers ont été remontés d'un niveau). G-06 : 3 dossiers n'existent nulle part.
+// les dossiers ont été remontés d'un niveau).
 const MOB_SOUND_DIR = 'assets/sounds/mob'
-const KNOWN_MISSING_MOB_FOLDERS = ['creaking', 'warden', 'witch']
 
 const listSourceFiles = (dir) =>
   readdirSync(dir).flatMap((name) => {
@@ -47,12 +52,6 @@ const collectStaticAssetPaths = () => {
     for (const [, path] of source.matchAll(/['"`](assets\/[^'"`$]+)['"`]/g)) paths.add(path)
   }
   return [...paths].sort()
-}
-
-const readMobFolderMap = () => {
-  const source = readFileSync(join(SRC, 'utils/soundManager.js'), 'utf8')
-  const body = source.match(/MOB_FOLDER_MAP = \{([\s\S]*?)\};/)[1]
-  return Object.fromEntries([...body.matchAll(/'([^']+)':\s*'([^']+)'/g)].map(([, k, v]) => [k, v]))
 }
 
 const exists = (path) => existsSync(join(PUBLIC, path))
@@ -83,17 +82,29 @@ describe('chemins d’assets statiques dans src/', () => {
 })
 
 describe('sons de mobs (MOB_FOLDER_MAP)', () => {
-  const folderMap = readMobFolderMap()
-  const folders = [...new Set(Object.values(folderMap))]
+  const folders = [...new Set(Object.values(MOB_FOLDER_MAP))]
+  const combatMobs = Object.keys({ ...HOSTILE_MOBS, ...BOSS_MOBS, ...MINIBOSS_MOBS })
+  const soundedMobs = combatMobs.filter((mob) => !SILENT_MOBS.includes(mob))
 
   it('G-01 : les dossiers sont au chemin utilisé par le code, plus de niveau mob/mob/', () => {
     expect(exists(`${MOB_SOUND_DIR}/mob`)).toBe(false)
     expect(folders.some((f) => exists(`${MOB_SOUND_DIR}/${f}`))).toBe(true)
   })
 
-  it('G-06 : tous les dossiers existent, sauf creaking, warden et witch', () => {
-    const missing = folders.filter((f) => !exists(`${MOB_SOUND_DIR}/${f}`)).sort()
-    expect(missing).toEqual(KNOWN_MISSING_MOB_FOLDERS)
+  it('G-06 : tous les dossiers de MOB_FOLDER_MAP existent', () => {
+    expect(folders.filter((f) => !exists(`${MOB_SOUND_DIR}/${f}`))).toEqual([])
+  })
+
+  it.each(soundedMobs)('G-06 : le mob de combat %s a un son hurt et un son death', (mob) => {
+    expect(exists(getMobSoundPath(mob, 'hurt'))).toBe(true)
+    expect(exists(getMobSoundPath(mob, 'death'))).toBe(true)
+  })
+
+  it('G-06 : les mobs silencieux exprès sont de vrais mobs de combat, sans dossier', () => {
+    for (const mob of SILENT_MOBS) {
+      expect(combatMobs).toContain(mob)
+      expect(MOB_FOLDER_MAP[mob]).toBeUndefined()
+    }
   })
 
   it('G-01 : les sons UI sont au chemin utilisé par le code, plus de niveau ui/ui/', () => {
