@@ -1,0 +1,46 @@
+# Changelog
+
+Every change since the version we received (tag `legacy-baseline`, 12 Nov 2026), grouped by pull request. Debt items (`DEBT-G-xx`, `DEBT-P-xx`) refer to [`docs/DEBT.md`](docs/DEBT.md). Player-visible changes are marked **(player)**; everything else keeps the game behaving exactly as before.
+
+Add a line in the same PR as the change, under **Unreleased**.
+
+## Unreleased
+
+### Documentation
+- Current architecture with diagrams (`docs/architecture-current.md`), testing strategy in the README, this changelog, the runbook, ADRs linked to the debt items, ADR-0005 (hooks). Pull request template asks for before/after metrics.
+
+## 20 Nov 2026: `App.jsx` split into hooks
+
+- **#59** `usePersistence`: the game save of the open profile (skills, theme, stats, cosmetics) moves out of `App.jsx`. The backward-compatibility code for old saves becomes a rule table (`fillMissingFields`), checked equal to the old code on 402 generated saves. A regression introduced inside this PR (an old save whose completion failed went back to level 1) was found by the test written for the diff-coverage gate, and fixed before merge: it never reached `dev`. DEBT-P-11.
+- **#58** `useCarousel` and `useAchievements` out of `App.jsx`, frozen first by 9 characterization tests (sounds included). DEBT-P-11.
+- **#57** Microphone goes through the `speech` service; one place reads and writes a profile save, with a `version` field (DEBT-P-12, fixed); `useProfiles` hook (DEBT-P-11). **Fixed (player):** switching profile no longer overwrites the new profile's stats and border with the previous profile's (DEBT-P-10), and records today's login for the opened profile.
+- `App.jsx`: 1,493 → 1,188 lines; lint warnings 147 → 138; line coverage 78 % → 87 %.
+- Metrics re-measured after #58 and #59 (`docs/metrics/latest.*`, commits `33b19b2`, `24d1ba5`), pushed directly to `dev` without a pull request. From now on they go in the PR they measure.
+
+## 18 Nov 2026: I/O adapters
+
+- **#34** Clock, random (seeded) and storage go through injected services (`ServicesProvider`, ADR-0003). Tests become deterministic.
+- **#32** Speech adapter: the Web Speech API is touched in one module only, and the reading answer check is shared (DEBT-G-03, speech ADR).
+- **#33** Characterization tests: rename, reset, progression, parental check. Found DEBT-P-23 to P-27.
+- **#56** Debt register entries linked to GitHub issues #35 to #55.
+
+## 16 Nov 2026: safety net
+
+- **#29** Characterization tests: profiles, save, achievements. Found DEBT-P-10.
+- **#30** Debt register, Platform zone (DEBT-P-01 to P-22).
+- **#24** Quality gates: coverage ratchet, ESLint + SonarJS static analysis, duplication (jscpd), dependency audit.
+- **#25** No branch protection (no admin rights): team rule « every change through a pull request » written down, DEBT-P-09.
+- **#26** Diff coverage gate: 100 % of new files, 80 % of changed lines; ADR-0001 (why these gates).
+- **#22** CI on the Epitech self-hosted runners.
+- **#23, #28** Formatting and CI fixes.
+- **#31** Repository hygiene: pull request and issue templates.
+- Test setup (Vitest, Testing Library, v8 coverage) and the first CI workflow.
+- Characterization tests for assets, challenge generators and mini-games (Game zone). Found DEBT-G-17, G-18.
+- All game audio goes through one adapter, `src/services/audio.js` (DEBT-G-11, ADR-0002). Pushed directly to `dev`, without a pull request.
+
+## 12–13 Nov 2026: diagnosis
+
+- First push: the project exactly as received (`legacy-baseline`).
+- README: install, run, build; Node version pinned; `electron:watch` script.
+- Code map (`docs/architecture.md`), `npm run metrics` and its baseline (`docs/metrics/baseline.md`).
+- Debt register, Game zone (DEBT-G-01 to G-16), risk matrix and attack plan.

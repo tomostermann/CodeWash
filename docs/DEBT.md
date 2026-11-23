@@ -166,6 +166,18 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 
 ---
 
+## Decisions (ADR)
+
+Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/README.md).
+
+| Debt items | Decision |
+|---|---|
+| DEBT-P-06, P-08, P-09 | [ADR-0001](adr/0001-static-analysis-and-quality-gates.md): static analysis (ESLint + SonarJS) and blocking quality gates, ratchets that only go up |
+| DEBT-G-11, G-07 | [ADR-0002](adr/0002-audio-adapter.md): every sound through `src/services/audio.js` |
+| DEBT-G-03 | [Speech ADR](adr/ADR-002-speech-adapter.md): the Web Speech API is touched in `src/services/speech.js` only |
+| DEBT-P-12, P-19, G-12 | [ADR-0003](adr/0003-io-adapters.md): clock, random and storage injected through `ServicesProvider` |
+| DEBT-P-10, P-11, P-12 | [ADR-0005](adr/0005-split-app-into-hooks.md): platform hooks out of `App.jsx`, save format kept (version field, same key) |
+
 ## Zone Jeu (Tom)
 
 `src/components/skills/`, `src/components/PhantomEvent.jsx`, `src/constants/gameData.jsx`, `src/constants/assets.js`, `src/utils/gameUtils.js`, `src/utils/mobDisplayUtils.js`, `src/utils/soundManager.js`, `public/assets/`.
@@ -585,7 +597,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Status**: fixed
 
 ### DEBT-P-11: `App.jsx` holds all the state and the battle logic
-- **Where**: `src/App.jsx` (one 1,172-line function, 28 `useState`); `handleSuccessHit` `:569`
+- **Where**: `src/App.jsx` (one 1,172-line function, 31 `useState` calls); `handleSuccessHit` `:569`
 - **Category**: maintainability
 - **Severity**: high
 - **Likelihood**: high
@@ -595,7 +607,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: Every feature (translation, performance, Trivia) has to edit the same file. `handleSuccessHit` is 268 lines with complexity 17, its `setSkills` callback complexity 24. The whole save is rewritten on every change.
 - **Evidence**: `npm run metrics` (docs/metrics/), ESLint SonarJS cognitive complexity warnings.
 - **Plan**: Characterization tests first (done for persistence), then extract hooks: profiles, persistence, achievements, carousel (Imran), battle (`useBattle`, Tom).
-- **Progress**: 20 Nov, profiles extracted to `src/hooks/useProfiles.js` (current profile, names, parental check and their save), tested alone with `renderHook`. Then `useCarousel` and `useAchievements` (branch `refactor/app-hooks-2`), each frozen first by characterization tests through `<App />` (`carousel-toast.test.jsx`). Measured with `npm run metrics` on 20 Nov, before (`a974cbf`) → after this branch: `App.jsx` 1,445 → 1,362 lines, `App` function 1,119 → 1,053 lines, `useState` 28 → 24, average complexity 2.69 → 2.70 (flat: the small extracted handlers were simple). Since the 16 Nov baseline: `App.jsx` 1,493 → 1,362. Then `usePersistence` (branch `refactor/use-persistence`): skills, theme, stats and cosmetics with their load and save, and `loadProfile` for the switch. The backward-compatibility block of `loadSkills` (cognitive complexity 33) became a rule table, `fillMissingFields`, tested per skill. `App.jsx` 1,362 → 1,187 lines, lint warnings 144 → 138. Remaining: the battle logic (`handleSuccessHit`, 268 lines), which is Tom's `useBattle`.
+- **Progress**: 20 Nov, profiles extracted to `src/hooks/useProfiles.js` (current profile, names, parental check and their save), tested alone with `renderHook`. Then `useCarousel` and `useAchievements` (branch `refactor/app-hooks-2`), each frozen first by characterization tests through `<App />` (`carousel-toast.test.jsx`). Measured with `npm run metrics` on 20 Nov, before (`a974cbf`) → after this branch: `App.jsx` 1,445 → 1,362 lines, `App` function 1,119 → 1,053 lines, `useState` calls 28 → 24, average complexity 2.69 → 2.70 (flat: the small extracted handlers were simple). Since the 16 Nov baseline: `App.jsx` 1,493 → 1,362. Then `usePersistence` (branch `refactor/use-persistence`): skills, theme, stats and cosmetics with their load and save, and `loadProfile` for the switch. The backward-compatibility block of `loadSkills` (cognitive complexity 33) became a rule table, `fillMissingFields`, tested per skill. `App.jsx` 1,362 → 1,187 lines, lint warnings 144 → 138. Remaining: the battle logic (`handleSuccessHit`, 268 lines), which is Tom's `useBattle`.
 - **Issue**: #40
 - **Status**: open
 
