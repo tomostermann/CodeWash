@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { THEME_CONFIG } from '../../src/constants/gameData.jsx'
 
 const ROOT = resolve(import.meta.dirname, '../..')
 const SRC = join(ROOT, 'src')
@@ -13,11 +14,6 @@ const PUBLIC = join(ROOT, 'public')
 
 // Chemins cassés connus → entrée du registre docs/DEBT.md.
 const KNOWN_MISSING = {
-  // G-05 : images de thème manquantes (dos de cartes, logo spy).
-  'assets/themes/kpop_memorycard.jpg': 'G-05',
-  'assets/themes/pokemon_memorycard.jpg': 'G-05',
-  'assets/themes/spy_logo.png': 'G-05',
-  'assets/themes/spy_memorycard.jpg': 'G-05',
   // G-14 : src/constants/assets.js, code mort qui référence des fichiers absents.
   'assets/audio/background_music.mp3': 'G-14',
   'assets/audio/battle_music.mp3': 'G-14',
@@ -103,5 +99,19 @@ describe('sons de mobs (MOB_FOLDER_MAP)', () => {
   it('G-01 : les sons UI sont au chemin utilisé par le code, plus de niveau ui/ui/', () => {
     expect(exists('assets/sounds/ui/ui')).toBe(false)
     expect(exists('assets/sounds/ui/click.wav')).toBe(true)
+  })
+})
+
+describe('images des thèmes (THEME_CONFIG)', () => {
+  const themes = Object.entries(THEME_CONFIG)
+
+  it.each(themes)('G-05 : le thème %s a un logo et un dos de carte qui existent', (_id, theme) => {
+    expect(exists(theme.assets.logo)).toBe(true)
+    expect(exists(theme.assets.cardBack)).toBe(true)
+  })
+
+  it('G-05 : chaque thème a son propre dos de carte', () => {
+    const cardBacks = themes.map(([, theme]) => theme.assets.cardBack)
+    expect(new Set(cardBacks).size).toBe(cardBacks.length)
   })
 })
