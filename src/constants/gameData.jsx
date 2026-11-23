@@ -1,3 +1,4 @@
+import { THEME_MOB_COSTUMES } from './mobCostumes.js';
 export const BASE_ASSETS = {
     skillIcons: { 'Reading': 'assets/skills/reading_icon.gif', 'Math': 'assets/skills/math_icon.png', 'Writing': 'assets/skills/writing_icon.png', 'Cleaning': 'assets/skills/cleaning_icon.gif', 'Memory': 'assets/skills/farm_icon.png', 'Patterns': 'assets/skills/pattern_icon.png' },
     badges: { 'Wood': 'assets/badges/wood_badge.png', 'Stone': 'assets/badges/stone_badge.png', 'Gold': 'assets/badges/gold_badge.png', 'Iron': 'assets/badges/iron_badge.png', 'Emerald': 'assets/badges/emerald_badge.png', 'Diamond': 'assets/badges/diamond_badge.png', 'Netherite': 'assets/badges/netherite_badge.png', 'Obsidian': 'assets/badges/obsidian_badge.png', 'Legendary': 'assets/badges/star_badge.png' },
@@ -186,7 +187,7 @@ export const THEME_CONFIG = {
 		style: { backgroundImage: `url('assets/themes/kpop.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' },
         assets: { 
 			logo: 'assets/themes/kpop_logo.png', cardBack: 'assets/themes/memorycard_kpop.svg', 
-			mobs: {} 
+			mobs: {}, costumes: THEME_MOB_COSTUMES.kpop 
 		},
         skills: { reading: { name: 'Decryption', boss: 'Cyborg King' }, math: { name: 'Engineering', boss: 'Mecha-Brain' }, writing: { name: 'Hacking', boss: 'Mainframe' }, cleaning: { name: 'Waste Mgmt', boss: 'Trash Bot' }, memory: { name: 'Droid Repair', boss: 'Droid' }, patterns: { name: 'Navigation', boss: 'Star Map' } }
     },
@@ -195,7 +196,7 @@ export const THEME_CONFIG = {
 		style: { backgroundImage: `url('assets/themes/pokemon.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' },
         assets: { 
 			logo: 'assets/themes/pokemon_logo.png', cardBack: 'assets/themes/memorycard_pokemon.svg', 
-			mobs: {} 
+			mobs: {}, costumes: THEME_MOB_COSTUMES.pokemon 
 		},
         skills: { reading: { name: 'Spellcasting', boss: 'Lich King' }, math: { name: 'Alchemy', boss: 'Golem' }, writing: { name: 'Scribing', boss: 'Dragon' }, cleaning: { name: 'Looting', boss: 'Mimic' }, memory: { name: 'Runes', boss: 'Wisp' }, patterns: { name: 'Rituals', boss: 'Cultist' } }
     },
@@ -204,7 +205,7 @@ export const THEME_CONFIG = {
 		style: { backgroundImage: `url('assets/themes/spy.png')`, backgroundSize: 'cover', backgroundPosition: 'center' },
         assets: { 
 			logo: 'assets/themes/spy_logo.svg', cardBack: 'assets/themes/memorycard_spy.svg', 
-			mobs: {} 
+			mobs: {}, costumes: THEME_MOB_COSTUMES.spy 
 		},
         skills: { reading: { name: 'Intel Analysis', boss: 'Double Agent' }, math: { name: 'Gadgetry', boss: 'Mad Scientist' }, writing: { name: 'Forgery', boss: 'Bureaucrat' }, cleaning: { name: 'Evidence', boss: 'Safe' }, memory: { name: 'Identities', boss: 'Mole' }, patterns: { name: 'Code Breaking', boss: 'Hacker' } }
     }
