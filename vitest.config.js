@@ -39,10 +39,12 @@ export default mergeConfig(
           //    branches 78,24 %.
           //    23/11, cœur i18n : lignes 87,42 %, instructions 86,4 %, fonctions 83,5 %,
           //    branches 78,77 %.
-          lines: 87,
-          statements: 86,
-          functions: 83,
-          branches: 78,
+          //    23/11, derniers textes Plateforme (le Phantom est enfin testé) : lignes 89,1 %,
+          //    instructions 88,06 %, fonctions 85,11 %, branches 80,61 %.
+          lines: 89,
+          statements: 88,
+          functions: 85,
+          branches: 80,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/platform/**': { lines: 80, statements: 80, functions: 80, branches: 80 },

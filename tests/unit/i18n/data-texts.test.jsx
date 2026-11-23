@@ -3,7 +3,7 @@
 // 1. chaque achievement, palier et badge a un texte anglais (jamais la clé brute à l'écran) ;
 // 2. pseudo-langue : on rend le jeu dans une langue « xx » où chaque texte anglais est
 //    entouré de ⟪ ⟫. Un texte qui sort sans ⟪ ⟫ ne passe pas par t().
-import { cleanup, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../../src/App.jsx'
 import MenuDrawer from '../../../src/components/drawers/MenuDrawer.jsx'
@@ -19,6 +19,7 @@ import {
   getTierName,
   getTierRank,
 } from '../../../src/utils/achievementUtils.js'
+import { calculateXPToLevel } from '../../../src/utils/gameUtils.js'
 
 // Garde la structure, entoure chaque texte : { a: 'Play' } → { a: '⟪Play⟫' }.
 const pseudo = (tree) =>
@@ -152,5 +153,53 @@ describe('pseudo-langue : les textes de données passent par t()', () => {
   it('toast sans palier : nom de l’achievement', () => {
     const { container } = renderInPseudo(<AchievementToast achievementId="first_steps" />)
     expect(container.textContent).toContain('⟪First Steps⟫')
+  })
+})
+
+describe('pseudo-langue : derniers textes de App.jsx', () => {
+  it('bouton plein écran : title et aria-label', () => {
+    renderInPseudo(<App />)
+    const button = screen.getByTitle('⟪Enter fullscreen⟫')
+    expect(button.getAttribute('aria-label')).toBe('⟪Enter fullscreen⟫')
+  })
+
+  it('coffre après un boss vaincu : « New Rank! » passe par t()', () => {
+    // Même mise en place que progression.test.jsx : Reading juste sous le niveau 21.
+    localStorage.setItem(
+      'heroSkills_v23_p1',
+      JSON.stringify({
+        skills: {
+          reading: {
+            level: 20,
+            xp: calculateXPToLevel(1, 20) - 1,
+            difficulty: 1,
+            mobHealth: 12,
+            mobMaxHealth: 60,
+          },
+        },
+        theme: 'minecraft',
+        stats: {},
+      }),
+    )
+    renderInPseudo(<App />)
+    fireEvent.click(screen.getByText('Enchant!'))
+    fireEvent.click(screen.getByText(/Skip \/ Manual Success/))
+    expect(screen.getByText('⟪New Rank!⟫')).toBeInTheDocument()
+  })
+
+  it('Phantom attrapé en combat : image, « +1 Level! » et coffre « Phantom Bonus! »', () => {
+    // Math.random vaut 0 et aucun passage n'est enregistré : le Phantom part tout de suite.
+    vi.useFakeTimers()
+    try {
+      renderInPseudo(<App />)
+      // « Enchant! » vient de SkillCard (zone Jeu), pas encore traduite.
+      fireEvent.click(screen.getByText('Enchant!'))
+      act(() => vi.advanceTimersByTime(1))
+      fireEvent.click(screen.getByAltText('⟪Phantom⟫'))
+      expect(screen.getByText('⟪+1 Level!⟫')).toBeInTheDocument()
+      expect(screen.getByText('⟪Phantom Bonus!⟫')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
