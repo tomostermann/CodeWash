@@ -10,7 +10,9 @@ import { TriviaError } from '../src/services/trivia.js'
 beforeEach(() => {
   setTriviaDeck(
     createTriviaDeck({
-      service: { fetchQuestions: () => Promise.reject(new TriviaError('offline', 'no network in tests')) },
+      service: {
+        fetchQuestions: () => Promise.reject(new TriviaError('offline', 'no network in tests')),
+      },
       warn: () => {},
     }),
   )

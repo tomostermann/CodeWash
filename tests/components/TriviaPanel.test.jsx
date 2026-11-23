@@ -80,7 +80,15 @@ describe('Trivia dans une SkillCard', () => {
 
   it('en combat, la question remplace la zone de réponse et les réponses touchent le mob', () => {
     const onMathSubmit = vi.fn()
-    render(<SkillCard {...props} isCenter={false} isBattling challenge={challenge} onMathSubmit={onMathSubmit} />)
+    render(
+      <SkillCard
+        {...props}
+        isCenter={false}
+        isBattling
+        challenge={challenge}
+        onMathSubmit={onMathSubmit}
+      />,
+    )
     expect(screen.getByTestId('trivia-panel')).toBeInTheDocument()
     expect(screen.queryByText('Skip / Manual Success')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '8' }))
@@ -88,14 +96,32 @@ describe('Trivia dans une SkillCard', () => {
   })
 
   it('le thème renomme la carte (Spy : Interrogation)', () => {
-    render(<SkillCard {...props} themeData={THEME_CONFIG.spy} isCenter={false} isBattling={false} challenge={null} onMathSubmit={vi.fn()} />)
+    render(
+      <SkillCard
+        {...props}
+        themeData={THEME_CONFIG.spy}
+        isCenter={false}
+        isBattling={false}
+        challenge={null}
+        onMathSubmit={vi.fn()}
+      />,
+    )
     expect(screen.getByText('Interrogation')).toBeInTheDocument()
   })
 
   it('au centre du carrousel, charge les questions à l’avance au niveau de la carte', () => {
     const deck = { prefetch: vi.fn(), next: vi.fn() }
     setTriviaDeck(deck)
-    render(<SkillCard {...props} difficulty={5} isCenter isBattling={false} challenge={null} onMathSubmit={vi.fn()} />)
+    render(
+      <SkillCard
+        {...props}
+        difficulty={5}
+        isCenter
+        isBattling={false}
+        challenge={null}
+        onMathSubmit={vi.fn()}
+      />,
+    )
     expect(deck.prefetch).toHaveBeenCalledWith(5)
   })
 
@@ -103,7 +129,16 @@ describe('Trivia dans une SkillCard', () => {
     const deck = { prefetch: vi.fn(), next: vi.fn() }
     setTriviaDeck(deck)
     const math = SKILL_DATA.find((s) => s.id === 'math')
-    render(<SkillCard {...props} config={math} isCenter isBattling={false} challenge={null} onMathSubmit={vi.fn()} />)
+    render(
+      <SkillCard
+        {...props}
+        config={math}
+        isCenter
+        isBattling={false}
+        challenge={null}
+        onMathSubmit={vi.fn()}
+      />,
+    )
     expect(deck.prefetch).not.toHaveBeenCalled()
   })
 })

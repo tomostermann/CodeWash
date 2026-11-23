@@ -19,7 +19,7 @@ import AchievementToast from './components/ui/AchievementToast';
 // Utils & Constants
 import { getRandomMob, getRandomFriendlyMob, getRandomMiniboss, getRandomBoss, getMobForSkill, getEncounterType, generateMathProblem, getReadingWord, getWordForDifficulty, calculateDamage, calculateMobHealth, calculateXPReward, calculateXPToLevel } from './utils/gameUtils';
 import { getRandomAura } from './utils/mobDisplayUtils';
-import { getTriviaChallenge } from './games/trivia';
+import { getGame } from './games/registry';
 import { 
     BASE_ASSETS, THEME_CONFIG, SKILL_DATA, 
     HOMOPHONES, DIFFICULTY_CONTENT, HOSTILE_MOBS, BOSS_MOBS, MINIBOSS_MOBS
@@ -172,6 +172,9 @@ const App = () => {
     };
 
     const generateChallenge = (type, diff) => {
+        // Mini-games from the registry (src/games/registry.js) create their own challenge
+        const registeredGame = getGame(type);
+        if (registeredGame) return registeredGame.createChallenge(diff);
         // Math: Use difficulty-based problem generation
         if (type === 'math') {
             return generateMathProblem(diff);
@@ -200,8 +203,6 @@ const App = () => {
         }
         // Memory: No specific challenge data, handled in SkillCard
         if (type === 'memory') return { type: 'memory', question: "Find Pairs!", answer: "WIN" };
-        // Trivia: multiple-choice question from the trivia deck (API or offline questions)
-        if (type === 'trivia') return getTriviaChallenge(diff);
         // Cleaning: Manual task
         return { type: 'manual', question: "Task Complete?", answer: "yes" };
     };

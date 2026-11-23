@@ -23,13 +23,21 @@ const question = (n, difficulty = 'easy') => ({
 })
 
 const apiWith = (questions) => ({ fetchQuestions: vi.fn(() => Promise.resolve(questions)) })
-const offlineApi = () => ({ fetchQuestions: vi.fn(() => Promise.reject(new TriviaError('offline', 'no network'))) })
+const offlineApi = () => ({
+  fetchQuestions: vi.fn(() => Promise.reject(new TriviaError('offline', 'no network'))),
+})
 const random = () => createSequenceRandom([0.1, 0.5, 0.9, 0.3])
 
 describe('règles de base', () => {
-  it.each([[1, 'easy'], [3, 'easy'], [4, 'medium'], [5, 'medium'], [6, 'hard'], [7, 'hard']])(
-    'difficulté %i → %s',
-    (difficulty, expected) => expect(toApiDifficulty(difficulty)).toBe(expected),
+  it.each([
+    [1, 'easy'],
+    [3, 'easy'],
+    [4, 'medium'],
+    [5, 'medium'],
+    [6, 'hard'],
+    [7, 'hard'],
+  ])('difficulté %i → %s', (difficulty, expected) =>
+    expect(toApiDifficulty(difficulty)).toBe(expected),
   )
 
   it('shuffle mélange une copie sans perdre ni dupliquer d’élément', () => {
@@ -42,7 +50,12 @@ describe('règles de base', () => {
 
   it('toChallenge cache la bonne réponse parmi 4 choix', () => {
     const challenge = toChallenge(question(1), random(), 'api')
-    expect(challenge).toMatchObject({ type: 'trivia', question: 'API question 1?', answer: 'right 1', source: 'api' })
+    expect(challenge).toMatchObject({
+      type: 'trivia',
+      question: 'API question 1?',
+      answer: 'right 1',
+      source: 'api',
+    })
     expect(challenge.options).toHaveLength(4)
     expect(challenge.options).toContain('right 1')
   })
@@ -61,11 +74,18 @@ describe('createTriviaDeck', () => {
     const deck = createTriviaDeck({ service, random: random() })
     const challenge = deck.next(1)
     expect(challenge.source).toBe('offline')
-    expect(service.fetchQuestions).toHaveBeenCalledWith({ amount: BATCH_SIZE, difficulty: 'easy', category: KID_CATEGORIES.GENERAL_KNOWLEDGE })
+    expect(service.fetchQuestions).toHaveBeenCalledWith({
+      amount: BATCH_SIZE,
+      difficulty: 'easy',
+      category: KID_CATEGORIES.GENERAL_KNOWLEDGE,
+    })
   })
 
   it('une fois l’API chargée, rend ses questions, dans l’ordre', async () => {
-    const deck = createTriviaDeck({ service: apiWith([1, 2, 3, 4, 5].map((n) => question(n))), random: random() })
+    const deck = createTriviaDeck({
+      service: apiWith([1, 2, 3, 4, 5].map((n) => question(n))),
+      random: random(),
+    })
     await deck.prefetch(1)
     expect(deck.poolSizes()).toEqual({ easy: 5, medium: 0, hard: 0 })
     expect(deck.next(1)).toMatchObject({ question: 'API question 1?', source: 'api' })
@@ -88,7 +108,9 @@ describe('createTriviaDeck', () => {
     const service = offlineApi()
     const deck = createTriviaDeck({ service, random: random(), warn: () => {} })
     for (let i = 0; i < 5; i++) await deck.prefetch(1)
-    expect(service.fetchQuestions.mock.calls.map(([query]) => query.category)).toEqual([9, 17, 22, 27, 9])
+    expect(service.fetchQuestions.mock.calls.map(([query]) => query.category)).toEqual([
+      9, 17, 22, 27, 9,
+    ])
   })
 
   it('ne remet pas une question déjà posée quand l’API la renvoie', async () => {
@@ -112,21 +134,35 @@ describe('createTriviaDeck', () => {
 
   it('avertissement lisible même si l’erreur n’est pas une TriviaError', async () => {
     const warn = vi.fn()
-    const deck = createTriviaDeck({ service: { fetchQuestions: () => Promise.reject('boom') }, random: random(), warn })
+    const deck = createTriviaDeck({
+      service: { fetchQuestions: () => Promise.reject('boom') },
+      random: random(),
+      warn,
+    })
     await deck.prefetch(1)
     expect(warn).toHaveBeenCalledWith('[trivia] using offline questions (error): boom')
   })
 
   it('hors ligne, ne repose pas une question locale avant d’avoir fait le tour', () => {
     const offline = [question(1), question(2), question(3)]
-    const deck = createTriviaDeck({ service: offlineApi(), random: random(), offlineQuestions: offline, warn: () => {} })
+    const deck = createTriviaDeck({
+      service: offlineApi(),
+      random: random(),
+      offlineQuestions: offline,
+      warn: () => {},
+    })
     const firstRound = [deck.next(1), deck.next(1), deck.next(1)].map((c) => c.question)
     expect(new Set(firstRound).size).toBe(3)
     expect(offline.map((q) => q.question)).toContain(deck.next(1).question)
   })
 
   it('sans question locale du niveau demandé, prend dans toutes les questions locales', () => {
-    const deck = createTriviaDeck({ service: offlineApi(), random: random(), offlineQuestions: [question(1, 'easy')], warn: () => {} })
+    const deck = createTriviaDeck({
+      service: offlineApi(),
+      random: random(),
+      offlineQuestions: [question(1, 'easy')],
+      warn: () => {},
+    })
     expect(deck.next(7).question).toBe('API question 1?')
   })
 
