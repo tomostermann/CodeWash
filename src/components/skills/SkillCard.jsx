@@ -5,7 +5,7 @@ import SafeImage from '../ui/SafeImage';
 import MobWithAura from '../ui/MobWithAura';
 import ParentalVerificationModal from '../ui/ParentalVerificationModal';
 import { BASE_ASSETS, FRIENDLY_MOBS, HOSTILE_MOBS, CHEST_BLOCKS, BOSS_MOBS, MINIBOSS_MOBS, DIFFICULTY_IMAGES, DIFFICULTY_CONTENT } from '../../constants/gameData'
-import { getMobCostume } from '../../constants/mobCostumes';
+import { getMobCostume } from '../../themes/costumes';
 import { playClick, playAxolotlNote, playMatch, playMismatch } from '../../utils/soundManager';
 import { calculateXPToLevel, checkReadingAnswer } from '../../utils/gameUtils';
 import { AURA_ADJECTIVES } from '../../utils/mobDisplayUtils';
