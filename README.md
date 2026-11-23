@@ -93,7 +93,7 @@ scripts/               # metrics, diff coverage, electron:watch
 docs/                  # Debt register, ADRs, architecture, metrics, runbook
 ```
 
-Architecture now, with diagrams: [docs/architecture-current.md](docs/architecture-current.md). As received: [docs/architecture.md](docs/architecture.md). Changes since the received version: [CHANGELOG.md](CHANGELOG.md). When something breaks: [docs/RUNBOOK.md](docs/RUNBOOK.md).
+Architecture now, with diagrams: [docs/architecture-current.md](docs/architecture-current.md). As received: [docs/architecture.md](docs/architecture.md). Changes since the received version: [CHANGELOG.md](CHANGELOG.md). When something breaks: [docs/RUNBOOK.md](docs/RUNBOOK.md). Translating the game into a new language: [docs/add-a-language.md](docs/add-a-language.md).
 
 ## Testing strategy
 

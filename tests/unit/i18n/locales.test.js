@@ -57,6 +57,22 @@ describe('fichiers de langue livrés', () => {
     for (const language of LANGUAGES) expect(language.name).not.toBe(language.code)
   })
 
+  // Sans meta.json, un dossier n'est pas dans LANGUAGES : les tests ci-dessous ne le
+  // vérifieraient pas, et la langue n'aurait pas de bouton.
+  it('chaque dossier de langue a un meta.json', () => {
+    expect(Object.keys(MESSAGES).sort()).toEqual(LANGUAGES.map((language) => language.code).sort())
+  })
+
+  // La saisie du joueur est passée en majuscules : un mot écrit « Effacer », ou contenant
+  // un caractère qui change en majuscule (ß → SS), ne pourrait jamais être confirmé.
+  it('les mots à taper sont écrits en majuscules', () => {
+    for (const { code } of LANGUAGES) {
+      for (const word of [MESSAGES[code].menu.reset.keyword, MESSAGES[code].menu.parental.answer]) {
+        expect(word, `${code} « ${word} »`).toBe(word.toUpperCase())
+      }
+    }
+  })
+
   it('chaque langue a exactement les clés de l’anglais, chacune avec un texte', () => {
     const reference = leaves(MESSAGES.en)
       .map(([key]) => key)
