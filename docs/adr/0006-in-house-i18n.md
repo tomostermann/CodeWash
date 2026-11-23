@@ -47,4 +47,5 @@ Rules:
 - A language is shipped by adding `src/i18n/locales/<code>/` (procedure in the « Add a language » doc, next PR).
 - Texts still hardcoded are found by a guard test (next PR), so « no hardcoded text » is checked by the CI, not by hand.
 - The reading game asks children to read **English words** and listens in `en-US`: a full new language also needs translated word lists and the speech language (Game zone, `games.json`).
+- A default profile name (« Player 1 ») is data, not interface text: it is written in the language of the moment when the profile is created or reset, then never translated again. Retranslating it on screen would also rename a player who chose to keep « Player 1 », and the name box would show a text different from the saved one.
 - To undo: components call `t()`, so swapping in i18next later only changes `src/i18n/`.

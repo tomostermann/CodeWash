@@ -76,7 +76,8 @@
     "parent": "Parent",
     "parentQuestion": "Parent?",
     "level": "LV.",
-    "proficiency": "Skill Proficiency"
+    "proficiency": "Skill Proficiency",
+    "defaultName": "Player {number}"
   },
   "toast": {
     "unlocked": "ACHIEVEMENT UNLOCKED!",
