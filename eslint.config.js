@@ -64,4 +64,30 @@ export default defineConfig([
       'sonarjs/no-floating-point-equality': 'off',
     },
   },
+  // Traduction (ADR-0006) : dans les fichiers déjà traduits, un texte montré au joueur passe
+  // par t(). Un texte écrit en dur dans le JSX ou dans alt/title/placeholder/aria-label est une
+  // erreur. Ajouter un fichier à cette liste quand ses textes sont traduits.
+  {
+    files: [
+      'src/App.jsx',
+      'src/components/drawers/{CosmeticsDrawer,MenuDrawer,SettingsDrawer}.jsx',
+      'src/components/modals/*.jsx',
+      'src/components/profile/*.jsx',
+      'src/components/ui/{AchievementToast,ParentalVerificationModal}.jsx',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXText[value=/[A-Za-z]{2,}/]',
+          message: 'Text shown to the player goes through t() (ADR-0006).',
+        },
+        {
+          selector:
+            'JSXAttribute[name.name=/^(alt|title|placeholder|aria-label)$/] > Literal[value=/[A-Za-z]{2,}/]',
+          message: 'Text shown to the player goes through t() (ADR-0006).',
+        },
+      ],
+    },
+  },
 ])

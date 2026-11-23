@@ -33,6 +33,7 @@ import {
     addUniqueToArray, recordLoginDate
 } from './utils/achievementUtils';
 import { useServices } from './services/servicesContext';
+import { useI18n } from './i18n/i18nContext';
 import { STORAGE_KEYS } from './services/config';
 import { DEFAULT_PARENT_STATUS, DEFAULT_PROFILE_NAMES, useProfiles } from './hooks/useProfiles';
 import { useCarousel } from './hooks/useCarousel';
@@ -53,6 +54,7 @@ const BOSS_HEALING_ANIMATION_DURATION = 600;
 
 const App = () => {
     const { storage, clock, random, speech } = useServices();
+    const { t } = useI18n();
     const {
         currentProfile, setCurrentProfile, profileNames, renameProfile, parentStatus, setParentVerified,
     } = useProfiles();
@@ -1012,8 +1014,8 @@ const App = () => {
                 />
             )}
             <main className="flex-1 relative flex flex-col items-center justify-center w-full">
-                <div className="z-10 relative mb-[-30px] md:mb-[-50px] pointer-events-none opacity-90"><SafeImage src={currentThemeData.assets.logo} fallbackSrc="https://placehold.co/800x300/333/FFD700?text=LOGO+PLACEHOLDER&font=monsterrat" alt="Game Logo" className="w-[480px] md:w-[720px] lg:w-[960px] object-contain drop-shadow-2xl" /></div>
-                <h1 className="text-9xl text-yellow-400 tracking-widest uppercase mt-[-20px] mb-[95px] z-20 relative drop-shadow-[4px_4px_0_#000]" style={{ textShadow: '6px 6px 0 #000' }}>Level Up!</h1>
+                <div className="z-10 relative mb-[-30px] md:mb-[-50px] pointer-events-none opacity-90"><SafeImage src={currentThemeData.assets.logo} fallbackSrc="https://placehold.co/800x300/333/FFD700?text=LOGO+PLACEHOLDER&font=monsterrat" alt={t('menu.home.logoAlt')} className="w-[480px] md:w-[720px] lg:w-[960px] object-contain drop-shadow-2xl" /></div>
+                <h1 className="text-9xl text-yellow-400 tracking-widest uppercase mt-[-20px] mb-[95px] z-20 relative drop-shadow-[4px_4px_0_#000]" style={{ textShadow: '6px 6px 0 #000' }}>{t('menu.home.title')}</h1>
                 
                 {/* Left Chevron - Parenthesis style with gradient fade */}
                 <button 
@@ -1126,7 +1128,7 @@ const App = () => {
                     })}
                 </div>
             </main>
-            {lootBox && <div className="fixed bottom-8 left-1/2 z-50 animate-toast w-full max-w-2xl pointer-events-none transform -translate-x-1/2"><div className="bg-black/80 border-4 border-yellow-500 rounded-full p-4 px-12 flex items-center justify-between shadow-[0_0_30px_rgba(255,215,0,0.6)] backdrop-blur-md mx-4"><div className="flex items-center gap-4"><div className="bg-yellow-500/20 p-3 rounded-full border-2 border-yellow-400"><Gift size={32} className="text-yellow-300 animate-bounce" /></div><div className="text-left"><h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1">LEVEL {lootBox.level} REACHED!</h2><p className="text-stone-300 text-sm">{lootBox.skillName}</p></div></div><div className="text-right pl-8 border-l-2 border-stone-600 flex items-center gap-4"><SafeImage src={lootBox.img} alt="Badge" className="w-12 h-12 object-contain" /><div><p className="text-stone-400 text-xs uppercase tracking-wider">Unlocked</p><p className="text-2xl text-green-400 font-bold">{lootBox.item}</p></div></div></div></div>}
+            {lootBox && <div className="fixed bottom-8 left-1/2 z-50 animate-toast w-full max-w-2xl pointer-events-none transform -translate-x-1/2"><div className="bg-black/80 border-4 border-yellow-500 rounded-full p-4 px-12 flex items-center justify-between shadow-[0_0_30px_rgba(255,215,0,0.6)] backdrop-blur-md mx-4"><div className="flex items-center gap-4"><div className="bg-yellow-500/20 p-3 rounded-full border-2 border-yellow-400"><Gift size={32} className="text-yellow-300 animate-bounce" /></div><div className="text-left"><h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1">{t('menu.lootBox.levelReached', { level: lootBox.level })}</h2><p className="text-stone-300 text-sm">{lootBox.skillName}</p></div></div><div className="text-right pl-8 border-l-2 border-stone-600 flex items-center gap-4"><SafeImage src={lootBox.img} alt={t('menu.lootBox.badgeAlt')} className="w-12 h-12 object-contain" /><div><p className="text-stone-400 text-xs uppercase tracking-wider">{t('menu.lootBox.unlocked')}</p><p className="text-2xl text-green-400 font-bold">{lootBox.item}</p></div></div></div></div>}
             
             {/* Achievement Toast */}
             {achievementToast && (
@@ -1141,10 +1143,10 @@ const App = () => {
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-red-900/60 animate-pulse pointer-events-none">
                     <div className="text-center">
                         <h1 className="text-8xl font-bold text-red-500 drop-shadow-[0_0_20px_rgba(255,0,0,0.8)]" style={{ textShadow: '4px 4px 0 #000, -2px -2px 0 #000' }}>
-                            YOU DIED
+                            {t('menu.death.title')}
                         </h1>
-                        <p className="text-2xl text-red-300 mt-4">Level -1</p>
-                        <p className="text-lg text-stone-400 mt-2">Take a moment to rest...</p>
+                        <p className="text-2xl text-red-300 mt-4">{t('menu.death.levelLost')}</p>
+                        <p className="text-lg text-stone-400 mt-2">{t('menu.death.rest')}</p>
                     </div>
                 </div>
             )}
@@ -1154,9 +1156,9 @@ const App = () => {
                 <div className="fixed inset-0 z-[100] flex items-center justify-center pointer-events-none">
                     <div className="text-center animate-bounce">
                         <h1 className="text-6xl font-bold text-green-400 drop-shadow-[0_0_20px_rgba(0,255,0,0.8)]" style={{ textShadow: '4px 4px 0 #000' }}>
-                            LEVEL RESTORED!
+                            {t('menu.restored.title')}
                         </h1>
-                        <p className="text-2xl text-yellow-400 mt-4">Welcome back, hero!</p>
+                        <p className="text-2xl text-yellow-400 mt-4">{t('menu.restored.welcome')}</p>
                     </div>
                 </div>
             )}
