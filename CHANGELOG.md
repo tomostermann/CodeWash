@@ -8,6 +8,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 
 ### Translation
 - i18n core (`src/i18n/`, ADR-0006): `t()` with English fallback, languages found from `src/i18n/locales/<code>/`, chosen language saved (`language_v1`). No text translated yet: nothing changes on screen.
+- Platform texts go through `t()` (`src/i18n/locales/en/menu.json`): home, level-up toast, death and restore screens, achievements, cosmetics and settings drawers, reset, bug report and parental modals, profile cards. Same English texts on screen: every test passes unchanged. A lint rule (`no-restricted-syntax`) now refuses a hardcoded text in these files. The word to type to confirm a reset comes from the language file.
 
 ## 23 Nov 2026: sounds and themes
 

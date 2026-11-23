@@ -3,6 +3,7 @@ import { Sparkles, Flame, Snowflake, Zap, Skull, Star, Activity, Atom, Droplet, 
 import SafeImage from '../ui/SafeImage';
 import { THEMES_LIST } from '../../constants/gameData';
 import { ACHIEVEMENTS } from '../../constants/achievements';
+import { useI18n } from '../../i18n/i18nContext';
 
 const BORDER_EFFECTS = [
     { id: 'solid', name: 'Default', badge: null, description: 'Eternal golden radiance', icon: Star },
@@ -37,6 +38,7 @@ const CosmeticsDrawer = ({
     unlockedBorders,
     unlockedAchievements = [] // New prop for unlocked achievements
 }) => {
+    const { t } = useI18n();
     const [showColorPicker, setShowColorPicker] = useState(false);
     
     const isBorderUnlocked = (badge) => {
@@ -58,14 +60,14 @@ const CosmeticsDrawer = ({
             <div className="p-6 h-full flex flex-col justify-start gap-6 overflow-y-auto scrollbar-hide text-slate-200 font-sans">
                 <div className="flex justify-between items-center border-b-2 border-slate-700 pb-4 shrink-0">
                     <h2 className="text-4xl text-yellow-400 font-bold uppercase tracking-widest drop-shadow-md" style={{ fontFamily: '"VT323", monospace' }}>
-                        Themes & Cosmetics
+                        {t('menu.cosmetics.title')}
                     </h2>
                 </div>
                 
                 {/* Theme Selection */}
                 <div>
                     <h3 className="text-xl text-blue-300 mb-5 font-bold flex items-center gap-3 uppercase tracking-wider">
-                        <Sparkles size={20} /> Theme Select
+                        <Sparkles size={20} /> {t('menu.cosmetics.themeSelect')}
                     </h3>
                     <div className="grid grid-cols-2 gap-4">
                         {THEMES_LIST.map(theme => (
@@ -101,7 +103,7 @@ const CosmeticsDrawer = ({
                 {/* Border Effect Selection - Optimized Grid Layout */}
                 <div>
                     <h3 className="text-xl text-blue-300 mb-4 font-bold flex items-center gap-3 uppercase tracking-wider">
-                        <Sparkles size={20} /> Border Effects
+                        <Sparkles size={20} /> {t('menu.cosmetics.borderEffects')}
                     </h3>
                     <div className="grid grid-cols-3 gap-3">
                         {/* All border effects (badge-unlocked and achievement-unlocked) */}
@@ -171,7 +173,7 @@ const CosmeticsDrawer = ({
                                             </div>
                                             {isSelected && (
                                                 <div className="absolute top-1 right-1 bg-yellow-400 text-black text-[9px] font-bold px-1.5 py-0.5 rounded">
-                                                    ACTIVE
+                                                    {t('menu.cosmetics.active')}
                                                 </div>
                                             )}
                                             
@@ -187,7 +189,7 @@ const CosmeticsDrawer = ({
                                                             onClick={(e) => e.stopPropagation()}
                                                         />
                                                         <div className="flex-1">
-                                                            <div className="text-[9px] text-slate-400 mb-0.5">Color</div>
+                                                            <div className="text-[9px] text-slate-400 mb-0.5">{t('menu.cosmetics.color')}</div>
                                                             <div className="text-[11px] font-mono text-white">{borderColor.toUpperCase()}</div>
                                                         </div>
                                                     </div>
@@ -207,15 +209,15 @@ const CosmeticsDrawer = ({
                                                 </div>
                                                 <div className="flex-1">
                                                     <h4 className="text-sm font-bold text-slate-300">
-                                                        {effect.badge} Badge Required
+                                                        {t('menu.cosmetics.badgeRequired', { badge: effect.badge })}
                                                     </h4>
                                                     <p className="text-xs text-slate-400 mt-0.5">
-                                                        Earn the {effect.badge} badge to unlock this effect
+                                                        {t('menu.cosmetics.earnBadge', { badge: effect.badge })}
                                                     </p>
                                                 </div>
                                             </div>
                                             <div className="text-xs px-2 py-1 rounded bg-red-900/30 text-red-400">
-                                                ✗ Locked
+                                                {t('menu.cosmetics.locked')}
                                             </div>
                                         </div>
                                     )}
@@ -278,7 +280,7 @@ const CosmeticsDrawer = ({
                                             </div>
                                             {isSelected && (
                                                 <div className="absolute top-1 right-1 bg-yellow-400 text-black text-[9px] font-bold px-1.5 py-0.5 rounded">
-                                                    ACTIVE
+                                                    {t('menu.cosmetics.active')}
                                                 </div>
                                             )}
                                         </div>
