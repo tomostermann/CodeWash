@@ -1,7 +1,6 @@
 // Tests de caractérisation de soundManager : quel fichier est demandé pour chaque son,
 // à quel volume. On remplace l'adapter audio par un faux avec setAudioService.
-// Les chemins UI et mobs sont faux aujourd'hui (DEBT-G-01) : ces tests figent ce qui
-// est demandé, assets.test.js vérifie ce qui existe.
+// Ces tests figent ce qui est demandé, assets.test.js vérifie ce qui existe.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   setAudioService,
@@ -84,13 +83,37 @@ describe('sons d’interface', () => {
 describe('sons de mobs', () => {
   it('hurt / death / say vont dans le dossier du mob', () => {
     playMobHurt('Enderman')
-    playMobDeath('Magma Cube')
+    playMobDeath('Zombie')
     playMobSay('Bunny')
     expect(played.map(([src]) => src)).toEqual([
       'assets/sounds/mob/endermen/hurt.wav',
-      'assets/sounds/mob/magmacube/death.wav',
+      'assets/sounds/mob/zombie/death.wav',
       'assets/sounds/mob/rabbit/say.wav',
     ])
+  })
+
+  it('G-06 : un mob sans dossier emprunte celui d’un mob proche', () => {
+    playMobHurt('Witch')
+    playMobDeath('Bogged')
+    expect(played.map(([src]) => src)).toEqual([
+      'assets/sounds/mob/illusionist/hurt.wav',
+      'assets/sounds/mob/skeleton/death.wav',
+    ])
+  })
+
+  it('G-06 : un son absent du dossier est remplacé par l’autre son du mob', () => {
+    playMobDeath('Magma Cube')
+    playMobHurt('Phantom')
+    expect(played.map(([src]) => src)).toEqual([
+      'assets/sounds/mob/magmacube/hurt.wav',
+      'assets/sounds/mob/phantom/death.wav',
+    ])
+  })
+
+  it('G-06 : Herobrine reste silencieux exprès', () => {
+    playMobHurt('Herobrine')
+    playMobDeath('Herobrine')
+    expect(played).toEqual([])
   })
 
   it('un mob sans correspondance ne joue rien', () => {
