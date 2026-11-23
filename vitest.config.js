@@ -37,9 +37,11 @@ export default mergeConfig(
           //    espionnent 3 sons (vi.mock de soundManager) : instructions 84,94 %, d'où 84.
           //    20/11, usePersistence : lignes 86,95 %, instructions 85,88 %, fonctions 82,83 %,
           //    branches 78,24 %.
-          lines: 86,
-          statements: 85,
-          functions: 82,
+          //    23/11, cœur i18n : lignes 87,42 %, instructions 86,4 %, fonctions 83,5 %,
+          //    branches 78,77 %.
+          lines: 87,
+          statements: 86,
+          functions: 83,
           branches: 78,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.

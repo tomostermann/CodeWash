@@ -20,6 +20,8 @@ export const STORAGE_KEYS = Object.freeze({
     borderEffect: (profileId) => `borderEffect_p${profileId}`,
     /** Border color chosen by one profile (`#RRGGBB`). */
     borderColor: (profileId) => `borderColor_p${profileId}`,
+    /** Language chosen in the menu (`en`, `fr`…), shared by all profiles. */
+    LANGUAGE: 'language_v1',
 });
 
 /** True in `npm run dev`, false in a production build. */
