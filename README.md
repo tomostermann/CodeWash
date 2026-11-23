@@ -75,16 +75,43 @@ The app is created in `release/mac-arm64/Level Up RPG.app` (unsigned, about 530 
 
 ```txt
 src/
-├── App.jsx            # Main component: state, profiles, battles, menu (1 500 lines)
+├── App.jsx            # Composition + battle logic (1 188 lines, was 1 493, `npm run metrics`)
 ├── main.jsx           # React entry point
 ├── components/        # Skill cards (mini-games), drawers, modals, UI
+├── hooks/             # Platform state: useProfiles, usePersistence, useAchievements, useCarousel
+├── platform/          # Save format (profileSave.js, versioned)
+├── services/          # I/O adapters, injected: storage, clock, random, speech, audio
 ├── constants/         # Game data, themes, achievements, asset paths
-└── utils/             # Game logic, sounds, achievements
+└── utils/             # Game rules, sounds, achievements
+tests/
+├── characterization/  # Freeze the behavior of critical flows through <App />
+├── components/        # Mini-games
+└── unit/              # Rules, services, hooks
 public/assets/         # Images, sounds, themes
 electron/main.cjs      # Electron window
-scripts/               # Developer scripts (electron:watch)
-docs/                  # Documentation
+scripts/               # metrics, diff coverage, electron:watch
+docs/                  # Debt register, ADRs, architecture, metrics, runbook
 ```
+
+Architecture now, with diagrams: [docs/architecture-current.md](docs/architecture-current.md). As received: [docs/architecture.md](docs/architecture.md). Changes since the received version: [CHANGELOG.md](CHANGELOG.md). When something breaks: [docs/RUNBOOK.md](docs/RUNBOOK.md).
+
+## Testing strategy
+
+Run everything with one command: `npm test` (or `npm run coverage` for the report). No test needs the network, a microphone or a real clock, so the suite gives the same result on every run.
+
+**1. Characterization tests first.** Before refactoring a flow, we write tests that record what the code does **today**, through the real `<App />`, without judging it. They are in `tests/characterization/`. If the refactoring changes any behavior, one of them turns red.
+
+A known bug is frozen too, with a test named « BUG figé » that asserts the wrong value. Example, DEBT-P-10 (switching profile overwrote the new profile's stats):
+
+1. `persistence.test.jsx` asserted the bug: `expect(stats.totalMobsDefeated).toBe(5) // should stay 99`.
+2. The fix PR flipped the assertion to `toBe(99)` and ran it: red (`expected 5 to be 99`), which proves the test sees the bug.
+3. The code was fixed until it turned green.
+
+**2. Unit tests for every extracted piece.** Each hook, service and rule moved out of `App.jsx` has its own tests (`tests/unit/`), with fake services instead of the browser.
+
+**3. Deterministic by design.** Time, randomness, storage and the microphone are not called directly: they are services injected through `ServicesProvider` (`src/services/`, [ADR-0003](docs/adr/0003-io-adapters.md)). A test passes a fixed clock, a seeded random, an in-memory storage or a fake microphone.
+
+**4. Coverage rules, enforced by the CI** (see Quality gates below): 100 % of the lines of a new file and 80 % of the changed lines of an existing file, checked on every pull request by `scripts/diff-coverage.mjs`. Run it locally with `npm run coverage && npm run coverage:diff`.
 
 ## Continuous integration
 
@@ -97,11 +124,11 @@ Each gate fails the CI. **Team rule: every change goes through a pull request, m
 | Gate | Command | Rule |
 |---|---|---|
 | Tests | `npm run coverage` | Every test passes |
-| Coverage, whole project | `npm run coverage` | Never below the measured level (ratchet in `vitest.config.js`: 23 % lines, 23 % statements, 16 % functions, 17 % branches on 16 Nov) |
-| Coverage, new code | `npm run coverage` | 80 % in every folder created by the refactoring: `src/services`, `src/hooks`, `src/i18n`, `src/games`, `src/themes` |
+| Coverage, whole project | `npm run coverage` | Never below the measured level (ratchet in `vitest.config.js`, history in its comments: 23 % lines on 16 Nov, 86 % lines, 85 % statements, 82 % functions, 78 % branches on 20 Nov) |
+| Coverage, new code | `npm run coverage` | 80 % in every folder created by the refactoring: `src/services`, `src/hooks`, `src/platform`, `src/i18n`, `src/games`, `src/themes` |
 | Diff coverage (pull requests) | `npm run coverage && npm run coverage:diff` | 100 % of the executable lines of a new file in `src/`, 80 % of the lines changed in an existing file, compared with `origin/dev` |
-| Lint + static analysis | `npm run lint:ci` | ESLint and SonarJS rules (complexity, duplication, uncontrolled randomness…). 0 errors. Legacy findings are warnings, capped at their current count (`--max-warnings 147`, lowered as warnings disappear). New code: SonarJS findings are errors |
-| Duplication | `npm run duplication` | jscpd, at most 6 % duplicated lines in `src/` (5.95 % on 16 Nov) |
+| Static analysis | `npm run lint:ci` | ESLint + **SonarJS** (the SonarQube rules, run in the CI as an ESLint plugin): cognitive complexity, duplicated branches, uncontrolled randomness, unused code… 0 errors. Legacy findings are warnings, capped at their current count (`--max-warnings 138` on 20 Nov, was 147, lowered in every PR that removes some). New code (`src/services`, `src/hooks`, `src/i18n`, `src/games`, `src/themes`): SonarJS findings are errors |
+| Duplication | `npm run duplication` | jscpd, at most 6 % duplicated lines in `src/` (5.95 % on 12 Nov, 5.29 % on 23 Nov) |
 | Dependencies | `npm run audit:prod` | No high or critical vulnerability in the dependencies shipped with the game |
 | Format | `npm run format:check` | Prettier (see DEBT-P-06 for the excluded legacy files) |
 
