@@ -25,6 +25,8 @@ jobs:
     # la CI tourne sur les runners self-hosted fournis par Epitech (crédits de l'école).
     # Voir la section « CI runners » du README.
     runs-on: self-hosted
+    # Un run normal prend ~1 min : au-delà de 10 min, le runner est bloqué, autant échouer vite.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
