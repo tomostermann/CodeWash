@@ -52,7 +52,7 @@ Check, in the browser dev tools (*Application → Local Storage*) or in the Elec
 
 | Symptom | Check | Fix / reference |
 |---|---|---|
-| No UI or mob sounds | DevTools console: `[audio] cannot play "…"` | Asset path wrong or file missing (DEBT-G-01). The `KNOWN_MISSING` list in `tests/unit/assets.test.js` names the files known to be missing |
+| No UI or mob sounds | DevTools console: `[audio] cannot play "…"` | Asset path wrong or file missing (the folders were fixed in #60, DEBT-G-01). The `KNOWN_MISSING` list in `tests/unit/assets.test.js` names the files known to be missing |
 | Microphone does nothing (Reading game) | OS microphone permission; console `[Speech Recognition] Error: not-allowed` | Allow the microphone. In the desktop app, speech recognition may not work at all (DEBT-G-03); the « Skip / Manual Success » button still lets the child play |
 | Reading: the right word is refused | The spoken text shown under the word | Comparison is upper-case, punctuation removed (`normalizeTranscript` in `src/services/speech.js`), with homophones from `HOMOPHONES`. Add the missing homophone |
 | White screen on start | Console error at load | Usually a broken import after a merge: `npm run build` and `npm test` reproduce it |

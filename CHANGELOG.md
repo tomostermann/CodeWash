@@ -6,8 +6,13 @@ Add a line in the same PR as the change, under **Unreleased**.
 
 ## Unreleased
 
-### Documentation
-- Current architecture with diagrams (`docs/architecture-current.md`), testing strategy in the README, this changelog, the runbook, ADRs linked to the debt items, ADR-0005 (hooks). Pull request template asks for before/after metrics.
+### Translation
+- i18n core (`src/i18n/`, ADR-0006): `t()` with English fallback, languages found from `src/i18n/locales/<code>/`, chosen language saved (`language_v1`). No text translated yet: nothing changes on screen.
+
+## 23 Nov 2026: sounds and themes
+
+- **#60** (Game zone) **Fixed (player):** UI and mob sounds play again, the sound folders were moved to where the code loads them (DEBT-G-01); memory match/mismatch sounds use existing files (DEBT-G-04); each theme has its own card back, and Spy has a logo (DEBT-G-05).
+- **#61** Current architecture with diagrams, testing strategy in the README, this changelog, the runbook, ADR-0005, ADRs linked to the debt items, pull request template with before/after metrics.
 
 ## 20 Nov 2026: `App.jsx` split into hooks
 
