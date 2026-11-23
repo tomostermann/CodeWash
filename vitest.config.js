@@ -28,12 +28,22 @@ export default mergeConfig(
           //    instructions 76,98 %, fonctions 72,11 %, branches 70,69 %.
           //    18/11, adapters horloge, hasard, stockage : lignes 78,5 %, instructions 77,66 %,
           //    fonctions 74,12 %, branches 71,07 %.
-          lines: 78,
-          statements: 77,
-          functions: 74,
-          branches: 71,
+          //    20/11, après la PR #32 (speech) et les tests du micro : lignes 82,37 %,
+          //    instructions 81,31 %, fonctions 76,87 %, branches 74,52 %.
+          //    20/11, profileSave, useProfiles et P-10 : lignes 83,46 %, instructions 82,3 %,
+          //    fonctions 78,22 %, branches 75,29 %.
+          //    20/11, useCarousel et useAchievements : lignes 85,92 %, instructions 85,05 %,
+          //    fonctions 82,62 %, branches 77,51 %. Puis les tests de caractérisation
+          //    espionnent 3 sons (vi.mock de soundManager) : instructions 84,94 %, d'où 84.
+          //    20/11, usePersistence : lignes 86,95 %, instructions 85,88 %, fonctions 82,83 %,
+          //    branches 78,24 %.
+          lines: 86,
+          statements: 85,
+          functions: 82,
+          branches: 78,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
+          'src/platform/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
           'src/services/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
           'src/hooks/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
           'src/i18n/**': { lines: 80, statements: 80, functions: 80, branches: 80 },

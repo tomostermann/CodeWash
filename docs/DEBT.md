@@ -79,9 +79,9 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-07 | Windows build has no runner | tooling | medium | high | 6 | P1 | M | #36 | open |
 | DEBT-P-08 | Vulnerable Electron and build tooling | security | high | medium | 6 | P1 | M | #37 | open |
 | DEBT-P-09 | Merge on red CI is not technically blocked | tooling | medium | medium | 4 | P2 | S | #38 | accepted |
-| DEBT-P-10 | Switching profile overwrites the new profile's stats and cosmetics | bug | high | high | 9 | P1 | S | #39 | tested |
+| DEBT-P-10 | Switching profile overwrites the new profile's stats and cosmetics | bug | high | high | 9 | P1 | S | #39 | fixed |
 | DEBT-P-11 | `App.jsx` holds all the state and the battle logic | maintainability | high | high | 9 | P1 | L | #40 | open |
-| DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | #41 | open |
+| DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | #41 | fixed |
 | DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | open |
 | DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | open |
 | DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | open |
@@ -580,8 +580,9 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: Data loss: the player who switches to profile 2 gets profile 1's stats (mobs defeated, achievements progress) and border written over their own.
 - **Evidence**: `tests/characterization/platform/persistence.test.jsx`, test « BUG figé »: after the switch, profile 2 has 5 mobs instead of 99 and a `solid` border instead of `rainbow`.
 - **Plan**: Reload `stats`, `selectedBorder` and `borderColor` on switch (in the persistence hook, see P-11), then flip the « BUG figé » assertions.
+- **Fix**: 20 Nov, branch `refactor/app-hooks`. The test was flipped first and seen red (expected 99, received 5), then `handleSwitchProfile` reloads stats and both cosmetics in the same render as the profile change. The test is now « P-10 corrigé » and also checks that profile 1 is untouched. Found in review: the login effect only runs on mount, so the switch also records today's login for the opened profile (test « enregistre la connexion du jour… »).
 - **Issue**: #39
-- **Status**: tested
+- **Status**: fixed
 
 ### DEBT-P-11: `App.jsx` holds all the state and the battle logic
 - **Where**: `src/App.jsx` (one 1,172-line function, 28 `useState`); `handleSuccessHit` `:569`
@@ -594,6 +595,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Impact**: Every feature (translation, performance, Trivia) has to edit the same file. `handleSuccessHit` is 268 lines with complexity 17, its `setSkills` callback complexity 24. The whole save is rewritten on every change.
 - **Evidence**: `npm run metrics` (docs/metrics/), ESLint SonarJS cognitive complexity warnings.
 - **Plan**: Characterization tests first (done for persistence), then extract hooks: profiles, persistence, achievements, carousel (Imran), battle (`useBattle`, Tom).
+- **Progress**: 20 Nov, profiles extracted to `src/hooks/useProfiles.js` (current profile, names, parental check and their save), tested alone with `renderHook`. Then `useCarousel` and `useAchievements` (branch `refactor/app-hooks-2`), each frozen first by characterization tests through `<App />` (`carousel-toast.test.jsx`). Measured with `npm run metrics` on 20 Nov, before (`a974cbf`) → after this branch: `App.jsx` 1,445 → 1,362 lines, `App` function 1,119 → 1,053 lines, `useState` 28 → 24, average complexity 2.69 → 2.70 (flat: the small extracted handlers were simple). Since the 16 Nov baseline: `App.jsx` 1,493 → 1,362. Then `usePersistence` (branch `refactor/use-persistence`): skills, theme, stats and cosmetics with their load and save, and `loadProfile` for the switch. The backward-compatibility block of `loadSkills` (cognitive complexity 33) became a rule table, `fillMissingFields`, tested per skill. `App.jsx` 1,362 → 1,187 lines, lint warnings 144 → 138. Remaining: the battle logic (`handleSuccessHit`, 268 lines), which is Tom's `useBattle`.
 - **Issue**: #40
 - **Status**: open
 
@@ -609,8 +611,9 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: `grep -n "heroSkills_v23" src/App.jsx`.
 - **Plan**: One storage adapter with a single load/save and a `version` field; the persistence tests protect the current formats.
 - **Progress**: 18 Nov, the storage adapter and the key names (`src/services/config.js`) are in place (ADR-0003). The four parsers remain, for `refactor/app-hooks`.
+- **Fix**: 20 Nov, `src/platform/profileSave.js`: one `readProfileSave` (legacy key, oldest format, broken JSON) and one `writeProfileSave` that adds `version: 1`. Same key, so no migration: a save without `version` reads as version 1 (`tests/unit/platform/profileSave.test.js`). We rejected merging the 6 keys into one entry: it needed a migration of every player's save for no gain asked by the register.
 - **Issue**: #41
-- **Status**: open
+- **Status**: fixed
 
 ### DEBT-P-13: Timers in effects are never cleared
 - **Where**: `src/App.jsx:1103`, `1108`
