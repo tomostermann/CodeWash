@@ -364,3 +364,21 @@ describe('mini-jeu lecture', () => {
     expect(onMathSubmit).toHaveBeenCalledExactlyOnceWith('SEE')
   })
 })
+
+describe('costumes de monstres selon le thème', () => {
+  const challenge = { type: 'math', question: '5 + 7 = ?', answer: '12' }
+
+  it('thème K-pop : le Zombie apparaît en Shadow Imp', () => {
+    renderSkill('math', { challenge, themeData: THEME_CONFIG.kpop })
+    expect(screen.getByAltText('Shadow Imp')).toHaveAttribute(
+      'src',
+      'assets/themes/kpop/mobs/grunt.svg',
+    )
+    expect(screen.queryByAltText('Zombie')).not.toBeInTheDocument()
+  })
+
+  it('thème Minecraft : le Zombie reste un Zombie', () => {
+    renderSkill('math', { challenge })
+    expect(screen.getByAltText('Zombie')).toHaveAttribute('src', 'assets/mobs/hostile/zombie.png')
+  })
+})

@@ -4,7 +4,8 @@ import { Mic, Plus, Minus } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
 import MobWithAura from '../ui/MobWithAura';
 import ParentalVerificationModal from '../ui/ParentalVerificationModal';
-import { BASE_ASSETS, FRIENDLY_MOBS, HOSTILE_MOBS, CHEST_BLOCKS, BOSS_MOBS, MINIBOSS_MOBS, DIFFICULTY_IMAGES, DIFFICULTY_CONTENT } from '../../constants/gameData';
+import { BASE_ASSETS, FRIENDLY_MOBS, HOSTILE_MOBS, CHEST_BLOCKS, BOSS_MOBS, MINIBOSS_MOBS, DIFFICULTY_IMAGES, DIFFICULTY_CONTENT } from '../../constants/gameData'
+import { getMobCostume } from '../../constants/mobCostumes';
 import { playClick, playAxolotlNote, playMatch, playMismatch } from '../../utils/soundManager';
 import { calculateXPToLevel, checkReadingAnswer } from '../../utils/gameUtils';
 import { AURA_ADJECTIVES } from '../../utils/mobDisplayUtils';
@@ -153,6 +154,13 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
         }
     }
     
+    // The theme can dress the combat mob with its own name and image (mob costumes)
+    const costume = config.id === 'memory' ? null : getMobCostume(themeData, displayMobName);
+    if (costume) {
+        mobSrc = costume.img;
+        displayMobName = costume.name;
+    }
+
     // Add aura adjective to mob name when battling
     const displayMobNameWithAura = isBattling && mobAura && AURA_ADJECTIVES[mobAura]
         ? `${AURA_ADJECTIVES[mobAura]} ${displayMobName}`
