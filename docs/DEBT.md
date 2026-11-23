@@ -60,7 +60,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-06 | Mob sound mapping incomplete | bug | low | high | 3 | P2 | S | #11 | fixed |
 | DEBT-G-07 | Missing assets fail silently | maintainability | medium | high | 6 | P1 | S | #12 | tested |
 | DEBT-G-08 | 32 asset paths point to files that do not exist | tooling | medium | high | 6 | P1 | S | #13 | tested |
-| DEBT-G-09 | `SkillCard` holds every mini-game | maintainability | high | high | 9 | P1 | L | #14 | open |
+| DEBT-G-09 | `SkillCard` holds every mini-game | maintainability | high | high | 9 | P1 | L | #14 | fixed |
 | DEBT-G-10 | `SkillCard` timers are never cleared | bug | medium | medium | 4 | P2 | M | #15 | tested |
 | DEBT-G-11 | `SkillCard` plays audio without `soundManager` | maintainability | low | medium | 2 | P3 | S | #16 | fixed |
 | DEBT-G-12 | Randomness cannot be controlled in game rules | testability | medium | high | 6 | P1 | M | #17 | open |
@@ -88,7 +88,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | open |
 | DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | open |
 | DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | #46 | accepted |
-| DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | #47 | open |
+| DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | #47 | fixed |
 | DEBT-P-19 | Login date logic copied instead of calling `recordLoginDate` | testability | low | high | 3 | P2 | S | | fixed |
 | DEBT-P-20 | Misleading comment on badge tiers | docs | low | medium | 2 | P3 | S | #48 | open |
 | DEBT-P-21 | Stray comma on profile cards | bug | low | high | 3 | P2 | S | #49 | open |
@@ -312,7 +312,7 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 - **Evidence**: `docs/metrics/baseline.md` (most complex and longest functions). `generateChallenge` in `App.jsx:383-420` duplicates the same `type ===` chain.
 - **Plan**: characterization tests per mini-game first; then one component per game in `src/games/<game>/` behind a common interface (`{ challenge, onAnswer, difficulty }`) and a registry `{ math: MathGame, … }` that `SkillCard` and `generateChallenge` both use. Trivia becomes one new entry.
 - **Issue**: #14
-- **Status**: open
+- **Status**: fixed on 23 Nov. Each game lives in `src/games/<game>/` (`Panel` + `createChallenge`), listed in `src/games/registry.js`. `SkillCard` went from 747 to 377 lines and only renders `game.Panel`. Left in `SkillCard`: which mob each card shows (chest for cleaning, farm for memory) and two `config.id` checks for the battle side panel and the difficulty selector; they are card display, not game rules.
 
 #### DEBT-G-11: `SkillCard` plays audio without `soundManager`
 - **Where**: `src/components/skills/SkillCard.jsx:102, 228, 338, 374, 409, 417`
@@ -725,7 +725,7 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 - **Evidence**: Compare the `type ===` chains in `App.jsx:383` and `SkillCard.jsx` (DEBT-G-09).
 - **Plan**: The games registry (Tom) owns challenge generation; `App.jsx` calls it.
 - **Issue**: #47
-- **Status**: open
+- **Status**: fixed on 23 Nov with DEBT-G-09: `generateChallenge` is one line, `getGame(type).createChallenge(diff)`.
 
 ### DEBT-P-19: Login date logic copied instead of calling `recordLoginDate`
 - **Where**: `src/App.jsx:1117`, `src/utils/achievementUtils.js`

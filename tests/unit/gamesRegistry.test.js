@@ -9,17 +9,20 @@ const Panel = () => null
 const validGame = { id: 'quiz', Panel, createChallenge: () => ({}) }
 
 describe('validateGame', () => {
-  it('accepte un jeu complet, avec ou sans onFocus', () => {
+  it('accepte un jeu complet, avec ou sans onFocus et layout', () => {
     expect(validateGame(validGame)).toEqual([])
-    expect(validateGame({ ...validGame, onFocus: () => {} })).toEqual([])
+    expect(validateGame({ ...validGame, onFocus: () => {}, layout: 'full' })).toEqual([])
   })
 
   it('liste chaque problème', () => {
-    expect(validateGame({ id: 'Bad Id', Panel: 'x', createChallenge: 1, onFocus: 'y' })).toEqual([
+    expect(
+      validateGame({ id: 'Bad Id', Panel: 'x', createChallenge: 1, onFocus: 'y', layout: 'wide' }),
+    ).toEqual([
       'id must be lowercase letters, digits, "-" or "_"',
       'Panel must be a React component',
       'createChallenge must be a function',
       'onFocus must be a function when given',
+      'layout must be "full" when given',
     ])
   })
 
@@ -46,15 +49,20 @@ describe('buildRegistry', () => {
 })
 
 describe('registre du jeu', () => {
-  it('chaque jeu du registre a sa carte dans SKILL_DATA', () => {
+  it('chaque carte de SKILL_DATA a son jeu, et chaque jeu sa carte', () => {
     const challengeTypes = SKILL_DATA.map((skill) => skill.challengeType)
-    for (const id of Object.keys(GAMES)) expect(challengeTypes).toContain(id)
+    expect(Object.keys(GAMES).sort()).toEqual([...challengeTypes].sort())
   })
 
-  it('getGame : le Trivia est enregistré, les anciens jeux pas encore', () => {
+  it('getGame : un jeu par challengeType, null sinon', () => {
     expect(getGame('trivia').id).toBe('trivia')
-    expect(getGame('math')).toBeNull()
+    expect(getGame('math').id).toBe('math')
     expect(getGame('toString')).toBeNull()
+  })
+
+  it('seule la mémoire prend toute la carte', () => {
+    const fullCard = Object.values(GAMES).filter((game) => game.layout === 'full')
+    expect(fullCard.map((game) => game.id)).toEqual(['memory'])
   })
 
   it('le Trivia crée sa question et se prépare au premier plan via son paquet', () => {

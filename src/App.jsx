@@ -17,7 +17,7 @@ import PhantomEvent from './components/PhantomEvent';
 import AchievementToast from './components/ui/AchievementToast';
 
 // Utils & Constants
-import { getRandomMob, getRandomFriendlyMob, getRandomMiniboss, getRandomBoss, getMobForSkill, getEncounterType, generateMathProblem, getReadingWord, getWordForDifficulty, calculateDamage, calculateMobHealth, calculateXPReward, calculateXPToLevel } from './utils/gameUtils';
+import { getRandomMob, getRandomFriendlyMob, getRandomMiniboss, getRandomBoss, getMobForSkill, getEncounterType, calculateDamage, calculateMobHealth, calculateXPReward, calculateXPToLevel } from './utils/gameUtils';
 import { getRandomAura } from './utils/mobDisplayUtils';
 import { getGame } from './games/registry';
 import { 
@@ -171,41 +171,8 @@ const App = () => {
         playClick();
     };
 
-    const generateChallenge = (type, diff) => {
-        // Mini-games from the registry (src/games/registry.js) create their own challenge
-        const registeredGame = getGame(type);
-        if (registeredGame) return registeredGame.createChallenge(diff);
-        // Math: Use difficulty-based problem generation
-        if (type === 'math') {
-            return generateMathProblem(diff);
-        }
-        // Patterns: Simon Says - no challenge data needed, handled in SkillCard
-        if (type === 'patterns') {
-            return { type: 'patterns', question: "Simon Says!", answer: "WIN" };
-        }
-        // Reading: Use difficulty-based word selection
-        if (type === 'reading') {
-            const word = getReadingWord(diff);
-            return { type, question: word, answer: word };
-        }
-        // Writing: Use difficulty-based word selection from comprehensive index
-        if (type === 'writing') {
-            const wordData = getWordForDifficulty(diff);
-            // Use displayName in uppercase for the answer (handles multi-word items with spaces)
-            const answer = wordData.displayName.toUpperCase();
-            return { 
-                type, 
-                question: "Spell it!", 
-                answer, 
-                images: [wordData.image],
-                displayName: wordData.displayName
-            };
-        }
-        // Memory: No specific challenge data, handled in SkillCard
-        if (type === 'memory') return { type: 'memory', question: "Find Pairs!", answer: "WIN" };
-        // Cleaning: Manual task
-        return { type: 'manual', question: "Task Complete?", answer: "yes" };
-    };
+    // Every mini-game creates its own challenge (src/games/registry.js)
+    const generateChallenge = (type, diff) => getGame(type).createChallenge(diff);
 
     // Regenerate challenge when difficulty or level changes during active battle
     // This fixes the issue where challenges use stale difficulty after leveling up

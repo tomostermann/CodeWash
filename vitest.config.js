@@ -51,10 +51,12 @@ export default mergeConfig(
           //    branches 78,77 %.
           //    23/11, derniers textes Plateforme (le Phantom est enfin testé) : lignes 89,1 %,
           //    instructions 88,06 %, fonctions 85,11 %, branches 80,61 %.
-          lines: 89,
-          statements: 88,
-          functions: 85,
-          branches: 80,
+          //    23/11, SkillCard découpé en un panneau par mini-jeu : lignes 91,24 %,
+          //    instructions 90,29 %, fonctions 88,11 %, branches 83,41 %.
+          lines: 91,
+          statements: 90,
+          functions: 88,
+          branches: 83,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/platform/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
