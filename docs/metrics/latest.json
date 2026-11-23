@@ -1,7 +1,7 @@
 {
   "label": "latest",
   "date": "2026-11-23",
-  "commit": "63f1e4c",
+  "commit": "3cfe92f",
   "tag": null,
   "thresholds": {
     "complexity": 10,
@@ -9,9 +9,9 @@
     "fileLines": 300
   },
   "size": {
-    "files": 41,
-    "lines": 7708,
-    "codeLines": 6997,
+    "files": 42,
+    "lines": 7791,
+    "codeLines": 7073,
     "filesOverLimit": 7,
     "largest": [
       {
@@ -26,13 +26,13 @@
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
-        "lines": 729,
-        "code": 670
+        "lines": 737,
+        "code": 677
       },
       {
         "file": "src/constants/gameData.jsx",
-        "lines": 416,
-        "code": 392
+        "lines": 417,
+        "code": 393
       },
       {
         "file": "src/utils/gameUtils.js",
@@ -67,18 +67,18 @@
     ]
   },
   "complexity": {
-    "functions": 486,
+    "functions": 489,
     "average": 2.56,
-    "max": 107,
+    "max": 109,
     "overLimit": 12,
     "longFunctions": 22,
     "mostComplex": [
       {
         "file": "src/components/skills/SkillCard.jsx",
-        "line": 51,
+        "line": 52,
         "name": "SkillCard",
-        "complexity": 107,
-        "lines": 582
+        "complexity": 109,
+        "lines": 587
       },
       {
         "file": "src/components/drawers/MenuDrawer.jsx",
@@ -161,10 +161,10 @@
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
-        "line": 51,
+        "line": 52,
         "name": "SkillCard",
-        "complexity": 107,
-        "lines": 582
+        "complexity": 109,
+        "lines": 587
       },
       {
         "file": "src/components/drawers/CosmeticsDrawer.jsx",
@@ -248,7 +248,7 @@
     }
   },
   "duplication": {
-    "percentage": 2.37,
+    "percentage": 2.34,
     "duplicatedLines": 159,
     "clones": 11,
     "biggest": [
@@ -280,8 +280,8 @@
     ]
   },
   "dependencies": {
-    "modules": 42,
-    "edges": 93,
+    "modules": 43,
+    "edges": 96,
     "circular": [],
     "orphans": [
       "components/drawers/MenuDrawer_old.jsx",
@@ -296,7 +296,7 @@
       },
       {
         "module": "components/skills/SkillCard.jsx",
-        "count": 7
+        "count": 8
       },
       {
         "module": "hooks/usePersistence.js",
@@ -314,7 +314,7 @@
     "topFanIn": [
       {
         "module": "i18n/i18nContext.js",
-        "count": 11
+        "count": 12
       },
       {
         "module": "constants/gameData.jsx",
@@ -394,16 +394,16 @@
     }
   },
   "bundle": {
-    "buildSeconds": 0.7,
-    "jsKb": 363,
-    "jsGzipKb": 103,
+    "buildSeconds": 0.6,
+    "jsKb": 364,
+    "jsGzipKb": 104,
     "cssKb": 60,
     "cssGzipKb": 11,
-    "distMb": 241.3
+    "distMb": 241.4
   },
   "assets": {
     "totalMb": 240.9,
-    "files": 244,
+    "files": 268,
     "byFolder": {
       "badges": 1.7,
       "difficulty": 0.2,
@@ -437,12 +437,12 @@
     ]
   },
   "tests": {
-    "testFiles": 29,
+    "testFiles": 30,
     "coverage": {
-      "lines": 87.83,
-      "statements": 86.89,
-      "functions": 83.8,
-      "branches": 79.86
+      "lines": 89.1,
+      "statements": 88.06,
+      "functions": 85.11,
+      "branches": 80.61
     }
   }
 }

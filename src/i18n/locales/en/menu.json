@@ -9,7 +9,17 @@
   "lootBox": {
     "levelReached": "LEVEL {level} REACHED!",
     "badgeAlt": "Badge",
-    "unlocked": "Unlocked"
+    "unlocked": "Unlocked",
+    "newRank": "New Rank!",
+    "phantomBonus": "Phantom Bonus!"
+  },
+  "phantom": {
+    "alt": "Phantom",
+    "levelUp": "+1 Level!"
+  },
+  "fullscreen": {
+    "enter": "Enter fullscreen",
+    "exit": "Exit fullscreen"
   },
   "death": {
     "title": "YOU DIED",

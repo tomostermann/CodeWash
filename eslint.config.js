@@ -73,7 +73,8 @@ export default defineConfig([
       'src/components/drawers/{CosmeticsDrawer,MenuDrawer,SettingsDrawer}.jsx',
       'src/components/modals/*.jsx',
       'src/components/profile/*.jsx',
-      'src/components/ui/{AchievementToast,ParentalVerificationModal}.jsx',
+      'src/components/ui/*.jsx',
+      'src/components/PhantomEvent.jsx',
     ],
     rules: {
       'no-restricted-syntax': [
@@ -91,6 +92,12 @@ export default defineConfig([
           // `{unlocked ? 'Unlocked' : 'Locked'}` between tags: shown as is.
           selector:
             ':matches(JSXElement, JSXFragment) > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/[A-Za-z]{2,}/]',
+          message: 'Text shown to the player goes through t() (ADR-0006).',
+        },
+        {
+          // `title={full ? 'Exit fullscreen' : 'Enter fullscreen'}`: same text, in a ternary.
+          selector:
+            'JSXAttribute[name.name=/^(alt|title|placeholder|aria-label)$/] > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/[A-Za-z]{2,}/]',
           message: 'Text shown to the player goes through t() (ADR-0006).',
         },
         {

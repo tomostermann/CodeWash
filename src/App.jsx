@@ -499,7 +499,7 @@ const App = () => {
                                 if (!newBadges.includes(newTier) && newTier <= 7) {
                                     newBadges.push(newTier);
                                     // Show badge notification for defeating the boss
-                                    setLootBox({ level: lvl, skillName: skillConfig.fantasyName, item: "New Rank!", img: BASE_ASSETS.badges.Wood });
+                                    setLootBox({ level: lvl, skillName: skillConfig.fantasyName, itemKey: 'newRank', img: BASE_ASSETS.badges.Wood });
                                     playNotification();
                                 }
                             }
@@ -651,7 +651,7 @@ const App = () => {
             setLootBox({ 
                 level: skills[skillId].level + 1, 
                 skillName: skillConfig.fantasyName, 
-                item: "Phantom Bonus!", 
+                itemKey: 'phantomBonus', 
                 img: HOSTILE_MOBS['Phantom']
             });
             playNotification();
@@ -974,8 +974,8 @@ const App = () => {
                 onClick={toggleFullscreen} 
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-all shadow-lg" 
                 style={{ top: '24px', right: 'calc(24px + 76px + 12px)' }} 
-                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} 
-                title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                aria-label={isFullscreen ? t('menu.fullscreen.exit') : t('menu.fullscreen.enter')} 
+                title={isFullscreen ? t('menu.fullscreen.exit') : t('menu.fullscreen.enter')}
             >
                 {isFullscreen ? <Minimize size={48} /> : <Maximize size={48} />}
             </button>
@@ -1128,7 +1128,7 @@ const App = () => {
                     })}
                 </div>
             </main>
-            {lootBox && <div className="fixed bottom-8 left-1/2 z-50 animate-toast w-full max-w-2xl pointer-events-none transform -translate-x-1/2"><div className="bg-black/80 border-4 border-yellow-500 rounded-full p-4 px-12 flex items-center justify-between shadow-[0_0_30px_rgba(255,215,0,0.6)] backdrop-blur-md mx-4"><div className="flex items-center gap-4"><div className="bg-yellow-500/20 p-3 rounded-full border-2 border-yellow-400"><Gift size={32} className="text-yellow-300 animate-bounce" /></div><div className="text-left"><h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1">{t('menu.lootBox.levelReached', { level: lootBox.level })}</h2><p className="text-stone-300 text-sm">{lootBox.skillName}</p></div></div><div className="text-right pl-8 border-l-2 border-stone-600 flex items-center gap-4"><SafeImage src={lootBox.img} alt={t('menu.lootBox.badgeAlt')} className="w-12 h-12 object-contain" /><div><p className="text-stone-400 text-xs uppercase tracking-wider">{t('menu.lootBox.unlocked')}</p><p className="text-2xl text-green-400 font-bold">{lootBox.item}</p></div></div></div></div>}
+            {lootBox && <div className="fixed bottom-8 left-1/2 z-50 animate-toast w-full max-w-2xl pointer-events-none transform -translate-x-1/2"><div className="bg-black/80 border-4 border-yellow-500 rounded-full p-4 px-12 flex items-center justify-between shadow-[0_0_30px_rgba(255,215,0,0.6)] backdrop-blur-md mx-4"><div className="flex items-center gap-4"><div className="bg-yellow-500/20 p-3 rounded-full border-2 border-yellow-400"><Gift size={32} className="text-yellow-300 animate-bounce" /></div><div className="text-left"><h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1">{t('menu.lootBox.levelReached', { level: lootBox.level })}</h2><p className="text-stone-300 text-sm">{lootBox.skillName}</p></div></div><div className="text-right pl-8 border-l-2 border-stone-600 flex items-center gap-4"><SafeImage src={lootBox.img} alt={t('menu.lootBox.badgeAlt')} className="w-12 h-12 object-contain" /><div><p className="text-stone-400 text-xs uppercase tracking-wider">{t('menu.lootBox.unlocked')}</p><p className="text-2xl text-green-400 font-bold">{t(`menu.lootBox.${lootBox.itemKey}`)}</p></div></div></div></div>}
             
             {/* Achievement Toast */}
             {achievementToast && (
