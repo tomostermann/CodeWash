@@ -26,6 +26,7 @@ export default {
         writing: { name: 'Forgery', boss: 'Bureaucrat' },
         cleaning: { name: 'Evidence', boss: 'Safe' },
         memory: { name: 'Identities', boss: 'Mole' },
-        patterns: { name: 'Code Breaking', boss: 'Hacker' }
+        patterns: { name: 'Code Breaking', boss: 'Hacker' },
+        trivia: { name: 'Interrogation', boss: 'Informant' }
     }
 };

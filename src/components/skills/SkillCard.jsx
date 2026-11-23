@@ -9,6 +9,8 @@ import { getMobCostume } from '../../themes/costumes';
 import { playClick, playAxolotlNote, playMatch, playMismatch } from '../../utils/soundManager';
 import { calculateXPToLevel, checkReadingAnswer } from '../../utils/gameUtils';
 import { AURA_ADJECTIVES } from '../../utils/mobDisplayUtils';
+import TriviaPanel from '../../games/trivia/TriviaPanel';
+import { getTriviaDeck } from '../../games/trivia';
 
 const PRESTIGE_LEVEL_THRESHOLD = 20;
 
@@ -383,6 +385,12 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
     };
 
     const showMob = !isBattling || config.id !== 'memory';
+    // Trivia: fetch API questions while the card is in front, so the battle rarely
+    // needs the offline questions.
+    useEffect(() => {
+        if (config.challengeType === 'trivia' && isCenter) getTriviaDeck().prefetch(difficulty);
+    }, [config.challengeType, isCenter, difficulty]);
+
     const topSectionBaseClass = config.id === 'memory' && isBattling ? 'hidden' : 'h-[55%] relative flex items-center justify-center overflow-hidden rounded-t-sm';
     const bottomSectionClass = config.id === 'memory' && isBattling ? 'h-full bg-[#3a3a3a] p-4 flex flex-col relative rounded-lg' : 'flex-1 bg-[#3a3a3a] p-4 flex flex-col relative rounded-b-sm';
 
@@ -455,7 +463,9 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
                             </div>
                         ) : (
                             <div className="flex-1 flex flex-col items-center justify-center">
-                                {config.id === 'patterns' ? (
+                                {config.challengeType === 'trivia' ? (
+                                    <TriviaPanel key={challenge?.question} challenge={challenge} onAnswer={onMathSubmit} />
+                                ) : config.id === 'patterns' ? (
                                     <div className="w-full flex flex-col items-center gap-1">
                                         {/* Round counter */}
                                         <div className="text-white text-lg font-bold py-1">

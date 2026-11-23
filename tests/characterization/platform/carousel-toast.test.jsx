@@ -54,10 +54,11 @@ describe('carrousel', () => {
     expect(sounds.playActionCardLeft).not.toHaveBeenCalled()
   })
 
-  it('un clic deux cartes à gauche tourne en boucle (Memory, Match n’ Hatch)', () => {
+  // 7 cartes depuis l'ajout du Trivia (23/11) : la boucle passe par Library avant Logic Building.
+  it('un clic deux cartes à gauche tourne en boucle (Patterns, Logic Building)', () => {
     render(<App />)
     fireEvent.click(slotAt(-2))
-    expect(centerHas("Match n' Hatch")).toBe(true)
+    expect(centerHas('Logic Building')).toBe(true)
   })
 
   it('un clic sur la carte centrale ne bouge rien', () => {
@@ -75,11 +76,11 @@ describe('carrousel', () => {
     expect(centerHas('Redstone')).toBe(true)
   })
 
-  it('glisser vers la droite recule d’une carte (Logic Building)', () => {
+  it('glisser vers la droite recule d’une carte (Trivia, Library)', () => {
     render(<App />)
     fireEvent.mouseDown(carousel(), { clientX: 400 })
     fireEvent.mouseMove(carousel(), { clientX: 520 })
-    expect(centerHas('Logic Building')).toBe(true)
+    expect(centerHas('Library')).toBe(true)
     expect(sounds.playActionCardLeft).toHaveBeenCalledTimes(1)
     expect(sounds.playActionCardRight).not.toHaveBeenCalled()
   })
@@ -92,7 +93,7 @@ describe('carrousel', () => {
     expect(centerHas('Redstone')).toBe(true)
     fireEvent.click(document.querySelector('button.absolute.left-0'))
     fireEvent.click(document.querySelector('button.absolute.left-0'))
-    expect(centerHas('Logic Building')).toBe(true)
+    expect(centerHas('Library')).toBe(true)
   })
 
   it('pendant un combat, ni clic ni glisser ne bougent le carrousel', () => {

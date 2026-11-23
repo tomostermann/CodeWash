@@ -26,6 +26,7 @@ export default {
         writing: { name: 'Hacking', boss: 'Mainframe' },
         cleaning: { name: 'Waste Mgmt', boss: 'Trash Bot' },
         memory: { name: 'Droid Repair', boss: 'Droid' },
-        patterns: { name: 'Navigation', boss: 'Star Map' }
+        patterns: { name: 'Navigation', boss: 'Star Map' },
+        trivia: { name: 'Fan Quiz', boss: 'Quiz Host' }
     }
 };

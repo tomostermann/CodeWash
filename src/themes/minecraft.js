@@ -32,6 +32,7 @@ export default {
         writing: { name: 'Writing', boss: 'Warden', mobType: 'Skeleton' },
         cleaning: { name: 'Cleaning', boss: 'Ender Chest', mobType: 'Chest' },
         memory: { name: 'Memory', boss: 'Axolotl', mobType: 'Mascot' },
-        patterns: { name: 'Pattern Recognition', boss: 'Iron Golem', mobType: 'Standard' }
+        patterns: { name: 'Pattern Recognition', boss: 'Iron Golem', mobType: 'Standard' },
+        trivia: { name: 'Trivia', boss: 'Elder Guardian', mobType: 'Standard' }
     }
 };
