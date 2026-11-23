@@ -178,6 +178,7 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 | DEBT-G-03 | [Speech ADR](adr/ADR-002-speech-adapter.md): the Web Speech API is touched in `src/services/speech.js` only |
 | DEBT-P-12, P-19, G-12 | [ADR-0003](adr/0003-io-adapters.md): clock, random and storage injected through `ServicesProvider` |
 | DEBT-P-10, P-11, P-12 | [ADR-0005](adr/0005-split-app-into-hooks.md): platform hooks out of `App.jsx`, save format kept (version field, same key) |
+| DEBT-G-13 (themes) | [ADR-0007](adr/0007-theme-manifests.md): one manifest per theme in `src/themes/`, checked when the game loads |
 
 ## Zone Jeu (Tom)
 
@@ -353,7 +354,7 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 - **Evidence**: `docs/metrics/baseline.md`, dependencies section.
 - **Plan**: split into `src/themes/` (one file per theme + contract), `src/games/*/content`, `src/constants/mobs.js`. Done together with the theme feature.
 - **Issue**: #18
-- **Status**: open
+- **Status**: open. Themes part done (`refactor/theme-manifests`, [ADR-0007](adr/0007-theme-manifests.md)): one manifest per theme in `src/themes/`, checked at load; `gameData.jsx` only re-exports `THEME_CONFIG` and `THEMES_LIST`. Mobs, word lists and difficulty tables are still in `gameData.jsx`.
 
 #### DEBT-G-14: Dead code in the Jeu zone
 - **Where**: `src/constants/assets.js` (whole file), exports `generateMobWithAura` (`mobDisplayUtils.js:32`), `getItemsForLength` (`gameUtils.js:321`), `WRITING_ITEMS_BY_LENGTH`, `MOB_KEYS`, `formatDisplayName` (`gameData.jsx`), `UI_SOUND_NAMES`, `playMobSay` (`soundManager.js`) (the 8 unused keys of `BASE_ASSETS.audio` were removed with DEBT-G-04)

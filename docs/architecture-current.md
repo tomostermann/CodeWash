@@ -70,6 +70,7 @@ graph TD
 | Platform state | `src/hooks/` | services, rules | `renderHook` + fake services (`tests/unit/hooks/`), 100 % lines |
 | Rules | `src/platform/`, `src/utils/` | nothing from React | plain unit tests (`tests/unit/`) |
 | I/O adapters | `src/services/` | one browser API each | unit tests with an injected fake backend (`tests/unit/services/`) |
+| Themes | `src/themes/` | nothing (data + checks) | one manifest per theme, checked when the game loads ([ADR-0007](adr/0007-theme-manifests.md)); `tests/unit/themes.test.js` |
 
 ## 2. How services are injected
 

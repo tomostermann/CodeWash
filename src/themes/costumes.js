@@ -20,46 +20,17 @@ export const MOB_COSTUME_SLOT = {
 
 export const COSTUME_SLOTS = ['grunt', 'brute', 'critter', 'caster', 'flyer', 'miniboss', 'boss', 'overlord'];
 
-const costumes = (theme, names) =>
+/**
+ * Build a theme's costumes from one name per slot. Each image is the slot's SVG
+ * in the theme's own folder: assets/themes/ + themeId + /mobs/ + slot + .svg
+ * @param {string} themeId - Theme id, also the folder name under assets/themes/
+ * @param {Record<string, string>} names - Display name for each slot
+ */
+export const costumeSet = (themeId, names) =>
     Object.fromEntries(COSTUME_SLOTS.map((slot) => [
         slot,
-        { name: names[slot], img: `assets/themes/${theme}/mobs/${slot}.svg` }
+        { name: names[slot], img: `assets/themes/${themeId}/mobs/${slot}.svg` }
     ]));
-
-// All drawings are original, made by the team (no characters from the films or games
-// the themes are inspired by, see DEBT-G-16).
-export const THEME_MOB_COSTUMES = {
-    kpop: costumes('kpop', {
-        grunt: 'Shadow Imp',
-        brute: 'Horned Brute',
-        critter: 'Static Blob',
-        caster: 'Mask Spirit',
-        flyer: 'Neon Bat',
-        miniboss: 'Drum Ogre',
-        boss: 'Demon Idol',
-        overlord: 'Shadow Queen'
-    }),
-    pokemon: costumes('pokemon', {
-        grunt: 'Leafling',
-        brute: 'Pebblor',
-        critter: 'Bubblop',
-        caster: 'Mystifox',
-        flyer: 'Zapwing',
-        miniboss: 'Thornox',
-        boss: 'Volcadon',
-        overlord: 'Abyssor'
-    }),
-    spy: costumes('spy', {
-        grunt: 'Henchman',
-        brute: 'Bodyguard',
-        critter: 'Robo Spider',
-        caster: 'Hypnotist',
-        flyer: 'Spy Drone',
-        miniboss: 'Tank Bot',
-        boss: 'Dr. Monocle',
-        overlord: 'The Mastermind'
-    })
-};
 
 /**
  * Costume a theme gives to a mob
