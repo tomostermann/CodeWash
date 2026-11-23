@@ -1,6 +1,7 @@
 import React from 'react';
 import { Users, Music, Trash2, AlertTriangle } from 'lucide-react';
 import ProfileCard from '../profile/ProfileCard';
+import LanguagePicker from '../ui/LanguagePicker';
 import { useI18n } from '../../i18n/i18nContext';
 
 const SettingsDrawer = ({ isOpen, onReset, bgmVol, setBgmVol, sfxVol, setSfxVol, currentProfile, onSwitchProfile, profileNames, onRenameProfile, getProfileStats, parentStatus, onParentVerified, currentSkills }) => {
@@ -38,6 +39,8 @@ const SettingsDrawer = ({ isOpen, onReset, bgmVol, setBgmVol, sfxVol, setSfxVol,
                         </div>
                     </div>
                     
+                    <LanguagePicker />
+
                     <div>
                         <h3 className="text-xl text-blue-300 mb-5 font-bold flex items-center gap-3 uppercase tracking-wider"><Music size={20} /> {t('menu.settings.audio')}</h3>
                         <div className="space-y-4 bg-slate-900/50 p-5 rounded-xl border-2 border-slate-600">

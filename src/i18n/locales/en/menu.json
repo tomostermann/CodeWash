@@ -96,6 +96,7 @@
   "parental": {
     "question": "What is this?",
     "wrong": "Incorrect answer. Try again!",
-    "submit": "Submit"
+    "submit": "Submit",
+    "answer": "FLOPPY DISK"
   }
 }

@@ -1,0 +1,75 @@
+{
+  "badges": {
+    "Wood": "Bois",
+    "Stone": "Pierre",
+    "Gold": "Or",
+    "Iron": "Fer",
+    "Emerald": "Émeraude",
+    "Diamond": "Diamant",
+    "Netherite": "Netherite",
+    "Obsidian": "Obsidienne",
+    "Star": "Étoile"
+  },
+  "effects": {
+    "solid": {
+      "name": "Par défaut",
+      "description": "Éclat doré éternel"
+    },
+    "solid-picker": {
+      "name": "Par défaut",
+      "description": "Lueur éternelle à ta couleur"
+    },
+    "gradient": {
+      "name": "Cuivre",
+      "description": "Rotation magique envoûtante"
+    },
+    "sparkle": {
+      "name": "Nuageux",
+      "description": "Scintillement de poussière d'étoiles"
+    },
+    "electric": {
+      "name": "Paratonnerre",
+      "description": "Décharge de plasma tonnante"
+    },
+    "lifestream": {
+      "name": "Flux de vie",
+      "description": "Énergie qui coule comme un rêve"
+    },
+    "frost": {
+      "name": "Givre",
+      "description": "Cristaux de glace majestueux"
+    },
+    "fire": {
+      "name": "Lave",
+      "description": "Fureur brûlante de l'enfer"
+    },
+    "shadow": {
+      "name": "Portail du Nether",
+      "description": "Murmures du vide"
+    },
+    "rainbow": {
+      "name": "Légendaire !",
+      "description": "Aura arc-en-ciel légendaire"
+    },
+    "livewire": {
+      "name": "Fil électrique",
+      "description": "Arcs électriques instables"
+    },
+    "void": {
+      "name": "Vide cosmique",
+      "description": "Étendue étoilée infinie"
+    },
+    "toxic": {
+      "name": "Toxine",
+      "description": "Goutte d'acide corrosif"
+    },
+    "holo": {
+      "name": "Hologramme",
+      "description": "Bug de la réalité numérique"
+    },
+    "crystal": {
+      "name": "Cristallin",
+      "description": "Éclats de prisme"
+    }
+  }
+}
