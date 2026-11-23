@@ -87,6 +87,18 @@ export default defineConfig([
             'JSXAttribute[name.name=/^(alt|title|placeholder|aria-label)$/] > Literal[value=/[A-Za-z]{2,}/]',
           message: 'Text shown to the player goes through t() (ADR-0006).',
         },
+        {
+          // `{unlocked ? 'Unlocked' : 'Locked'}` between tags: shown as is.
+          selector:
+            ':matches(JSXElement, JSXFragment) > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/[A-Za-z]{2,}/]',
+          message: 'Text shown to the player goes through t() (ADR-0006).',
+        },
+        {
+          // `title={`${x} - Level ${y}`}`: a template literal is text too.
+          selector:
+            'JSXAttribute[name.name=/^(alt|title|placeholder|aria-label)$/] > JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]{2,}/]',
+          message: 'Text shown to the player goes through t() (ADR-0006).',
+        },
       ],
     },
   },

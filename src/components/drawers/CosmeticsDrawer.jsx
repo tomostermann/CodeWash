@@ -3,28 +3,29 @@ import { Sparkles, Flame, Snowflake, Zap, Skull, Star, Activity, Atom, Droplet, 
 import SafeImage from '../ui/SafeImage';
 import { THEMES_LIST } from '../../constants/gameData';
 import { ACHIEVEMENTS } from '../../constants/achievements';
+import { getAchievementDescription, getAchievementName } from '../../utils/achievementUtils';
 import { useI18n } from '../../i18n/i18nContext';
 
 const BORDER_EFFECTS = [
-    { id: 'solid', name: 'Default', badge: null, description: 'Eternal golden radiance', icon: Star },
-    { id: 'solid-picker', name: 'Default', badge: 'Wood', description: 'Customizable eternal glow', icon: Star },
-    { id: 'gradient', name: 'Copper', badge: 'Stone', description: 'Mesmerizing arcane rotation', icon: Atom },
-    { id: 'sparkle', name: 'Cloudy', badge: 'Gold', description: 'Celestial stardust shimmer', icon: Sparkles },
-    { id: 'electric', name: 'Lightning Rod', badge: 'Iron', description: 'Thunderous plasma surge', icon: Zap },
-    { id: 'lifestream', name: 'Lifestream', badge: 'Emerald', description: 'Flowing ethereal energy', icon: Activity },
-    { id: 'frost', name: 'Frost', badge: 'Diamond', description: 'Glacial crystal majesty', icon: Snowflake },
-    { id: 'fire', name: 'Lava', badge: 'Netherite', description: 'Infernal blazing fury', icon: Flame },
-    { id: 'shadow', name: 'Nether Portal', badge: 'Obsidian', description: 'Abyssal void whispers', icon: Skull },
-    { id: 'rainbow', name: 'Legendary!', badge: 'Star', description: 'Prismatic legendary aura', icon: Gem }
+    { id: 'solid', badge: null, icon: Star },
+    { id: 'solid-picker', badge: 'Wood', icon: Star },
+    { id: 'gradient', badge: 'Stone', icon: Atom },
+    { id: 'sparkle', badge: 'Gold', icon: Sparkles },
+    { id: 'electric', badge: 'Iron', icon: Zap },
+    { id: 'lifestream', badge: 'Emerald', icon: Activity },
+    { id: 'frost', badge: 'Diamond', icon: Snowflake },
+    { id: 'fire', badge: 'Netherite', icon: Flame },
+    { id: 'shadow', badge: 'Obsidian', icon: Skull },
+    { id: 'rainbow', badge: 'Star', icon: Gem }
 ];
 
 // Achievement-unlocked border effects
 const ACHIEVEMENT_EFFECTS = [
-    { id: 'livewire', name: 'Live Wire', achievement: 'speed_demon', description: 'Volatile electric arcs', icon: Zap },
-    { id: 'void', name: 'Cosmic Void', achievement: 'world_ender', description: 'Infinite starlit expanse', icon: Atom },
-    { id: 'toxic', name: 'Toxin', achievement: 'monster_manual', description: 'Caustic acid drip', icon: Droplet },
-    { id: 'holo', name: 'Hologram', achievement: 'perfectionist', description: 'Digital reality glitch', icon: Grid3x3 },
-    { id: 'crystal', name: 'Crystalline', achievement: 'full_set', description: 'Prismatic shard array', icon: Gem }
+    { id: 'livewire', achievement: 'speed_demon', icon: Zap },
+    { id: 'void', achievement: 'world_ender', icon: Atom },
+    { id: 'toxic', achievement: 'monster_manual', icon: Droplet },
+    { id: 'holo', achievement: 'perfectionist', icon: Grid3x3 },
+    { id: 'crystal', achievement: 'full_set', icon: Gem }
 ];
 
 const CosmeticsDrawer = ({ 
@@ -165,10 +166,10 @@ const CosmeticsDrawer = ({
                                             {/* Name and Description - Center Aligned */}
                                             <div className="text-center">
                                                 <div className={`text-sm font-bold ${!unlocked ? 'text-slate-500' : 'text-yellow-400'}`}>
-                                                    {effect.name}
+                                                    {t(`cosmetics.effects.${effect.id}.name`)}
                                                 </div>
                                                 <div className={`text-xs ${!unlocked ? 'text-slate-600' : 'text-slate-400'}`}>
-                                                    {effect.description}
+                                                    {t(`cosmetics.effects.${effect.id}.description`)}
                                                 </div>
                                             </div>
                                             {isSelected && (
@@ -209,10 +210,10 @@ const CosmeticsDrawer = ({
                                                 </div>
                                                 <div className="flex-1">
                                                     <h4 className="text-sm font-bold text-slate-300">
-                                                        {t('menu.cosmetics.badgeRequired', { badge: effect.badge })}
+                                                        {t('menu.cosmetics.badgeRequired', { badge: t(`cosmetics.badges.${effect.badge}`) })}
                                                     </h4>
                                                     <p className="text-xs text-slate-400 mt-0.5">
-                                                        {t('menu.cosmetics.earnBadge', { badge: effect.badge })}
+                                                        {t('menu.cosmetics.earnBadge', { badge: t(`cosmetics.badges.${effect.badge}`) })}
                                                     </p>
                                                 </div>
                                             </div>
@@ -272,10 +273,10 @@ const CosmeticsDrawer = ({
                                             {/* Name and Description - Center Aligned */}
                                             <div className="text-center">
                                                 <div className={`text-sm font-bold ${!unlocked ? 'text-slate-500' : 'text-yellow-400'}`}>
-                                                    {effect.name}
+                                                    {t(`cosmetics.effects.${effect.id}.name`)}
                                                 </div>
                                                 <div className={`text-xs ${!unlocked ? 'text-slate-600' : 'text-slate-400'}`}>
-                                                    {effect.description}
+                                                    {t(`cosmetics.effects.${effect.id}.description`)}
                                                 </div>
                                             </div>
                                             {isSelected && (
@@ -298,17 +299,17 @@ const CosmeticsDrawer = ({
                                                     </div>
                                                     <div className="flex-1">
                                                         <h4 className={`text-sm font-bold ${unlocked ? 'text-yellow-400' : 'text-slate-300'}`}>
-                                                            {achievement.name}
+                                                            {getAchievementName(effect.achievement, t)}
                                                         </h4>
                                                         <p className="text-xs text-slate-400 mt-0.5">
-                                                            {achievement.description}
+                                                            {getAchievementDescription(effect.achievement, t)}
                                                         </p>
                                                     </div>
                                                 </>
                                             )}
                                         </div>
                                         <div className={`text-xs px-2 py-1 rounded ${unlocked ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`}>
-                                            {unlocked ? '✓ Unlocked' : '✗ Locked'}
+                                            {unlocked ? t('menu.cosmetics.unlocked') : t('menu.cosmetics.locked')}
                                         </div>
                                     </div>
                                 </div>

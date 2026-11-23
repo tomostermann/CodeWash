@@ -6,6 +6,7 @@
  *
  * Vite bundles every matching file at build time (`import.meta.glob`).
  */
+import { createTranslator, FALLBACK_LANGUAGE } from './translator.js';
 
 /**
  * Builds `{ messages, languages }` from the files found.
@@ -34,3 +35,9 @@ const LOCALE_FILES = import.meta.glob('./locales/*/*.json', { eager: true });
 
 /** Every language shipped with the game. */
 export const { messages: MESSAGES, languages: LANGUAGES } = buildMessages(LOCALE_FILES);
+
+/**
+ * English translator for code outside React (utils, constants) and for the default
+ * context: same texts as before the i18n, so tests without a provider read English.
+ */
+export const translateEnglish = createTranslator({ messages: MESSAGES, language: FALLBACK_LANGUAGE });

@@ -30,7 +30,7 @@ A small module in `src/i18n/`, four files, about 170 lines with comments, no dep
 
 Rules:
 
-- One JSON file per namespace and per zone: `menu.json` (Platform), `games.json` and `themes.json` (Game). Nobody edits the other zone's file.
+- One JSON file per namespace and per zone: `menu.json`, `achievements.json`, `cosmetics.json` (Platform), `games.json` and `themes.json` (Game). Data texts (achievement names, effects, badges) are keyed by the data's id, so the data files keep no text. Nobody edits the other zone's file.
 - English is the reference: a test fails if a shipped language does not have **exactly** the keys of English, or if a translation changes a `{param}` name.
 
 ## Options considered
