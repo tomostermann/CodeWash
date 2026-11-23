@@ -1,7 +1,7 @@
 {
   "label": "latest",
   "date": "2026-11-23",
-  "commit": "3cfe92f",
+  "commit": "c6b8474",
   "tag": null,
   "thresholds": {
     "complexity": 10,
@@ -9,9 +9,9 @@
     "fileLines": 300
   },
   "size": {
-    "files": 42,
-    "lines": 7791,
-    "codeLines": 7073,
+    "files": 43,
+    "lines": 7844,
+    "codeLines": 7121,
     "filesOverLimit": 7,
     "largest": [
       {
@@ -67,8 +67,8 @@
     ]
   },
   "complexity": {
-    "functions": 489,
-    "average": 2.56,
+    "functions": 493,
+    "average": 2.55,
     "max": 109,
     "overLimit": 12,
     "longFunctions": 22,
@@ -248,7 +248,7 @@
     }
   },
   "duplication": {
-    "percentage": 2.34,
+    "percentage": 2.22,
     "duplicatedLines": 159,
     "clones": 11,
     "biggest": [
@@ -275,13 +275,13 @@
       {
         "lines": 14,
         "a": "src/components/modals/ResetModal.jsx:59",
-        "b": "src/components/ui/ParentalVerificationModal.jsx:81"
+        "b": "src/components/ui/ParentalVerificationModal.jsx:82"
       }
     ]
   },
   "dependencies": {
-    "modules": 43,
-    "edges": 96,
+    "modules": 44,
+    "edges": 98,
     "circular": [],
     "orphans": [
       "components/drawers/MenuDrawer_old.jsx",
@@ -314,7 +314,7 @@
     "topFanIn": [
       {
         "module": "i18n/i18nContext.js",
-        "count": 12
+        "count": 13
       },
       {
         "module": "constants/gameData.jsx",
@@ -395,8 +395,8 @@
   },
   "bundle": {
     "buildSeconds": 0.6,
-    "jsKb": 364,
-    "jsGzipKb": 104,
+    "jsKb": 372,
+    "jsGzipKb": 106,
     "cssKb": 60,
     "cssGzipKb": 11,
     "distMb": 241.4
@@ -437,12 +437,12 @@
     ]
   },
   "tests": {
-    "testFiles": 30,
+    "testFiles": 31,
     "coverage": {
-      "lines": 89.1,
-      "statements": 88.06,
-      "functions": 85.11,
-      "branches": 80.61
+      "lines": 89.14,
+      "statements": 88.11,
+      "functions": 85.22,
+      "branches": 80.64
     }
   }
 }

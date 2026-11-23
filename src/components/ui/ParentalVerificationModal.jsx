@@ -7,7 +7,8 @@ const ParentalVerificationModal = ({ isOpen, onClose, onVerified }) => {
     const { t } = useI18n();
     const [answer, setAnswer] = useState('');
     const [error, setError] = useState(false);
-    const correctAnswer = 'FLOPPY DISK';
+    // The answer depends on the language: a French parent names the icon « DISQUETTE ».
+    const correctAnswer = t('menu.parental.answer');
     const correctAnswerNoSpaces = correctAnswer.replace(/\s/g, '');
     const inputRef = React.useRef(null);
 

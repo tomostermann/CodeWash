@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { STORAGE_KEYS } from '../services/config.js';
 import { useServices } from '../services/servicesContext.js';
 import { I18nContext, pickLanguage } from './i18nContext.js';
@@ -52,6 +52,12 @@ const I18nProvider = ({
         },
         [languages, storage],
     );
+
+    // Screen readers and the browser (hyphenation, spellcheck) read the page language from
+    // <html lang>; index.html says "en", so it follows the chosen language.
+    useEffect(() => {
+        document.documentElement.lang = language;
+    }, [language]);
 
     const value = useMemo(
         () => ({ language, languages, setLanguage, t: createTranslator({ messages, language }) }),
