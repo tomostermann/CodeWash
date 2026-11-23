@@ -125,4 +125,15 @@ describe('images des thèmes (THEME_CONFIG)', () => {
     const cardBacks = themes.map(([, theme]) => theme.assets.cardBack)
     expect(new Set(cardBacks).size).toBe(cardBacks.length)
   })
+
+  const backgroundOf = (theme) => theme.style.backgroundImage.match(/url\('([^']+)'\)/)[1]
+
+  it.each(themes)('G-19 : le fond du thème %s existe', (_id, theme) => {
+    expect(exists(backgroundOf(theme))).toBe(true)
+  })
+
+  it('G-19 : chaque thème a son propre fond', () => {
+    const backgrounds = themes.map(([, theme]) => backgroundOf(theme))
+    expect(new Set(backgrounds).size).toBe(backgrounds.length)
+  })
 })

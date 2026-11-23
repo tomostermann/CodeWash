@@ -70,6 +70,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-16 | Origin and license of game assets undocumented | legal | medium | medium | 4 | P2 | M | #21 | open |
 | DEBT-G-17 | Math subtraction can ask for a negative answer | bug | medium | medium | 4 | P2 | S | | tested |
 | DEBT-G-18 | Reading list "8 letters" holds a 9-letter word and a phrase | bug | low | medium | 2 | P3 | S | | tested |
+| DEBT-G-19 | Spy theme shows the Minecraft background | bug | medium | high | 6 | P2 | S | | fixed |
 | DEBT-P-01 | Errors swallowed on first launch | bug | low | high | 3 | P2 | S | #2 | open |
 | DEBT-P-02 | No Content-Security-Policy in Electron | security | medium | low | 2 | P3 | S | #4 | open |
 | DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | open |
@@ -105,7 +106,7 @@ Impact (rows) × likelihood (columns). Top right = treat first.
 | Impact ↓ / Likelihood → | low | medium | high |
 |---|---|---|---|
 | **high** | | G-03, P-08 | **G-01, G-05, G-09, P-10, P-11** |
-| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, P-04, P-07, P-12, P-18 |
+| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, G-19, P-04, P-07, P-12, P-18 |
 | **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27 |
 
 Reading it:
@@ -441,6 +442,20 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 - **Plan**: test in `tests/unit/gameUtils.challenges.test.js`. Ask the client whether `I LOVE MOM` is intentional (personal message?) before moving it.
 - **Issue**:
 - **Status**: tested (`tests/unit/gameUtils.challenges.test.js`)
+
+#### DEBT-G-19: Spy theme shows the Minecraft background
+- **Where**: `src/constants/gameData.jsx:204` (`THEME_CONFIG.spy.style`)
+- **Category**: bug
+- **Severity**: medium (Thèmes is one of our 4 features)
+- **Likelihood**: high (every time the Spy theme is picked)
+- **Risk**: 6 (medium × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: the child picks the Spy theme and still sees the Minecraft background.
+- **Evidence**: `THEME_CONFIG.spy.style.backgroundImage` is `url('assets/themes/minecraft.png')`, while `assets/themes/spy.png` exists and is already used for the Spy card in `THEMES_LIST`. Found while fixing DEBT-G-05.
+- **Plan**: test that every theme has its own background and that the file exists, then point Spy to `spy.png`.
+- **Issue**:
+- **Status**: fixed (`feat/fix-spy-background`). `tests/unit/assets.test.js` checks that every theme background exists and that no two themes share one. Note for DEBT-G-16: `spy.png` carries a Gemini watermark (AI-generated) and shows a film title, "The Maltese Falcon"; its origin should be recorded with the other assets.
 
 ### Checked, no problem found
 
