@@ -1,7 +1,7 @@
 {
   "label": "latest",
   "date": "2026-11-23",
-  "commit": "b61465d",
+  "commit": "63f1e4c",
   "tag": null,
   "thresholds": {
     "complexity": 10,
@@ -10,8 +10,8 @@
   },
   "size": {
     "files": 41,
-    "lines": 7689,
-    "codeLines": 6980,
+    "lines": 7708,
+    "codeLines": 6997,
     "filesOverLimit": 7,
     "largest": [
       {
@@ -67,7 +67,7 @@
     ]
   },
   "complexity": {
-    "functions": 484,
+    "functions": 486,
     "average": 2.56,
     "max": 107,
     "overLimit": 12,
@@ -281,7 +281,7 @@
   },
   "dependencies": {
     "modules": 42,
-    "edges": 91,
+    "edges": 93,
     "circular": [],
     "orphans": [
       "components/drawers/MenuDrawer_old.jsx",
@@ -314,7 +314,7 @@
     "topFanIn": [
       {
         "module": "i18n/i18nContext.js",
-        "count": 10
+        "count": 11
       },
       {
         "module": "constants/gameData.jsx",
@@ -437,12 +437,12 @@
     ]
   },
   "tests": {
-    "testFiles": 28,
+    "testFiles": 29,
     "coverage": {
-      "lines": 87.81,
-      "statements": 86.86,
-      "functions": 83.73,
-      "branches": 79.83
+      "lines": 87.83,
+      "statements": 86.89,
+      "functions": 83.8,
+      "branches": 79.86
     }
   }
 }

@@ -10,6 +10,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 - i18n core (`src/i18n/`, ADR-0006): `t()` with English fallback, languages found from `src/i18n/locales/<code>/`, chosen language saved (`language_v1`). No text translated yet: nothing changes on screen.
 - Platform texts go through `t()` (`src/i18n/locales/en/menu.json`): home, level-up toast, death and restore screens, achievements, cosmetics and settings drawers, reset, bug report and parental modals, profile cards. Same English texts on screen: every test passes unchanged. A lint rule (`no-restricted-syntax`) now refuses a hardcoded text in these files. The word to type to confirm a reset comes from the language file.
 - Platform data texts go through `t()`: achievement names, descriptions and tier names (`achievements.json`), border effects and badge names (`cosmetics.json`). They leave `src/constants/achievements.js` and `CosmeticsDrawer.jsx`, so English lives in one place. Two "Locked"/"Unlocked" labels written in a ternary, missed by the lint rule, now go through `t()`; the rule also catches that case and template-literal `title`s. A pseudo-language test renders the game with every text wrapped in ⟪ ⟫ and fails on any data text left out. Same English on screen: every existing test passes unchanged.
+- Default profile name (« Player 1 ») comes from the language file, in the language of the moment when a profile is created or reset. Saved names never change, even when the language does (ADR-0006). Same names in English.
 
 ## 23 Nov 2026: sounds and themes
 

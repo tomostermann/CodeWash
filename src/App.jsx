@@ -35,7 +35,7 @@ import {
 import { useServices } from './services/servicesContext';
 import { useI18n } from './i18n/i18nContext';
 import { STORAGE_KEYS } from './services/config';
-import { DEFAULT_PARENT_STATUS, DEFAULT_PROFILE_NAMES, useProfiles } from './hooks/useProfiles';
+import { DEFAULT_PARENT_STATUS, defaultProfileName, defaultProfileNames, useProfiles } from './hooks/useProfiles';
 import { useCarousel } from './hooks/useCarousel';
 import { useAchievements } from './hooks/useAchievements';
 import { usePersistence } from './hooks/usePersistence';
@@ -740,8 +740,8 @@ const App = () => {
         
         // Update profile name in storage directly
         const currentProfileNames = storage.get(STORAGE_KEYS.PROFILE_NAMES);
-        const profileNamesObj = currentProfileNames ? JSON.parse(currentProfileNames) : { ...DEFAULT_PROFILE_NAMES };
-        profileNamesObj[currentProfile] = `Player ${currentProfile}`;
+        const profileNamesObj = currentProfileNames ? JSON.parse(currentProfileNames) : defaultProfileNames(t);
+        profileNamesObj[currentProfile] = defaultProfileName(currentProfile, t);
         storage.set(STORAGE_KEYS.PROFILE_NAMES, JSON.stringify(profileNamesObj));
         
         window.location.reload();
