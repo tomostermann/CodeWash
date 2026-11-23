@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { THEME_CONFIG } from '../../src/constants/gameData.jsx'
 
 const ROOT = resolve(import.meta.dirname, '../..')
 const SRC = join(ROOT, 'src')
@@ -13,31 +14,6 @@ const PUBLIC = join(ROOT, 'public')
 
 // Chemins cassés connus → entrée du registre docs/DEBT.md.
 const KNOWN_MISSING = {
-  // G-01 : les sons UI sont dans sounds/ui/ui/, pas sounds/ui/.
-  'assets/sounds/ui/actioncard_left.wav': 'G-01',
-  'assets/sounds/ui/actioncard_right.wav': 'G-01',
-  'assets/sounds/ui/click.wav': 'G-01',
-  'assets/sounds/ui/death.wav': 'G-01',
-  'assets/sounds/ui/fail.wav': 'G-01',
-  'assets/sounds/ui/levelup.wav': 'G-01',
-  'assets/sounds/ui/notification.wav': 'G-01',
-  'assets/sounds/ui/successful_hit.wav': 'G-01',
-  // G-04 : BASE_ASSETS.audio pointe vers des fichiers qui n'ont jamais existé.
-  'assets/sounds/bgm_1.wav': 'G-04',
-  'assets/sounds/click.wav': 'G-04',
-  'assets/sounds/damage.wav': 'G-04',
-  'assets/sounds/fail.wav': 'G-04',
-  'assets/sounds/faint.wav': 'G-04',
-  'assets/sounds/hit_1.wav': 'G-04',
-  'assets/sounds/levelup.wav': 'G-04',
-  'assets/sounds/match_success.wav': 'G-04',
-  'assets/sounds/mismatch.wav': 'G-04',
-  'assets/sounds/success.wav': 'G-04',
-  // G-05 : images de thème manquantes (dos de cartes, logo spy).
-  'assets/themes/kpop_memorycard.jpg': 'G-05',
-  'assets/themes/pokemon_memorycard.jpg': 'G-05',
-  'assets/themes/spy_logo.png': 'G-05',
-  'assets/themes/spy_memorycard.jpg': 'G-05',
   // G-14 : src/constants/assets.js, code mort qui référence des fichiers absents.
   'assets/audio/background_music.mp3': 'G-14',
   'assets/audio/battle_music.mp3': 'G-14',
@@ -51,10 +27,9 @@ const KNOWN_MISSING = {
   'assets/ui/health_bar.png': 'G-14',
 }
 
-// G-01 + G-06 : soundManager cherche les sons de mobs dans sounds/mob/<dossier>/,
-// les fichiers sont dans sounds/mob/mob/<dossier>/ ; 3 dossiers n'existent nulle part.
-const MOB_SOUND_DIR_CODE = 'assets/sounds/mob'
-const MOB_SOUND_DIR_REAL = 'assets/sounds/mob/mob'
+// soundManager cherche les sons de mobs dans sounds/mob/<dossier>/ (G-01 réparé :
+// les dossiers ont été remontés d'un niveau). G-06 : 3 dossiers n'existent nulle part.
+const MOB_SOUND_DIR = 'assets/sounds/mob'
 const KNOWN_MISSING_MOB_FOLDERS = ['creaking', 'warden', 'witch']
 
 const listSourceFiles = (dir) =>
@@ -111,12 +86,32 @@ describe('sons de mobs (MOB_FOLDER_MAP)', () => {
   const folderMap = readMobFolderMap()
   const folders = [...new Set(Object.values(folderMap))]
 
-  it('G-01 : aucun dossier n’existe au chemin utilisé par le code', () => {
-    expect(folders.filter((f) => exists(`${MOB_SOUND_DIR_CODE}/${f}`))).toEqual([])
+  it('G-01 : les dossiers sont au chemin utilisé par le code, plus de niveau mob/mob/', () => {
+    expect(exists(`${MOB_SOUND_DIR}/mob`)).toBe(false)
+    expect(folders.some((f) => exists(`${MOB_SOUND_DIR}/${f}`))).toBe(true)
   })
 
-  it('G-06 : tous les dossiers existent au vrai chemin, sauf creaking, warden et witch', () => {
-    const missing = folders.filter((f) => !exists(`${MOB_SOUND_DIR_REAL}/${f}`)).sort()
+  it('G-06 : tous les dossiers existent, sauf creaking, warden et witch', () => {
+    const missing = folders.filter((f) => !exists(`${MOB_SOUND_DIR}/${f}`)).sort()
     expect(missing).toEqual(KNOWN_MISSING_MOB_FOLDERS)
+  })
+
+  it('G-01 : les sons UI sont au chemin utilisé par le code, plus de niveau ui/ui/', () => {
+    expect(exists('assets/sounds/ui/ui')).toBe(false)
+    expect(exists('assets/sounds/ui/click.wav')).toBe(true)
+  })
+})
+
+describe('images des thèmes (THEME_CONFIG)', () => {
+  const themes = Object.entries(THEME_CONFIG)
+
+  it.each(themes)('G-05 : le thème %s a un logo et un dos de carte qui existent', (_id, theme) => {
+    expect(exists(theme.assets.logo)).toBe(true)
+    expect(exists(theme.assets.cardBack)).toBe(true)
+  })
+
+  it('G-05 : chaque thème a son propre dos de carte', () => {
+    const cardBacks = themes.map(([, theme]) => theme.assets.cardBack)
+    expect(new Set(cardBacks).size).toBe(cardBacks.length)
   })
 })

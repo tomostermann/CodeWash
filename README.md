@@ -121,7 +121,7 @@ The Windows build (`build-exe.yml`) still targets `windows-latest` and cannot ru
 
 Found while launching the original project. Each one is tracked as a GitHub issue and will go into the technical debt register (`docs/DEBT.md`).
 
-- **UI and mob sounds never play.** The code loads `assets/sounds/ui/click.wav` and `assets/sounds/mob/<mob>/hurt.wav`, but the files are in `assets/sounds/ui/ui/` and `assets/sounds/mob/mob/<mob>/`. Only the background music works.
+- ~~**UI and mob sounds never play.**~~ Fixed: the sound folders were moved to where the code loads them (DEBT-G-01).
 - **Errors on first launch.** With no save yet, the console shows `Failed to parse theme` and `Failed to parse stats`. They are caught and harmless, but they hide real errors.
 - **Very heavy music files.** The 6 background tracks are uncompressed `.wav`, up to 50 MB each (about 200 MB in total). They slow down cloning, building and startup.
 - **No Content-Security-Policy.** Electron prints a security warning in development.

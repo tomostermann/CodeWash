@@ -4,7 +4,6 @@
  */
 
 import { createAudioService } from '../services/audio';
-import { BASE_ASSETS } from '../constants/gameData';
 
 // Every sound goes through the audio adapter (src/services/audio.js).
 let audioService = createAudioService();
@@ -320,13 +319,15 @@ export const playAxolotlNote = (color) => {
 
 /**
  * Play the "pair found" / "sequence completed" sound.
+ * Reuses the UI hit sound: the original match file never existed (DEBT-G-04).
  */
-export const playMatch = () => audioService.play(BASE_ASSETS.audio.match, sfxVolume);
+export const playMatch = () => audioService.play(UI_SOUNDS.successful_hit, sfxVolume);
 
 /**
  * Play the "wrong answer" sound.
+ * Reuses the UI fail sound: the original mismatch file never existed (DEBT-G-04).
  */
-export const playMismatch = () => audioService.play(BASE_ASSETS.audio.mismatch, sfxVolume);
+export const playMismatch = () => audioService.play(UI_SOUNDS.fail, sfxVolume);
 
 // Export UI sound names for reference
 export const UI_SOUND_NAMES = Object.keys(UI_SOUNDS);

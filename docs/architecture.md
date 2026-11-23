@@ -186,10 +186,10 @@ Total: 156 side-effect calls (fullscreen and portals not counted), most of them 
 ## 7. Assets
 
 - Served from `public/assets/` and referenced with **relative string paths** (`assets/...`) spread over `gameData.jsx`, `soundManager.js` and `SkillCard.jsx`.
-- Sounds on disk: `sounds/axolotl/*.wav`, `sounds/bgm/*.wav`, `sounds/ui/ui/*.wav`, `sounds/mob/mob/<mob>/*.wav`.
+- Sounds on disk: `sounds/axolotl/*.wav`, `sounds/bgm/*.wav`, `sounds/ui/*.wav`, `sounds/mob/<mob>/*.wav` (moved up one level for DEBT-G-01).
 - Paths in code that do **not** match the disk:
   - `soundManager` → `sounds/ui/x.wav`, `sounds/mob/<mob>/…` (extra `ui/` and `mob/` folder on disk);
-  - `BASE_ASSETS.audio` in `gameData.jsx` → `sounds/match_success.wav`, `sounds/mismatch.wav`, `sounds/click.wav`… none of these files exist. The memory game's match/mismatch sounds never play.
+  - `BASE_ASSETS.audio` in `gameData.jsx` pointed to `sounds/match_success.wav`, `sounds/mismatch.wav`… none of these files existed. Removed with DEBT-G-04: match/mismatch now reuse `ui/successful_hit.wav` and `ui/fail.wav`.
 
 ## 8. Electron and build
 

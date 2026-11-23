@@ -4,12 +4,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react'
 import SkillCard from '../../src/components/skills/SkillCard.jsx'
-import {
-  SKILL_DATA,
-  THEME_CONFIG,
-  FRIENDLY_MOBS,
-  BASE_ASSETS,
-} from '../../src/constants/gameData.jsx'
+import { SKILL_DATA, THEME_CONFIG, FRIENDLY_MOBS } from '../../src/constants/gameData.jsx'
 
 // Seul le clic est neutralisé : les autres sons passent par le vrai soundManager
 // et son adapter audio, ce qui vérifie le chemin réel jusqu'à Audio.
@@ -17,6 +12,10 @@ vi.mock('../../src/utils/soundManager', async (importOriginal) => ({
   ...(await importOriginal()),
   playClick: vi.fn(),
 }))
+
+// DEBT-G-04 réparé : les fichiers d'origine n'ont jamais existé, on réutilise des sons UI.
+const MATCH_SOUND = 'assets/sounds/ui/successful_hit.wav'
+const MISMATCH_SOUND = 'assets/sounds/ui/fail.wav'
 
 // jsdom ne joue pas de son : faux Audio qui garde la liste des fichiers demandés.
 let playedSounds = []
@@ -101,7 +100,7 @@ describe('mini-jeu mémoire', () => {
 
     advance(300)
     expect(cards(container)).toHaveLength(4)
-    expect(playedSounds).toEqual([BASE_ASSETS.audio.match])
+    expect(playedSounds).toEqual([MATCH_SOUND])
   })
 
   it('deux cartes différentes : son "mismatch", tremblement, puis retournées après 300 + 500 ms', () => {
@@ -111,7 +110,7 @@ describe('mini-jeu mémoire', () => {
     expect(cards(container)[0]).toHaveClass('rotate-y-180')
 
     advance(300)
-    expect(playedSounds).toEqual([BASE_ASSETS.audio.mismatch])
+    expect(playedSounds).toEqual([MISMATCH_SOUND])
     expect(cards(container)[0]).toHaveClass('animate-shake-flipped')
 
     advance(500)
@@ -139,11 +138,6 @@ describe('mini-jeu mémoire', () => {
     expect(onMathSubmit).not.toHaveBeenCalled()
     advance(500)
     expect(onMathSubmit).toHaveBeenCalledExactlyOnceWith('WIN')
-  })
-
-  it('DEBT-G-04 : les sons match/mismatch pointent vers des fichiers absents', () => {
-    expect(BASE_ASSETS.audio.match).toBe('assets/sounds/match_success.wav')
-    expect(BASE_ASSETS.audio.mismatch).toBe('assets/sounds/mismatch.wav')
   })
 
   it('DEBT-G-10 : la victoire est encore envoyée après le démontage du composant', () => {
@@ -216,7 +210,7 @@ describe('mini-jeu Simon (patterns)', () => {
 
     expect(screen.queryByText('Your turn!')).not.toBeInTheDocument()
     expect(screen.queryByText(/Game Over/)).not.toBeInTheDocument()
-    expect(playedSounds).toContain(BASE_ASSETS.audio.mismatch)
+    expect(playedSounds).toContain(MISMATCH_SOUND)
     expect(onMathSubmit).not.toHaveBeenCalled()
   })
 
@@ -272,7 +266,7 @@ describe('mini-jeu écriture', () => {
     const { container, onMathSubmit } = renderSkill('writing', { challenge })
     fireEvent.change(input(container), { target: { value: 'dog' } })
 
-    expect(playedSounds).toEqual([BASE_ASSETS.audio.mismatch])
+    expect(playedSounds).toEqual([MISMATCH_SOUND])
     expect(input(container)).toBeDisabled()
     expect(onMathSubmit).not.toHaveBeenCalled()
 
