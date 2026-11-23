@@ -82,6 +82,23 @@ describe('Simon', () => {
     expect(screen.getAllByRole('img')).toHaveLength(2)
   })
 
+  it('bon clic au milieu de la séquence : on attend la suite, sans victoire', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5) // toujours Cyan
+    const onAnswer = vi.fn()
+    render(<PatternsPanel onAnswer={onAnswer} difficulty={1} />)
+    const cyan = () => screen.getByText('Cyan', { selector: 'span' }).parentElement
+    advance(500 + 800 + 280)
+    fireEvent.click(cyan()) // manche 1 gagnée
+    advance(300 + 500 + 500 + 2 * (800 + 280))
+    fireEvent.click(cyan()) // 1re note sur 2
+    expect(screen.getByText('Your turn!')).toBeInTheDocument()
+    advance(300)
+    expect(onAnswer).toHaveBeenCalledTimes(1)
+    fireEvent.click(cyan()) // 2e note : manche 2 gagnée
+    advance(300)
+    expect(onAnswer).toHaveBeenLastCalledWith('WIN', 3)
+  })
+
   it('difficulté 7 : une manche gagnée tire une séquence toute neuve, plus longue', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     const onAnswer = vi.fn()
