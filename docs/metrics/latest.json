@@ -1,7 +1,7 @@
 {
   "label": "latest",
-  "date": "2026-11-20",
-  "commit": "1db5015",
+  "date": "2026-11-23",
+  "commit": "b61465d",
   "tag": null,
   "thresholds": {
     "complexity": 10,
@@ -9,10 +9,10 @@
     "fileLines": 300
   },
   "size": {
-    "files": 37,
-    "lines": 7470,
-    "codeLines": 6787,
-    "filesOverLimit": 8,
+    "files": 41,
+    "lines": 7689,
+    "codeLines": 6980,
+    "filesOverLimit": 7,
     "largest": [
       {
         "file": "src/components/ui/GlobalStyles.jsx",
@@ -21,8 +21,8 @@
       },
       {
         "file": "src/App.jsx",
-        "lines": 1188,
-        "code": 1069
+        "lines": 1190,
+        "code": 1071
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
@@ -31,8 +31,8 @@
       },
       {
         "file": "src/constants/gameData.jsx",
-        "lines": 417,
-        "code": 393
+        "lines": 416,
+        "code": 392
       },
       {
         "file": "src/utils/gameUtils.js",
@@ -41,34 +41,34 @@
       },
       {
         "file": "src/utils/soundManager.js",
-        "lines": 333,
-        "code": 287
+        "lines": 341,
+        "code": 294
       },
       {
         "file": "src/components/drawers/CosmeticsDrawer.jsx",
-        "lines": 323,
-        "code": 309
+        "lines": 326,
+        "code": 312
       },
       {
         "file": "src/constants/achievements.js",
-        "lines": 319,
-        "code": 289
+        "lines": 282,
+        "code": 253
       },
       {
         "file": "src/components/drawers/MenuDrawer.jsx",
-        "lines": 263,
-        "code": 243
+        "lines": 268,
+        "code": 248
       },
       {
-        "file": "src/components/drawers/MenuDrawer_old.jsx",
-        "lines": 232,
-        "code": 220
+        "file": "src/utils/achievementUtils.js",
+        "lines": 239,
+        "code": 202
       }
     ]
   },
   "complexity": {
-    "functions": 457,
-    "average": 2.59,
+    "functions": 484,
+    "average": 2.56,
     "max": 107,
     "overLimit": 12,
     "longFunctions": 22,
@@ -82,49 +82,49 @@
       },
       {
         "file": "src/components/drawers/MenuDrawer.jsx",
-        "line": 142,
+        "line": 147,
         "name": "(anonymous) {Object.values(ACHIEVEMENTS).m",
         "complexity": 27,
         "lines": 102
       },
       {
         "file": "src/App.jsx",
-        "line": 334,
+        "line": 336,
         "name": "(anonymous) setSkills(prev => {",
         "complexity": 24,
         "lines": 170
       },
       {
         "file": "src/components/drawers/CosmeticsDrawer.jsx",
-        "line": 108,
+        "line": 111,
         "name": "(anonymous) {BORDER_EFFECTS.map((effect, i",
         "complexity": 21,
         "lines": 115
       },
       {
         "file": "src/App.jsx",
-        "line": 209,
+        "line": 211,
         "name": "handleSuccessHit",
         "complexity": 17,
         "lines": 268
       },
       {
         "file": "src/App.jsx",
-        "line": 54,
+        "line": 55,
         "name": "App",
         "complexity": 16,
-        "lines": 905
+        "lines": 906
       },
       {
         "file": "src/App.jsx",
-        "line": 1082,
+        "line": 1084,
         "name": "(anonymous) {visibleItems.map((item) => {",
         "complexity": 16,
         "lines": 41
       },
       {
         "file": "src/components/drawers/CosmeticsDrawer.jsx",
-        "line": 227,
+        "line": 230,
         "name": "(anonymous) {ACHIEVEMENT_EFFECTS.map((effe",
         "complexity": 15,
         "lines": 86
@@ -154,10 +154,10 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 54,
+        "line": 55,
         "name": "App",
         "complexity": 16,
-        "lines": 905
+        "lines": 906
       },
       {
         "file": "src/components/skills/SkillCard.jsx",
@@ -168,24 +168,24 @@
       },
       {
         "file": "src/components/drawers/CosmeticsDrawer.jsx",
-        "line": 29,
+        "line": 31,
         "name": "CosmeticsDrawer",
         "complexity": 1,
-        "lines": 280
+        "lines": 281
       },
       {
         "file": "src/App.jsx",
-        "line": 209,
+        "line": 211,
         "name": "handleSuccessHit",
         "complexity": 17,
         "lines": 268
       },
       {
         "file": "src/components/drawers/MenuDrawer.jsx",
-        "line": 19,
+        "line": 23,
         "name": "MenuDrawer",
         "complexity": 2,
-        "lines": 222
+        "lines": 223
       },
       {
         "file": "src/components/drawers/MenuDrawer_old.jsx",
@@ -196,21 +196,21 @@
       },
       {
         "file": "src/App.jsx",
-        "line": 334,
+        "line": 336,
         "name": "(anonymous) setSkills(prev => {",
         "complexity": 24,
         "lines": 170
       },
       {
         "file": "src/components/profile/ProfileCard.jsx",
-        "line": 7,
+        "line": 8,
         "name": "ProfileCard",
         "complexity": 11,
-        "lines": 121
+        "lines": 122
       },
       {
         "file": "src/components/drawers/CosmeticsDrawer.jsx",
-        "line": 108,
+        "line": 111,
         "name": "(anonymous) {BORDER_EFFECTS.map((effect, i",
         "complexity": 21,
         "lines": 115
@@ -248,40 +248,40 @@
     }
   },
   "duplication": {
-    "percentage": 5.29,
-    "duplicatedLines": 330,
-    "clones": 10,
+    "percentage": 2.37,
+    "duplicatedLines": 159,
+    "clones": 11,
     "biggest": [
       {
-        "lines": 134,
-        "a": "src/components/drawers/MenuDrawer.jsx:41",
-        "b": "src/components/drawers/MenuDrawer_old.jsx:85"
-      },
-      {
-        "lines": 80,
-        "a": "src/components/drawers/MenuDrawer.jsx:57",
-        "b": "src/components/drawers/MenuDrawer_old.jsx:95"
-      },
-      {
         "lines": 29,
-        "a": "src/components/drawers/CosmeticsDrawer.jsx:259",
-        "b": "src/components/drawers/CosmeticsDrawer.jsx:118"
+        "a": "src/components/drawers/CosmeticsDrawer.jsx:262",
+        "b": "src/components/drawers/CosmeticsDrawer.jsx:121"
       },
       {
         "lines": 24,
-        "a": "src/components/drawers/CosmeticsDrawer.jsx:261",
-        "b": "src/components/drawers/CosmeticsDrawer.jsx:154"
+        "a": "src/components/drawers/CosmeticsDrawer.jsx:264",
+        "b": "src/components/drawers/CosmeticsDrawer.jsx:157"
+      },
+      {
+        "lines": 18,
+        "a": "src/components/drawers/MenuDrawer.jsx:62",
+        "b": "src/components/drawers/MenuDrawer_old.jsx:95"
       },
       {
         "lines": 15,
-        "a": "src/components/drawers/MenuDrawer.jsx:36",
-        "b": "src/components/drawers/MenuDrawer_old.jsx:50"
+        "a": "src/components/drawers/CosmeticsDrawer.jsx:247",
+        "b": "src/components/drawers/CosmeticsDrawer.jsx:131"
+      },
+      {
+        "lines": 14,
+        "a": "src/components/modals/ResetModal.jsx:59",
+        "b": "src/components/ui/ParentalVerificationModal.jsx:81"
       }
     ]
   },
   "dependencies": {
-    "modules": 38,
-    "edges": 71,
+    "modules": 42,
+    "edges": 91,
     "circular": [],
     "orphans": [
       "components/drawers/MenuDrawer_old.jsx",
@@ -292,7 +292,7 @@
     "topFanOut": [
       {
         "module": "App.jsx",
-        "count": 22
+        "count": 23
       },
       {
         "module": "components/skills/SkillCard.jsx",
@@ -304,33 +304,33 @@
       },
       {
         "module": "components/drawers/MenuDrawer.jsx",
-        "count": 5
+        "count": 6
       },
       {
-        "module": "services/servicesContext.js",
-        "count": 4
+        "module": "components/drawers/CosmeticsDrawer.jsx",
+        "count": 5
       }
     ],
     "topFanIn": [
       {
-        "module": "constants/gameData.jsx",
+        "module": "i18n/i18nContext.js",
         "count": 10
+      },
+      {
+        "module": "constants/gameData.jsx",
+        "count": 9
       },
       {
         "module": "components/ui/SafeImage.jsx",
         "count": 7
       },
       {
-        "module": "utils/gameUtils.js",
-        "count": 5
-      },
-      {
-        "module": "constants/achievements.js",
-        "count": 4
+        "module": "utils/achievementUtils.js",
+        "count": 6
       },
       {
         "module": "services/config.js",
-        "count": 4
+        "count": 5
       }
     ]
   },
@@ -394,16 +394,16 @@
     }
   },
   "bundle": {
-    "buildSeconds": 1,
-    "jsKb": 356,
-    "jsGzipKb": 100,
+    "buildSeconds": 0.7,
+    "jsKb": 363,
+    "jsGzipKb": 103,
     "cssKb": 60,
     "cssGzipKb": 11,
     "distMb": 241.3
   },
   "assets": {
     "totalMb": 240.9,
-    "files": 240,
+    "files": 244,
     "byFolder": {
       "badges": 1.7,
       "difficulty": 0.2,
@@ -437,12 +437,12 @@
     ]
   },
   "tests": {
-    "testFiles": 24,
+    "testFiles": 28,
     "coverage": {
-      "lines": 87.01,
-      "statements": 85.94,
-      "functions": 82.83,
-      "branches": 78.24
+      "lines": 87.81,
+      "statements": 86.86,
+      "functions": 83.73,
+      "branches": 79.83
     }
   }
 }

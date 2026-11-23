@@ -28,7 +28,8 @@
     "color": "Color",
     "badgeRequired": "{badge} Badge Required",
     "earnBadge": "Earn the {badge} badge to unlock this effect",
-    "locked": "✗ Locked"
+    "locked": "✗ Locked",
+    "unlocked": "✓ Unlocked"
   },
   "achievements": {
     "title": "Achievements",
@@ -37,12 +38,15 @@
     "count": "Achievements:",
     "level": "Lvl {level}",
     "tierLevel": "{tier} (Lvl {level})",
+    "badgeTitle": "{badge} - Level {level}",
     "legendary": "LEGENDARY!",
     "legendaryLevel": "LEGENDARY! (Lvl 180+)",
     "special": "Special Achievements",
     "progress": "Progress: {progress}",
     "next": "Next: {next}",
-    "maxTier": "MAX TIER REACHED!"
+    "maxTier": "MAX TIER REACHED!",
+    "locked": "🔒 Locked",
+    "unlocked": "✓ Unlocked"
   },
   "settings": {
     "title": "Settings",

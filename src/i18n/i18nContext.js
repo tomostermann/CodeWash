@@ -5,8 +5,8 @@
  * English, so existing tests keep reading the same texts.
  */
 import { createContext, useContext } from 'react';
-import { LANGUAGES, MESSAGES } from './locales.js';
-import { createTranslator, FALLBACK_LANGUAGE } from './translator.js';
+import { LANGUAGES, translateEnglish } from './locales.js';
+import { FALLBACK_LANGUAGE } from './translator.js';
 
 /**
  * Language to open the game in: the saved choice, else the browser language if we
@@ -28,7 +28,7 @@ export const I18nContext = createContext({
     language: FALLBACK_LANGUAGE,
     languages: LANGUAGES,
     setLanguage: () => {},
-    t: createTranslator({ messages: MESSAGES, language: FALLBACK_LANGUAGE }),
+    t: translateEnglish,
 });
 
 /** The translator of the nearest `I18nProvider`, or English. */
