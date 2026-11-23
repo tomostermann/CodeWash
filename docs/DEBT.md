@@ -56,7 +56,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-02 | BGM `.wav` files are too heavy | performance | medium | high | 6 | P1 | M | #3 | open |
 | DEBT-G-03 | Speech recognition unverified in Electron | bug | high | medium | 6 | P1 | M | #7 | tested |
 | DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | high | 6 | P1 | S | #9 | fixed |
-| DEBT-G-05 | 3 of 4 themes have missing images | bug | high | high | 9 | P1 | S | #10 | tested |
+| DEBT-G-05 | 3 of 4 themes have missing images | bug | high | high | 9 | P1 | S | #10 | fixed |
 | DEBT-G-06 | Mob sound mapping incomplete | bug | low | high | 3 | P2 | S | #11 | tested |
 | DEBT-G-07 | Missing assets fail silently | maintainability | medium | high | 6 | P1 | S | #12 | tested |
 | DEBT-G-08 | 32 asset paths point to files that do not exist | tooling | medium | high | 6 | P1 | S | #13 | tested |
@@ -226,7 +226,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: `assets/themes/kpop_memorycard.jpg`, `pokemon_memorycard.jpg`, `spy_memorycard.jpg` and `spy_logo.png` do not exist in `public/assets/themes/`. Only Minecraft is complete.
 - **Plan**: asset existence test (DEBT-G-08) per theme, then a theme contract test (every theme has the same keys and existing files) before adding new themes.
 - **Issue**: #10
-- **Status**: tested (`tests/unit/assets.test.js`)
+- **Status**: fixed (`feat/fix-theme-images`): K-pop, Pokémon and Spy each get their own card back (`assets/themes/memorycard_kpop.svg`, `memorycard_pokemon.svg`, `memorycard_spy.svg`); Spy gets a simple text logo, `assets/themes/spy_logo.svg`. All SVGs were drawn by the team, with no copied characters or logos, so no license question (DEBT-G-16). `tests/unit/assets.test.js` now checks that every theme has an existing logo and card back, and that no two themes share a card back.
 
 #### DEBT-G-06: Mob sound mapping incomplete
 - **Where**: `src/utils/soundManager.js:29-81` (`MOB_FOLDER_MAP`)
@@ -284,7 +284,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Evidence**: script that extracts every `'assets/…'` string in `src/` (248 static paths) and checks `public/`: 32 missing. Paths built with templates (`${folder}`) are not covered.
 - **Plan**: turn it into a Vitest test (`assets.test.js`) that runs in CI. Later: build paths from one `assetPath()` helper so template paths are checked too.
 - **Issue**: #13
-- **Status**: tested (`tests/unit/assets.test.js`). 14 paths left after the DEBT-G-01 and G-04 fixes.
+- **Status**: tested (`tests/unit/assets.test.js`). 10 paths left after the DEBT-G-01, G-04 and G-05 fixes, all in the dead file `src/constants/assets.js` (DEBT-G-14).
 
 #### DEBT-G-09: `SkillCard` holds every mini-game
 - **Where**: `src/components/skills/SkillCard.jsx:65-778`
