@@ -1,7 +1,8 @@
 import React from 'react';
 import { Trophy } from 'lucide-react';
-import { ACHIEVEMENTS, TIER_COLORS, TIER_NAMES } from '../../constants/achievements';
+import { ACHIEVEMENTS, TIER_COLORS } from '../../constants/achievements';
 import { useI18n } from '../../i18n/i18nContext';
+import { getAchievementName, getTierName, getTierRank } from '../../utils/achievementUtils';
 
 /**
  * AchievementToast Component
@@ -14,15 +15,14 @@ const AchievementToast = ({ achievementId, tierIndex = null }) => {
     if (!achievement) return null;
     
     // Determine display values
-    let displayName = achievement.name;
+    let displayName = getAchievementName(achievementId, t);
     let tierColor = null;
     let tierName = null;
     
     if (achievement.isTiered && tierIndex !== null && tierIndex >= 0) {
-        const tier = achievement.tiers[tierIndex];
-        displayName = tier.tierName;
+        displayName = getTierName(achievementId, tierIndex, t);
         tierColor = TIER_COLORS[tierIndex + 1];
-        tierName = TIER_NAMES[tierIndex];
+        tierName = getTierRank(tierIndex, t);
     }
     
     const Icon = achievement.icon;
