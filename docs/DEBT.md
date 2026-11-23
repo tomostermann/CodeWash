@@ -57,7 +57,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-03 | Speech recognition unverified in Electron | bug | high | medium | 6 | P1 | M | #7 | tested |
 | DEBT-G-04 | Memory game match/mismatch sounds point to missing files | bug | medium | high | 6 | P1 | S | #9 | fixed |
 | DEBT-G-05 | 3 of 4 themes have missing images | bug | high | high | 9 | P1 | S | #10 | fixed |
-| DEBT-G-06 | Mob sound mapping incomplete | bug | low | high | 3 | P2 | S | #11 | tested |
+| DEBT-G-06 | Mob sound mapping incomplete | bug | low | high | 3 | P2 | S | #11 | fixed |
 | DEBT-G-07 | Missing assets fail silently | maintainability | medium | high | 6 | P1 | S | #12 | tested |
 | DEBT-G-08 | 32 asset paths point to files that do not exist | tooling | medium | high | 6 | P1 | S | #13 | tested |
 | DEBT-G-09 | `SkillCard` holds every mini-game | maintainability | high | high | 9 | P1 | L | #14 | open |
@@ -237,10 +237,10 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 - **Priority**: P2
 - **Effort**: S
 - **Impact**: once DEBT-G-01 is fixed, some mobs stay silent.
-- **Evidence**: mapped but no folder on disk: Witch, Warden, Creaking. Mobs in `gameData` with no mapping: Bogged, Breeze, Parched, Herobrine. 9 folders on disk never used: husk, illusionist, silverfish, stray, vex, vindicator, zoglin, zombie_villager, zombified_piglin.
+- **Evidence**: mapped but no folder on disk: Witch, Warden, Creaking. Mobs in `gameData` with no mapping: Bogged, Breeze, Parched, Herobrine. 9 folders on disk never used: husk, illusionist, silverfish, stray, vex, vindicator, zoglin, zombie_villager, zombified_piglin. Some folders hold only one of the two combat sounds: Ender Dragon, Magma Cube and Slime have no `death.wav`, Phantom and Spider have no `hurt.wav`.
 - **Plan**: test that every mob in `HOSTILE_MOBS`, `BOSS_MOBS`, `MINIBOSS_MOBS` has a sound folder or is explicitly listed as silent.
 - **Issue**: #11
-- **Status**: tested (`tests/unit/assets.test.js`)
+- **Status**: fixed (`feat/fix-mob-sounds`). Mobs without a folder borrow the one of a close mob: Witch → illusionist, Warden → zoglin, Creaking → irongolem, Bogged → skeleton, Parched → stray, Breeze → vex. Herobrine is silent on purpose (`SILENT_MOBS`). Folders with only one combat sound play it for both (`MOB_SOUND_FALLBACK`). `tests/unit/assets.test.js` checks that every combat mob has an existing hurt and death sound or is listed as silent. Still unused: husk, silverfish, vindicator, zombie_villager, zombified_piglin. Friendly mobs (`say.wav`) were not part of this fix.
 
 #### DEBT-G-10: `SkillCard` timers are never cleared
 - **Where**: `src/components/skills/SkillCard.jsx:260-421`, e.g. `playSequence` at `:297-317`
