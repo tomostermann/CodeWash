@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../../src/App.jsx'
 import { getDefaultStats } from '../../../src/utils/achievementUtils.js'
 
-const SKILL_IDS = ['reading', 'math', 'writing', 'cleaning', 'memory', 'patterns']
+const SKILL_IDS = ['reading', 'math', 'writing', 'cleaning', 'memory', 'patterns', 'trivia']
 const TODAY = '2026-11-16'
 
 const readJson = (key) => JSON.parse(localStorage.getItem(key))
@@ -30,7 +30,7 @@ afterEach(() => {
 })
 
 describe('smoke', () => {
-  it('<App /> se rend sans planter et affiche les 6 compétences', () => {
+  it('<App /> se rend sans planter et affiche les 7 compétences', () => {
     render(<App />)
     for (const name of [
       'Enchanting Table',
@@ -39,6 +39,7 @@ describe('smoke', () => {
       'Chest Management',
       "Match n' Hatch",
       'Logic Building',
+      'Library',
     ]) {
       expect(screen.getAllByText(name).length).toBeGreaterThan(0)
     }
@@ -69,7 +70,7 @@ describe('premier lancement (aucune sauvegarde)', () => {
 
   // 20/11 (DEBT-P-12) : seul changement voulu du format, le champ `version` s'ajoute.
   // Les anciennes sauvegardes, sans ce champ, se lisent toujours (tests/unit/platform).
-  it('format de la sauvegarde : { version: 1, skills, theme, stats }, 6 compétences au niveau 1', () => {
+  it('format de la sauvegarde : { version: 1, skills, theme, stats }, 7 compétences au niveau 1 (Trivia ajouté le 23/11)', () => {
     render(<App />)
     const data = save(1)
     expect(Object.keys(data).sort()).toEqual(['skills', 'stats', 'theme', 'version'])

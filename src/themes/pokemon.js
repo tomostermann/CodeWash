@@ -26,6 +26,7 @@ export default {
         writing: { name: 'Scribing', boss: 'Dragon' },
         cleaning: { name: 'Looting', boss: 'Mimic' },
         memory: { name: 'Runes', boss: 'Wisp' },
-        patterns: { name: 'Rituals', boss: 'Cultist' }
+        patterns: { name: 'Rituals', boss: 'Cultist' },
+        trivia: { name: 'Trainer Quiz', boss: 'Professor' }
     }
 };

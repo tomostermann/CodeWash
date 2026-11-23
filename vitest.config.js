@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { defineConfig, mergeConfig } from 'vitest/config'
 import viteConfig from './vite.config.js'
 
@@ -15,6 +16,11 @@ export default mergeConfig(
       // local mais dépassent 5 s sur le runner self-hosted partagé quand il est chargé (PR #70,
       // 10 timeouts dans des fichiers que la PR ne touchait pas). Un vrai blocage échoue quand même.
       testTimeout: 20000,
+      // CI : 2 workers au lieu d'un par cœur. Le runner self-hosted annonce beaucoup de cœurs
+      // mais n'a pas la mémoire pour autant de jsdom + couverture v8 en parallèle : il sature,
+      // perd la connexion avec GitHub (« The self-hosted runner lost communication ») et le job
+      // tourne ~12 min avant d'être tué. 23/11 : dev, feat/i18n-fr et feat/trivia touchés.
+      maxWorkers: process.env.CI ? 2 : undefined,
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{js,jsx}'],

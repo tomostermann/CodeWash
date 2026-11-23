@@ -105,9 +105,9 @@ describe('fillMissingFields : anciennes sauvegardes', () => {
 })
 
 describe('usePersistence : chargement', () => {
-  it('sans sauvegarde : 6 compétences au niveau 1, thème minecraft, bordure par défaut', () => {
+  it('sans sauvegarde : 7 compétences au niveau 1, thème minecraft, bordure par défaut', () => {
     const { result } = setup()
-    expect(Object.keys(result.current.skills)).toHaveLength(6)
+    expect(Object.keys(result.current.skills)).toHaveLength(7)
     expect(result.current.skills.reading.level).toBe(1)
     expect(result.current.activeTheme).toBe('minecraft')
     expect(result.current.selectedBorder).toBe('solid')

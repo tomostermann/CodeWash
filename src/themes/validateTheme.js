@@ -4,7 +4,7 @@ import { COSTUME_SLOTS } from './costumes.js';
 
 // Mini-games a theme must name. Kept here (not read from gameData) to avoid an import
 // cycle; tests/unit/themes.test.js checks it matches SKILL_DATA.
-export const THEME_SKILL_IDS = ['reading', 'math', 'writing', 'cleaning', 'memory', 'patterns'];
+export const THEME_SKILL_IDS = ['reading', 'math', 'writing', 'cleaning', 'memory', 'patterns', 'trivia'];
 export const THEME_IMAGE_KEYS = ['background', 'logo', 'cardBack'];
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
