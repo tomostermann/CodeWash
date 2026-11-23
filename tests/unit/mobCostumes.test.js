@@ -10,7 +10,7 @@ import {
   BOSS_MOBS,
   MINIBOSS_MOBS,
 } from '../../src/constants/gameData.jsx'
-import { MOB_COSTUME_SLOT, COSTUME_SLOTS, getMobCostume } from '../../src/constants/mobCostumes.js'
+import { MOB_COSTUME_SLOT, COSTUME_SLOTS, getMobCostume } from '../../src/themes/costumes.js'
 
 const PUBLIC = resolve(import.meta.dirname, '../../public')
 const exists = (path) => existsSync(join(PUBLIC, path))

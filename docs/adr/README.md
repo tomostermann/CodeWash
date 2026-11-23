@@ -48,3 +48,4 @@ Each ADR settles or frames debt items of [`docs/DEBT.md`](../DEBT.md); the regis
 | [0003](0003-io-adapters.md) | Clock, random and storage go through injected adapters | DEBT-P-12, P-19, G-12 | Proposed |
 | [0005](0005-split-app-into-hooks.md) | Split `App.jsx` into platform hooks, keep the save format | DEBT-P-10, P-11, P-12 | Accepted |
 | [0006](0006-in-house-i18n.md) | A small in-house i18n, languages found from their folder | Mission Translation | Accepted |
+| [0007](0007-theme-manifests.md) | One manifest per theme, checked when the game loads | DEBT-G-13 (themes part) | Accepted |

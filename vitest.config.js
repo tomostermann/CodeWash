@@ -11,6 +11,10 @@ export default mergeConfig(
       environment: 'jsdom',
       setupFiles: ['./tests/setup.js'],
       include: ['tests/**/*.test.{js,jsx}'],
+      // 20 s au lieu de 5 s : les tests qui affichent tout le jeu (<App />) prennent ~0,1 s en
+      // local mais dépassent 5 s sur le runner self-hosted partagé quand il est chargé (PR #70,
+      // 10 timeouts dans des fichiers que la PR ne touchait pas). Un vrai blocage échoue quand même.
+      testTimeout: 20000,
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{js,jsx}'],
