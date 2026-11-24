@@ -98,6 +98,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-25 | Difficulty 2 unlocks before the level 20 boss is beaten | bug | low | high | 3 | P2 | S | #53 | tested |
 | DEBT-P-26 | Parental check is a quiz any child can pass | security | medium | medium | 4 | P2 | M | #54 | tested |
 | DEBT-P-27 | Boss toast shows the boss level, not the level reached | bug | low | high | 3 | P2 | S | #55 | tested |
+| DEBT-P-28 | Dragging a card cancels itself when released on the card | bug | medium | high | 6 | P1 | S | none | open |
 
 ## Risk matrix
 
@@ -106,7 +107,7 @@ Impact (rows) × likelihood (columns). Top right = treat first.
 | Impact ↓ / Likelihood → | low | medium | high |
 |---|---|---|---|
 | **high** | | G-03, P-08 | **G-01, G-05, G-09, P-10, P-11** |
-| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, G-19, P-04, P-07, P-12, P-18 |
+| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, G-19, P-04, P-07, P-12, P-18, P-28 |
 | **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27 |
 
 Reading it:
@@ -852,6 +853,20 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 - **Plan**: Pass the new level, or reword the toast to « Boss defeated! » (with i18n), then flip the test.
 - **Issue**: #55
 - **Status**: tested
+
+### DEBT-P-28: Dragging a card cancels itself when released on the card
+- **Where**: `src/hooks/useCarousel.js` (`moveDrag`, `clickCard`)
+- **Category**: bug
+- **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
+- **Effort**: S
+- **Impact**: Drag the centre card by 140 px and release: the carousel moves one card, then the browser sends a `click` to the card just dragged, now a side card, and `clickCard` moves it back. The menu seems to ignore the gesture. Part of what makes it feel sluggish.
+- **Evidence**: 24 Nov, in Electron with real mouse events, 3 tries out of 3, on `legacy-baseline` and on `dev`: released on the card, the centre card never changes; after a 600 ms pause or released outside the card, it does.
+- **Plan**: In the Improve performance mission (menu): ignore the click that ends a drag, with a test first.
+- **Issue**: none
+- **Status**: open
 
 ### Triage done (16 Nov)
 
