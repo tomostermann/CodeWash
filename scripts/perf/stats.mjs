@@ -18,6 +18,17 @@ export const METRICS = [
   { key: 'carouselSlowFrames', label: 'Slow frames, carousel moving (%)', lower: true },
 ]
 
+// Le budget de performance (ADR-0008), pour la version mesurée, processeur ralenti 4 fois.
+export const BUDGET = [
+  { key: 'firstPaint', max: 500 },
+  { key: 'menuReady', max: 800 },
+  { key: 'blankTime', max: 150 },
+  { key: 'startupMB', max: 3 },
+  { key: 'externalRequests', max: 1 },
+  { key: 'idleSlowFrames', max: 1 },
+  { key: 'carouselSlowFrames', max: 5 },
+]
+
 const round = (n, digits = 1) => Math.round(n * 10 ** digits) / 10 ** digits
 
 // Valeur sous laquelle se trouvent p % des valeurs (rang le plus proche).
@@ -155,13 +166,40 @@ export function commonFiles(raws) {
     .sort((a, b) => b[1] - a[1])
 }
 
+// Ailleurs que dans ces conditions, les limites ne veulent rien dire : on ne juge pas.
+export const budgetApplies = ({ cpu, offline }) => cpu === 4 && !offline
+
+// Une mesure absente de la moitié des lancements ou plus ne tient pas le budget : on ne sait pas.
+export const checkBudget = (launches) =>
+  BUDGET.map(({ key, max }) => {
+    const { label } = METRICS.find((metric) => metric.key === key)
+    const values = valuesOf(launches, key)
+    const value = values.length * 2 > launches.length ? median(values) : null
+    return { key, label, max, value, ok: value !== null && value <= max }
+  })
+
 const cell = (summary) => (summary ? `${summary.median} (${summary.min}–${summary.max})` : 'n/a')
 const weight = (file, files) => {
   const found = files.find(([name]) => name === file)
   return found ? round(found[1] / 1e6, 2) : '-'
 }
 
-export function toMarkdown({ date, runs, machine, base, now }) {
+function budgetLines({ cpu, offline, now }) {
+  const intro = 'Limits of ADR-0008, on the median, processor slowed down 4 times and network on.'
+  if (!budgetApplies({ cpu, offline })) return [intro, '', 'Not judged: measured in other conditions.']
+  return [
+    intro,
+    '',
+    '| Metric | Limit | Measured | Met |',
+    '| --- | ---: | ---: | --- |',
+    ...checkBudget(now.launches).map(
+      ({ label, max, value, ok }) =>
+        `| ${label} | ${max} | ${value ?? 'n/a'} | ${ok ? 'yes' : '**no**'} |`,
+    ),
+  ]
+}
+
+export function toMarkdown({ date, runs, machine, cpu, offline, base, now }) {
   const [before, after] = [summarize(base.launches), summarize(now.launches)]
   // Les deux listes : un fichier lourd retiré doit rester visible, c'est le gain.
   const sizes = new Map()
@@ -187,6 +225,10 @@ export function toMarkdown({ date, runs, machine, base, now }) {
       (metric) =>
         `| ${metric.label} | ${cell(before[metric.key])} | ${cell(after[metric.key])} | ${delta(base.launches, now.launches, metric)} |`,
     ),
+    '',
+    '## Budget',
+    '',
+    ...budgetLines({ cpu, offline, now }),
     '',
     '## Heaviest files loaded at every startup (MB)',
     '',

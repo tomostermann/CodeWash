@@ -181,6 +181,23 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 | DEBT-P-12, P-19, G-12 | [ADR-0003](adr/0003-io-adapters.md): clock, random and storage injected through `ServicesProvider` |
 | DEBT-P-10, P-11, P-12 | [ADR-0005](adr/0005-split-app-into-hooks.md): platform hooks out of `App.jsx`, save format kept (version field, same key) |
 | DEBT-G-13 (themes) | [ADR-0007](adr/0007-theme-manifests.md): one manifest per theme in `src/themes/`, checked when the game loads |
+| DEBT-P-28, P-29 | [ADR-0008](adr/0008-performance-budget.md): performance budget, checked by `npm run perf` |
+
+## Performance: before and after
+
+Received version (`legacy-baseline`) against `dev` (`d06006d`, 24 Nov), `npm run perf`: 9 launches each in turn, one Mac, processor slowed down 4 times, network on. Report: [`perf-latest.md`](metrics/perf-latest.md).
+
+| Metric | Received | Today | Verdict |
+|---|---:|---:|---|
+| First contentful paint (ms) | 764 | 384 | better |
+| Blank window (ms) | 463 | 80 | better |
+| Menu ready (ms) | 764 | 709 | not conclusive |
+| Files loaded at startup (MB) | 2.6 | 2.2 | better (15.6 in between, after #75) |
+| Requests to the Internet | 4 | 1 | better |
+| Images in the page | 199 | 8 | better |
+| Slow frames, carousel moving (%) | 2 | 2.8 | not conclusive |
+
+Other measures: time spent by React per gesture ([`menu-renders.md`](metrics/menu-renders.md), DEBT-P-29), drag released on a card 0/5 → 5/5 (DEBT-P-28), opening of the drawers ([`drawers-opening.md`](metrics/drawers-opening.md)). Not measured: Windows, work of the graphics card.
 
 ## Zone Jeu (Tom)
 

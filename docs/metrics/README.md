@@ -94,7 +94,11 @@ Both versions are built in a temp folder (`dist/` is not touched) and launched *
 
 Times are counted from the start of the process. Every launch uses an empty profile. The first launch of each version is not counted.
 
-**Verdict**: Mann-Whitney test on all the launches, p < 0.01: stricter than the usual 0.05 because 14 metrics are compared at once, a compromise and not a full correction (Bonferroni would be 0.0007: weight, DOM nodes and images still pass it, « menu ready » does not). Fewer than 6 launches cannot conclude, so they are refused. « Not conclusive » does not mean « no difference »: measure more launches. A first version of this script compared the ranges (min–max) instead; it hid the gap on « menu ready » shown in `perf-latest.md`, and saw less and less as launches were added. That gap is fragile all the same: +84 ms over 9 launches (p = 0.0036), +47 ms and not conclusive in a second run of 6 (24 Nov, not kept). One launch of that run took 3.9 s instead of 0.8 s: this is why medians and ranks are used.
+**Verdict**: Mann-Whitney test on all the launches, p < 0.01: stricter than the usual 0.05 because 14 metrics are compared at once, a compromise and not a full correction (Bonferroni would be 0.0007: weight, DOM nodes and images still pass it, « menu ready » does not). Fewer than 6 launches cannot conclude, so they are refused. « Not conclusive » does not mean « no difference »: measure more launches. A first version of this script compared the ranges (min–max) instead; it hid the gap on « menu ready » shown in `perf-first.md`, and saw less and less as launches were added. That gap is fragile all the same: +84 ms over 9 launches (p = 0.0036), +47 ms and not conclusive in a second run of 6 (24 Nov, not kept). One launch of that run took 3.9 s instead of 0.8 s: this is why medians and ranks are used.
+
+**Budget**: the report says if the measured version meets the limits of [ADR-0008](../adr/0008-performance-budget.md), and the command exits with 1 when it does not.
+
+Reports kept: `perf-first` (received version → `dev` before the performance work), `perf-startup-weight`, `perf-loading-screen`, `perf-menu-renders` (each pull request against `dev`), `perf-latest` (received version → last measure).
 
 **Processor slowed down 4 times** by default (`Emulation.setCPUThrottlingRate`, the slider of the dev tools): the machine used here shows almost every frame on time, the players do not have that machine. A reference loop is timed in the page and written in the report as proof (about 110 ms at full speed, 460 ms slowed down).
 
