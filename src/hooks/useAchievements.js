@@ -4,13 +4,14 @@
  * Moved out of `App.jsx` (DEBT-P-11). The rules themselves stay in
  * `src/utils/achievementUtils.js`; this hook only turns them into React state.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
     getNewlyUnlockedAchievements,
     getNewTierAchievements,
     isAchievementUnlocked,
 } from '../utils/achievementUtils.js';
 import { playAchievement } from '../utils/soundManager.js';
+import { useAutoClear } from './useAutoClear.js';
 
 /** One-time achievements shown as unlocked in the drawer. */
 const ONE_TIME_IDS = ['speed_demon', 'world_ender', 'monster_manual', 'perfectionist', 'full_set'];
@@ -51,12 +52,7 @@ export const useAchievements = ({ stats, skills, onUnlock = playAchievement }) =
         [onUnlock],
     );
 
-    // DEBT-P-13: the timer is never cleared, kept as is (same behavior as before the move).
-    useEffect(() => {
-        if (achievementToast) {
-            setTimeout(() => setAchievementToast(null), TOAST_DURATION);
-        }
-    }, [achievementToast]);
+    useAutoClear(achievementToast, setAchievementToast, TOAST_DURATION);
 
     return { achievementToast, unlockedAchievements, checkAchievements };
 };

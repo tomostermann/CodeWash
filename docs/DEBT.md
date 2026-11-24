@@ -83,7 +83,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-10 | Switching profile overwrites the new profile's stats and cosmetics | bug | high | high | 9 | P1 | S | #39 | fixed |
 | DEBT-P-11 | `App.jsx` holds all the state and the battle logic | maintainability | high | high | 9 | P1 | L | #40 | open |
 | DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | #41 | fixed |
-| DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | open |
+| DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | fixed |
 | DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | open |
 | DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | open |
 | DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | open |
@@ -656,8 +656,9 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 - **Impact**: Loot box and achievement toast timers keep running after unmount or a new toast: a toast can disappear too early.
 - **Evidence**: Read the two `useEffect`: no cleanup function.
 - **Plan**: Return `clearTimeout` from the effects; test with fake timers.
+- **Fix**: 24 Nov, branch `fix/menu-timers`. One hook, `useAutoClear`, for the loot box and the achievement toast: the timer is cleared when the value changes or the component goes away. Test first: « un second toast reste affiché toute sa durée » failed before (the first timer removed the second toast). The other effects of the Plateforme zone were read: the fullscreen listener and `PhantomEvent` already clean up. Left: timers started by a click or a hit in `App.jsx` and the 200 ms click timer of `PhantomEvent` (they are not in effects, neither component unmounts) and the timers of `SkillCard` (Game zone).
 - **Issue**: #42
-- **Status**: open
+- **Status**: fixed
 
 ### DEBT-P-14: Volumes are not saved between launches
 - **Where**: `src/App.jsx:269-270`

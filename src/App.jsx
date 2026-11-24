@@ -39,6 +39,7 @@ import { STORAGE_KEYS } from './services/config';
 import { DEFAULT_PARENT_STATUS, defaultProfileName, defaultProfileNames, useProfiles } from './hooks/useProfiles';
 import { useCarousel } from './hooks/useCarousel';
 import { useAchievements } from './hooks/useAchievements';
+import { useAutoClear } from './hooks/useAutoClear';
 import { usePersistence } from './hooks/usePersistence';
 
 // Parent verification privilege constants
@@ -52,6 +53,9 @@ const MIC_OFF_TEXT = "Mic Off";
 
 // Boss healing animation duration (ms)
 const BOSS_HEALING_ANIMATION_DURATION = 600;
+
+// Loot box message duration (ms)
+const LOOT_BOX_DURATION = 4000;
 
 const App = () => {
     const { storage, clock, random, speech } = useServices();
@@ -856,7 +860,7 @@ const App = () => {
         }
     };
 
-    useEffect(() => { if(lootBox) setTimeout(() => setLootBox(null), 4000); }, [lootBox]);
+    useAutoClear(lootBox, setLootBox, LOOT_BOX_DURATION);
     
     // Track login date (once per day)
     useEffect(() => {
