@@ -79,7 +79,7 @@ src/
 ├── App.jsx            # Composition + battle logic (1 188 lines, was 1 493, `npm run metrics`)
 ├── main.jsx           # React entry point
 ├── components/        # Skill cards (mini-games), drawers, modals, UI
-├── hooks/             # Platform state: useProfiles, usePersistence, useAchievements, useCarousel
+├── hooks/             # Platform state: useProfiles, usePersistence, useAchievements, useCarousel; drawers: useWasOpened
 ├── platform/          # Save format (profileSave.js, versioned)
 ├── services/          # I/O adapters, injected: storage, clock, random, speech, audio
 ├── constants/         # Game data, themes, achievements, asset paths

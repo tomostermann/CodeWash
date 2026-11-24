@@ -15,6 +15,7 @@ import {
 } from '../../utils/achievementUtils';
 import { calculateXPToLevel } from '../../utils/gameUtils';
 import { useI18n } from '../../i18n/i18nContext';
+import { useWasOpened } from '../../hooks/useWasOpened';
 
 // Achievement grid constants
 const ACHIEVEMENT_GRID_COLUMNS = 6;
@@ -22,6 +23,7 @@ const TOOLTIP_POSITION_THRESHOLD = 4; // Columns >= this show tooltip on left
 
 const MenuDrawer = ({ isOpen, skills, stats }) => {
     const { t } = useI18n();
+    const showImages = useWasOpened(isOpen);
     const totalLevels = Object.values(skills).reduce((acc, s) => acc + s.level, 0);
     
     // Calculate total badges earned
@@ -72,7 +74,7 @@ const MenuDrawer = ({ isOpen, skills, stats }) => {
                                     <div key={key} className="bg-black/40 p-4 rounded-xl border-2 border-stone-700">
                                         {/* Compact Skill Header */}
                                         <div className="flex items-center gap-3 mb-3">
-                                            {skillConfig && <SafeImage src={skillConfig.img} alt={key} className="w-12 h-12 object-contain shrink-0" />}
+                                            {showImages && skillConfig && <SafeImage src={skillConfig.img} alt={key} className="w-12 h-12 object-contain shrink-0" />}
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex justify-between items-center mb-1">
                                                     <h3 className="text-2xl font-bold text-white tracking-wide truncate">{key.toUpperCase()}</h3>
@@ -100,7 +102,7 @@ const MenuDrawer = ({ isOpen, skills, stats }) => {
                                                                 : 'border-stone-600 bg-stone-900/50 opacity-50 grayscale'
                                                         }`}>
                                                             {isUnlocked ? (
-                                                                <SafeImage src={BASE_ASSETS.badges[tier.title]} className="w-8 h-8 object-contain" />
+                                                                showImages && <SafeImage src={BASE_ASSETS.badges[tier.title]} className="w-8 h-8 object-contain" />
                                                             ) : (
                                                                 <Lock size={16} className="text-stone-500" />
                                                             )}
@@ -120,7 +122,7 @@ const MenuDrawer = ({ isOpen, skills, stats }) => {
                                                     title={t('menu.achievements.legendary')}
                                                 >
                                                     <div className="w-11 h-11 border-2 rounded-lg flex items-center justify-center border-yellow-500 bg-gradient-to-br from-yellow-900 to-stone-800 shadow-lg relative hover:scale-110 transition-all duration-300">
-                                                        <SafeImage src={BASE_ASSETS.badges.Legendary} className="w-8 h-8 object-contain" />
+                                                        {showImages && <SafeImage src={BASE_ASSETS.badges.Legendary} className="w-8 h-8 object-contain" />}
                                                         {legendaryCount >= 2 && (
                                                             <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-600 border border-yellow-400 rounded-full flex items-center justify-center">
                                                                 <span className="text-white font-bold text-xs">{legendaryCount}</span>

@@ -33,6 +33,7 @@ What the player gets, with nothing else to do:
    - keep `{number}`, `{tier}`, `{keyword}`… exactly as they are: the code fills them in;
    - keep the ids used as keys (`achievements.first_steps…`, `cosmetics.badges.<Title>`): they point to the game data;
    - the words the player types are written in **UPPERCASE**: `menu.reset.keyword` (« EFFACER » in French) and `menu.parental.answer` (« DISQUETTE »). The input fields take their length from the word, so a longer word just works. The player's input is uppercased before the comparison, so avoid letters that change when uppercased (`ß` becomes `SS`) or that a keyboard cannot easily produce (Turkish `İ`).
+   - the game font (VT323, `src/assets/fonts/`) has the Latin and extended Latin letters. Other alphabets, and the Vietnamese accents, show in the default monospace font.
 
 5. **Run the language tests.**
 
