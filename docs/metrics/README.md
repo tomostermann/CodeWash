@@ -99,7 +99,7 @@ Times are counted from the start of the process. Every launch uses an empty prof
 
 **Budget**: the report says if the measured version meets the limits of [ADR-0008](../adr/0008-performance-budget.md), and the command exits with 1 when it does not.
 
-Reports kept: `perf-first` (received version → `dev` before the performance work), `perf-startup-weight`, `perf-loading-screen`, `perf-menu-renders` (each pull request against `dev`), `perf-at-rest` (received version → `dev`, first report with the processor), `perf-latest` (received version → last measure).
+Reports kept: `perf-first` (received version → `dev` before the performance work), `perf-startup-weight`, `perf-loading-screen`, `perf-menu-renders` (each pull request against `dev`), `perf-at-rest` (received version → `dev`, first report with the processor), `perf-aura-glow` (`dev` → still auras), `perf-latest` (received version → last measure).
 
 **Processor slowed down 4 times** by default (`Emulation.setCPUThrottlingRate`, the slider of the dev tools): the machine used here shows almost every frame on time, the players do not have that machine. A reference loop is timed in the page and written in the report as proof (about 110 ms at full speed, 460 ms slowed down).
 

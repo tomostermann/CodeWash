@@ -100,7 +100,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-27 | Boss toast shows the boss level, not the level reached | bug | low | high | 3 | P2 | S | #55 | tested |
 | DEBT-P-28 | Dragging a card cancels itself when released on the card | bug | medium | high | 6 | P1 | S | none | fixed |
 | DEBT-P-29 | Every gesture of the menu draws the closed drawers again | performance | low | high | 3 | P2 | S | none | fixed |
-| DEBT-P-30 | The glow of the auras is drawn again at every frame | performance | medium | high | 6 | P1 | S | none | open |
+| DEBT-P-30 | The glow of the auras is drawn again at every frame | performance | medium | high | 6 | P1 | S | none | fixed |
 | DEBT-P-31 | Closed drawers keep their animations running | performance | low | high | 3 | P2 | S | none | open |
 
 ## Risk matrix
@@ -199,7 +199,7 @@ Received version (`legacy-baseline`) against `dev` (`d06006d`, 24 Nov), `npm run
 | Images in the page | 199 | 8 | better |
 | Slow frames, carousel moving (%) | 2 | 2.8 | not conclusive |
 
-Other measures: time spent by React per gesture ([`menu-renders.md`](metrics/menu-renders.md), DEBT-P-29), drag released on a card 0/5 → 5/5 (DEBT-P-28), opening of the drawers ([`drawers-opening.md`](metrics/drawers-opening.md)). Not measured: Windows, work of the graphics card.
+Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](metrics/perf-aura-glow.md), DEBT-P-30), time spent by React per gesture ([`menu-renders.md`](metrics/menu-renders.md), DEBT-P-29), drag released on a card 0/5 → 5/5 (DEBT-P-28), opening of the drawers ([`drawers-opening.md`](metrics/drawers-opening.md)). Not measured: Windows, load of the graphics card.
 
 ## Zone Jeu (Tom)
 
@@ -916,8 +916,9 @@ Other measures: time spent by React per gesture ([`menu-renders.md`](metrics/men
 - **Impact**: the keyframes change `box-shadow` (up to 165 px of blur, on an element that also turns). The compositor cannot animate it, so each aura is painted again at every frame, menu at rest, received version included. The frame counter does not see it: 120 FPS on the Mac.
 - **Evidence**: A/B in the same launch, 4 launches, full speed, median: processor used to draw 103 → 46 % of a core and 1,355 → 31 ms of drawing in 5 s when only the rotation is kept. One-off probe, not kept.
 - **Plan**: fade two still shadows with `opacity`, which the compositor can animate. Re-measure with `npm run perf`.
+- **Fix**: 24 Nov, branch `perf/aura-glow`. First shadow still, second one faded over it with `opacity` (lava, gradient, nature); plasma and frost lose a cycle that their `clip-path` almost hid. Look, frozen at four moments, mob hidden ([before / after](metrics/aura-glow.jpg)): average gap 0 to 3.2 out of 255 for the three, 0.32 for frost, 0.08 for plasma, 0 for the auras that did not change. Fewer colors in between: accepted. Probe, 6 launches: processor used to draw 95 → 46.5 % of a core, lower in each launch. Test first: `auraAnimations.test.jsx` (8 of 9 failed before). `npm run perf`, 9 launches: 111 → 49 %, better, the ranges do not overlap. Report: [`perf-aura-glow`](metrics/perf-aura-glow.md). Not measured: memory of the second glow on the graphics card. Left: the `.aura-*` classes and their keyframes, that nothing uses (DEBT-P-16).
 - **Issue**: none
-- **Status**: open
+- **Status**: fixed
 
 ### DEBT-P-31: Closed drawers keep their animations running
 - **Where**: `src/components/drawers/CosmeticsDrawer.jsx` (13 animated borders), `SettingsDrawer.jsx` (profile cards: heart, 3 scrolling rows)
