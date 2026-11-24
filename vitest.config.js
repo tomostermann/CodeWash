@@ -55,9 +55,11 @@ export default mergeConfig(
           //    instructions 89,22 %, fonctions 86,69 %, branches 82,58 %.
           //    24/11, tiroirs et police : lignes 90,29 %, instructions 89,7 %, fonctions 87,61 %,
           //    branches 82,37 %.
+          //    24/11, écran de chargement : lignes 90,69 %, instructions 90,14 %, fonctions 88,22 %,
+          //    branches 82,79 %.
           lines: 90,
-          statements: 89,
-          functions: 87,
+          statements: 90,
+          functions: 88,
           branches: 82,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
