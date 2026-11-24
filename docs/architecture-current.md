@@ -22,6 +22,7 @@ graph TD
     useCarousel
     useWasOpened
     useStartup
+    useAutoClear
   end
 
   subgraph Domain["Rules (pure functions)"]

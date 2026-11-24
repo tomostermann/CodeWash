@@ -57,6 +57,25 @@ describe('useAchievements : toast', () => {
     expect(onUnlock).not.toHaveBeenCalled()
   })
 
+  // DEBT-P-13 : le minuteur du premier toast effaçait le second.
+  it('un second toast reste affiché toute sa durée', () => {
+    vi.useFakeTimers()
+    const { result } = setup()
+    const before = getDefaultStats()
+    const unlock = (stats) =>
+      act(() => result.current.checkAchievements(before, { ...before, ...stats }, SKILLS, SKILLS))
+    unlock({ themeChanges: 1 })
+    const first = result.current.achievementToast
+    act(() => vi.advanceTimersByTime(TOAST_DURATION - 500))
+    unlock({ phantomsCaught: 10 })
+    const second = result.current.achievementToast
+    expect(second).not.toEqual(first)
+    act(() => vi.advanceTimersByTime(TOAST_DURATION - 1))
+    expect(result.current.achievementToast).toBe(second)
+    act(() => vi.advanceTimersByTime(1))
+    expect(result.current.achievementToast).toBeNull()
+  })
+
   it(`le toast disparaît seul après ${TOAST_DURATION} ms`, () => {
     vi.useFakeTimers()
     const { result } = setup()
