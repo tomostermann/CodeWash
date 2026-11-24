@@ -14,6 +14,9 @@ function createWindow() {
     },
     // Remove menu bar for cleaner experience
     autoHideMenuBar: true,
+    // Same color as the loading screen (index.html): no white flash. Shown at once and not at
+    // 'ready-to-show': measured, the player sees a window about 70 ms earlier.
+    backgroundColor: '#1c1917',
   });
 
   // In development (npm run electron:watch), load the Vite dev server for hot reload.

@@ -86,7 +86,7 @@ Both versions are built in a temp folder (`dist/` is not touched) and launched *
 | Window visible | Electron `isVisible`, checked every 4 ms | « Did I press the right button? » |
 | First contentful paint | Performance API (`paint` entry) | First moment something is on screen |
 | Blank window | First paint − window visible | What the loading screen must fill |
-| Menu ready | A button of the game exists, every `<img>` in the window is loaded, two frames later, never before the first paint | The player can play |
+| Menu ready | A button of the game exists, nothing covers the game (loading screen), every `<img>` in the window is loaded, two frames later, never before the first paint | The player can play |
 | Files loaded at startup | Session `webRequest`, size on disk, before the first click (no music yet) | Weight of the menu |
 | Requests to the Internet | Session `webRequest` | The desktop game should not need the network |
 | DOM nodes, images | Page count | Work given to the browser |

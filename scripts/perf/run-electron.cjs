@@ -32,7 +32,8 @@ function fail(error) {
 }
 process.on('uncaughtException', fail); // sinon Electron ouvre une boîte d'erreur et attend
 
-// Menu prêt = le jeu a affiché au moins un bouton, et chaque image visible est chargée.
+// Menu prêt = le jeu a affiché au moins un bouton, rien ne le couvre (écran de chargement), et chaque
+// image visible est chargée.
 // Ne dépend d'aucune classe ni d'aucun texte du jeu : valable avant et après le refactoring.
 const WAIT_FOR_MENU = `new Promise((resolve) => {
   const visible = (image) => {
@@ -40,7 +41,8 @@ const WAIT_FOR_MENU = `new Promise((resolve) => {
     return box.width > 0 && box.right > 0 && box.bottom > 0 && box.left < innerWidth && box.top < innerHeight;
   };
   const check = () => {
-    const shown = document.querySelector('#root button');
+    const inFront = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+    const shown = document.querySelector('#root button') && inFront?.closest('#root');
     if (shown && [...document.images].every((image) => image.complete || !visible(image))) {
       // Deux images plus tard, le menu est vraiment dessiné, pas seulement présent dans la page.
       requestAnimationFrame(() => requestAnimationFrame(() => resolve(performance.timeOrigin + performance.now())));
