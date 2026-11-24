@@ -22,7 +22,7 @@ import { getRandomAura } from './utils/mobDisplayUtils';
 import { getGame } from './games/registry';
 import { 
     BASE_ASSETS, THEME_CONFIG, SKILL_DATA, 
-    HOMOPHONES, DIFFICULTY_CONTENT, HOSTILE_MOBS, BOSS_MOBS, MINIBOSS_MOBS
+    HOMOPHONES, HOSTILE_MOBS
 } from './constants/gameData';
 import { 
     getBGMManager, setSfxVolume, 

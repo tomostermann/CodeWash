@@ -15,7 +15,12 @@ Add a line in the same PR as the change, under **Unreleased**.
 - **(player)** French version of the Platform zone (`src/i18n/locales/fr/`) and a language picker in Settings, one button per language folder, each name written in its own language. The choice is common to every profile and saved (`language_v1`); a French browser opens the game in French, and `<html lang>` follows the choice (screen readers). Words the player must type follow the language: « EFFACER » to confirm a reset, « DISQUETTE » for the parental check (`menu.parental.answer`, it was hardcoded). Game zone texts (skill cards, skill and theme names, reading words) stay in English until `games.json` and `themes.json` exist.
 - How to add a language: [`docs/add-a-language.md`](docs/add-a-language.md), linked from the README. Two French tests listed the languages exactly and broke when a third folder appeared (checked with a temporary copy of `en/`); they now follow the folders, so adding a language really means adding a folder. Two new checks on the language files: every folder has a `meta.json` (without it the parity test skipped the language), and the words to type are written in uppercase (« Effacer » or « Straße » could never be confirmed).
 
+### Performance
+- `npm run perf` measures startup and menu smoothness in the real Electron game, two versions in turn, and writes `docs/metrics/perf-latest.md` ([how](docs/metrics/README.md#performance)). First result, received version → `dev`, on one Mac with the processor slowed down 4 times and the network on: 15.6 MB of files are loaded at startup instead of 2.9 MB, 12.2 MB of it for one GIF, the Trivia icon (#75). The menu is ready 84 ms later (735 → 819 ms, p = 0.0036), but a second run of 6 launches gave +47 ms, not conclusive: the weight is certain, the delay is not. No change in the game yet.
+- Found while measuring: DEBT-P-28, a card dragged and released on itself comes back.
+
 ### Quality gates
+- Coverage ratchet raised to 90 / 89 / 86 / 82 (gain of #75, not taken then) and lint ratchet lowered to 123 (3 unused imports removed from `App.jsx`).
 - SonarJS findings are errors in `src/platform` too. The folder was in the 80 % coverage rule but missing from the strict lint list, so a new smell there was only a warning (no smell found in its code today). Lint ratchet lowered 138 → 126, the measured count: theme manifests (#71) removed 15 warnings without lowering it, and the slack let 3 new ones in with Trivia (#75).
 
 ## 23 Nov 2026: sounds and themes

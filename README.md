@@ -40,6 +40,7 @@ npm ci
 | Coverage | `npm run coverage` | Tests + coverage report in `coverage/` (open `coverage/index.html`) |
 | Format | `npm run format` | Prettier. `npm run format:check` only checks, like the CI |
 | Code health metrics | `npm run metrics` | Writes `docs/metrics/latest.md`, compared with the baseline. See [`docs/metrics/README.md`](docs/metrics/README.md) |
+| Performance | `npm run perf` | Starts the real game in Electron and measures it: writes `docs/metrics/perf-latest.md`, compared with the received version (`--base` to change). Opens a window many times, about 4 minutes. See [`docs/metrics/README.md`](docs/metrics/README.md#performance) |
 
 The microphone is used by the Reading mini-game. Your OS will ask for microphone permission the first time. See [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md).
 
@@ -89,7 +90,7 @@ tests/
 └── unit/              # Rules, services, hooks
 public/assets/         # Images, sounds, themes
 electron/main.cjs      # Electron window
-scripts/               # metrics, diff coverage, electron:watch
+scripts/               # metrics, perf, diff coverage, electron:watch
 docs/                  # Debt register, ADRs, architecture, metrics, runbook
 ```
 
@@ -127,7 +128,7 @@ Each gate fails the CI. **Team rule: every change goes through a pull request, m
 | Coverage, whole project | `npm run coverage` | Never below the measured level (ratchet in `vitest.config.js`, history in its comments: 23 % lines on 16 Nov, 86 % lines, 85 % statements, 82 % functions, 78 % branches on 20 Nov) |
 | Coverage, new code | `npm run coverage` | 80 % in every folder created by the refactoring: `src/services`, `src/hooks`, `src/platform`, `src/i18n`, `src/games`, `src/themes` |
 | Diff coverage (pull requests) | `npm run coverage && npm run coverage:diff` | 100 % of the executable lines of a new file in `src/`, 80 % of the lines changed in an existing file, compared with `origin/dev` |
-| Static analysis | `npm run lint:ci` | ESLint + **SonarJS** (the SonarQube rules, run in the CI as an ESLint plugin): cognitive complexity, duplicated branches, uncontrolled randomness, unused code… 0 errors. Legacy findings are warnings, capped at their current count (`--max-warnings 126` on 24 Nov, was 138 on 20 Nov and 147 before, lowered in every PR that removes some). New code (`src/services`, `src/hooks`, `src/platform`, `src/i18n`, `src/games`, `src/themes`): SonarJS findings are errors |
+| Static analysis | `npm run lint:ci` | ESLint + **SonarJS** (the SonarQube rules, run in the CI as an ESLint plugin): cognitive complexity, duplicated branches, uncontrolled randomness, unused code… 0 errors. Legacy findings are warnings, capped at their current count (`--max-warnings 123` on 24 Nov, was 138 on 20 Nov and 147 before, lowered in every PR that removes some). New code (`src/services`, `src/hooks`, `src/platform`, `src/i18n`, `src/games`, `src/themes`): SonarJS findings are errors |
 | Duplication | `npm run duplication` | jscpd, at most 6 % duplicated lines in `src/` (5.95 % on 12 Nov, 5.29 % on 23 Nov) |
 | Dependencies | `npm run audit:prod` | No high or critical vulnerability in the dependencies shipped with the game |
 | Format | `npm run format:check` | Prettier (see DEBT-P-06 for the excluded legacy files) |
