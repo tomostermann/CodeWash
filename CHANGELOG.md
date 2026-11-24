@@ -15,6 +15,9 @@ Add a line in the same PR as the change, under **Unreleased**.
 - **(player)** French version of the Platform zone (`src/i18n/locales/fr/`) and a language picker in Settings, one button per language folder, each name written in its own language. The choice is common to every profile and saved (`language_v1`); a French browser opens the game in French, and `<html lang>` follows the choice (screen readers). Words the player must type follow the language: « EFFACER » to confirm a reset, « DISQUETTE » for the parental check (`menu.parental.answer`, it was hardcoded). Game zone texts (skill cards, skill and theme names, reading words) stay in English until `games.json` and `themes.json` exist.
 - How to add a language: [`docs/add-a-language.md`](docs/add-a-language.md), linked from the README. Two French tests listed the languages exactly and broke when a third folder appeared (checked with a temporary copy of `en/`); they now follow the folders, so adding a language really means adding a folder. Two new checks on the language files: every folder has a `meta.json` (without it the parity test skipped the language), and the words to type are written in uppercase (« Effacer » or « Straße » could never be confirmed).
 
+### Quality gates
+- SonarJS findings are errors in `src/platform` too. The folder was in the 80 % coverage rule but missing from the strict lint list, so a new smell there was only a warning (no smell found in its code today). Lint ratchet lowered 138 → 126, the measured count: theme manifests (#71) removed 15 warnings without lowering it, and the slack let 3 new ones in with Trivia (#75).
+
 ## 23 Nov 2026: sounds and themes
 
 - **#60** (Game zone) **Fixed (player):** UI and mob sounds play again, the sound folders were moved to where the code loads them (DEBT-G-01); memory match/mismatch sounds use existing files (DEBT-G-04); each theme has its own card back, and Spy has a logo (DEBT-G-05).
