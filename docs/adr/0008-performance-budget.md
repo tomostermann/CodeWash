@@ -22,10 +22,11 @@ The median of `npm run perf` (9 launches, processor slowed down 4 times, network
 | Blank window (ms) | 150 | 463 | 80 |
 | Files loaded at startup (MB) | 3 | 2.6 | 2.2 |
 | Requests to the Internet | 1 | 4 | 1 |
+| Processor used to draw, menu at rest (%) | 70 | 91 | 49 |
 | Slow frames, menu at rest (%) | 1 | 0 | 0 |
-| Slow frames, carousel moving (%) | 5 | 2 | 2.8 |
+| Slow frames, carousel moving (%) | 2 (5 until the auras) | 2 | 0.4 |
 
-Numbers: [`docs/metrics/perf-latest.md`](../metrics/perf-latest.md). The limits were chosen **after** measuring: from 13 % (menu ready) to 88 % (blank window) above the median of the day, so that the noise between launches does not fail the check; no margin for the requests to the Internet, which do not vary. The first paint and the blank window stay well under the received version. In other conditions (`--cpu`, `--offline`) the report says « not judged ». They are limits not to pass again, not a target reached by chance. Like the other ratchets (ADR-0001), they are lowered by the pull request that does better, never raised without an entry in `DEBT.md`.
+Numbers: [`docs/metrics/perf-latest.md`](../metrics/perf-latest.md); the processor and the carousel of 24 Nov come from [`perf-aura-glow.md`](../metrics/perf-aura-glow.md), the received value of the processor from [`perf-at-rest.md`](../metrics/perf-at-rest.md). Both limits came with DEBT-P-30: the processor is new, the carousel is lowered from 5. The limits were chosen **after** measuring: from 13 % (menu ready) to 88 % (blank window) above the median of the day, so that the noise between launches does not fail the check; no margin for the requests to the Internet, which do not vary. The first paint and the blank window stay well under the received version. In other conditions (`--cpu`, `--offline`) the report says « not judged ». They are limits not to pass again, not a target reached by chance. Like the other ratchets (ADR-0001), they are lowered by the pull request that does better, never raised without an entry in `DEBT.md`.
 
 Run it in every pull request that touches the startup, the menu, the assets or the dependencies, and put the result in the description.
 
@@ -43,5 +44,5 @@ Run it in every pull request that touches the startup, the menu, the assets or t
 - An icon of 12 MB is now seen: on the report made before this work ([`perf-first`](../metrics/perf-first.md)), 5 of the 7 limits fail, the weight first (15.6 MB).
 - The absolute times only compare runs of the same machine. On another computer, compare two versions, do not read the limits.
 - The delay before the menu is ready hardly moved since the received version (764 → 709 ms, not conclusive): the gain is what the player sees meanwhile. What is left is the first drawing of the game, one block (`docs/architecture-current.md`, section 4).
-- Not covered: Windows, the graphics card (`blur`, `backdrop-filter`), the first opening of a drawer ([measures](../metrics/drawers-opening.md)).
+- Not covered: Windows, the load of the graphics card itself (only its cost for the processor is measured), the first opening of a drawer ([measures](../metrics/drawers-opening.md)).
 - To undo: remove `BUDGET` and the last lines of `scripts/perf.mjs`.

@@ -960,7 +960,7 @@ const GlobalStyles = () => (
             5% 15%, 15% 10%, 20% 20%, 30% 5%, 35% 15%, 45% 10%
         );
         filter: blur(2px);
-        animation: spin-aura 4s linear infinite, aura-frost-cycle 3s ease-in-out infinite;
+        box-shadow: inset 0 0 40px rgba(255, 255, 255, 0.3);
     }
     
     .mob-with-aura-container[data-aura="shadow"]::before {
@@ -986,7 +986,10 @@ const GlobalStyles = () => (
         );
         border-radius: 47% 53% 45% 55% / 52% 48% 52% 48%;
         filter: blur(3px);
-        animation: spin-aura 4s linear infinite, aura-lava-cycle 2s ease-in-out infinite;
+        box-shadow:
+            0 0 50px rgba(255, 69, 0, 1),
+            0 0 100px rgba(255, 140, 0, 0.8),
+            0 0 150px rgba(255, 215, 0, 0.6);
     }
     
     .mob-with-aura-container[data-aura="gradient"]::before {
@@ -998,7 +1001,10 @@ const GlobalStyles = () => (
         );
         border-radius: 47% 53% 45% 55% / 52% 48% 52% 48%;
         filter: blur(3px);
-        animation: spin-aura 4s linear infinite, aura-gradient-cycle 4s ease-in-out infinite;
+        box-shadow:
+            0 0 45px rgba(255, 107, 107, 0.8),
+            0 0 85px rgba(78, 205, 196, 0.6),
+            0 0 125px rgba(69, 183, 209, 0.4);
     }
     
     .mob-with-aura-container[data-aura="sparkle"]::before {
@@ -1032,7 +1038,6 @@ const GlobalStyles = () => (
             5% 15%, 15% 10%, 20% 20%, 30% 5%, 35% 15%, 45% 10%
         );
         filter: blur(2px);
-        animation: spin-aura 4s linear infinite, aura-plasma-cycle 1.5s ease-in-out infinite;
     }
     
     .mob-with-aura-container[data-aura="nature"]::before {
@@ -1044,9 +1049,54 @@ const GlobalStyles = () => (
         );
         border-radius: 47% 53% 45% 55% / 52% 48% 52% 48%;
         filter: blur(3px);
-        animation: spin-aura 4s linear infinite, aura-nature-cycle 3.5s ease-in-out infinite;
+        box-shadow:
+            0 0 45px rgba(80, 200, 120, 0.9),
+            0 0 85px rgba(60, 179, 113, 0.7),
+            0 0 125px rgba(144, 238, 144, 0.5),
+            inset 0 0 35px rgba(144, 238, 144, 0.3);
     }
     
+    /* Second glow, faded in and out over the first one. Only opacity and transform change: the
+       browser keeps the drawing and does not paint the shadows again at each frame (DEBT-P-30).
+       Frost and plasma have none: their clip-path hides the glow outside the shape. */
+    @keyframes aura-fade {
+        0%, 100% { opacity: 0; }
+        50% { opacity: 0.3; }
+    }
+    .mob-with-aura-container[data-aura="lava"]::after,
+    .mob-with-aura-container[data-aura="gradient"]::after,
+    .mob-with-aura-container[data-aura="nature"]::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        opacity: 0;
+        border-radius: 47% 53% 45% 55% / 52% 48% 52% 48%;
+        filter: blur(3px);
+        animation: spin-aura 4s linear infinite, aura-fade 4s ease-in-out infinite;
+    }
+    .mob-with-aura-container[data-aura="lava"]::after {
+        box-shadow:
+            0 0 65px rgba(255, 0, 0, 1),
+            0 0 115px rgba(255, 69, 0, 0.9),
+            0 0 165px rgba(255, 215, 0, 0.7);
+        animation-duration: 4s, 2s;
+    }
+    .mob-with-aura-container[data-aura="gradient"]::after {
+        box-shadow:
+            0 0 52px rgba(150, 206, 180, 0.85),
+            0 0 92px rgba(255, 107, 107, 0.65),
+            0 0 132px rgba(78, 205, 196, 0.45);
+    }
+    .mob-with-aura-container[data-aura="nature"]::after {
+        box-shadow:
+            0 0 55px rgba(144, 238, 144, 1),
+            0 0 95px rgba(80, 200, 120, 0.8),
+            0 0 135px rgba(60, 179, 113, 0.6),
+            inset 0 0 45px rgba(80, 200, 120, 0.4);
+        animation-duration: 4s, 3.5s;
+    }
+
     /* Mob image styling within the container */
     .mob-with-aura-container .mob-image {
         position: relative;

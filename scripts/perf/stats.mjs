@@ -27,8 +27,9 @@ export const BUDGET = [
   { key: 'blankTime', max: 150 },
   { key: 'startupMB', max: 3 },
   { key: 'externalRequests', max: 1 },
+  { key: 'idleDrawingCpu', max: 70 },
   { key: 'idleSlowFrames', max: 1 },
-  { key: 'carouselSlowFrames', max: 5 },
+  { key: 'carouselSlowFrames', max: 2 },
 ]
 
 const round = (n, digits = 1) => Math.round(n * 10 ** digits) / 10 ** digits
