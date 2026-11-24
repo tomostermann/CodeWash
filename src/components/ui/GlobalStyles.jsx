@@ -1297,4 +1297,5 @@ const GlobalStyles = () => (
   `}</style>
 );
 
-export default GlobalStyles;
+// No props: drawn once. Without memo, this 1,200-line style sheet was built again at every render of App.
+export default React.memo(GlobalStyles);

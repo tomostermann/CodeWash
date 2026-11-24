@@ -99,6 +99,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-26 | Parental check is a quiz any child can pass | security | medium | medium | 4 | P2 | M | #54 | tested |
 | DEBT-P-27 | Boss toast shows the boss level, not the level reached | bug | low | high | 3 | P2 | S | #55 | tested |
 | DEBT-P-28 | Dragging a card cancels itself when released on the card | bug | medium | high | 6 | P1 | S | none | fixed |
+| DEBT-P-29 | Every gesture of the menu draws the closed drawers again | performance | low | high | 3 | P2 | S | none | fixed |
 
 ## Risk matrix
 
@@ -108,7 +109,7 @@ Impact (rows) × likelihood (columns). Top right = treat first.
 |---|---|---|---|
 | **high** | | G-03, P-08 | **G-01, G-05, G-09, P-10, P-11** |
 | **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, G-19, P-04, P-07, P-12, P-18, P-28 |
-| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27 |
+| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27, P-29 |
 
 Reading it:
 
@@ -866,6 +867,21 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 - **Evidence**: 24 Nov, in Electron with real mouse events, 3 tries out of 3, on `legacy-baseline` and on `dev`: released on the card, the centre card never changes; after a 600 ms pause or released outside the card, it does.
 - **Plan**: In the Improve performance mission (menu): ignore the click that ends a drag, with a test first.
 - **Fix**: 24 Nov, branch `fix/carousel-drag`. `useCarousel` remembers that a drag moved the carousel and ignores the click that ends it; the next press forgets it. Tests first: 4 failed before the fix (`useCarousel.test.js`, `carouselDrag.test.jsx`). Electron, real mouse events, 24 Nov, centre card changed, `dev` → fix, same counts at full speed and slowed down 4 times: dragged left and released on the card 0/5 → 5/5, dragged right 0/5 → 5/5. Released outside the card, plain clicks and a click right after a drag: 5/5 on both. With a 600 ms pause: 5/5 on both, except one try of the fix at full speed (4/5), cause not found, not seen again in 50 more tries of the fix (25/25 on `dev`). Not covered: a drag that starts and ends on the fight button of the card may still press it (as before), and touch screens were not tested.
+- **Issue**: none
+- **Status**: fixed
+
+### DEBT-P-29: Every gesture of the menu draws the closed drawers again
+- **Where**: `src/components/drawers/MenuDrawer.jsx`, `CosmeticsDrawer.jsx`, `src/components/ui/GlobalStyles.jsx`
+- **Category**: performance
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: `App.jsx` holds all the state (DEBT-P-11), so each step of the carousel drew the three closed drawers and the 1,200-line style sheet again: more than half of the render time.
+- **Evidence**: React profiler in Electron, [`docs/metrics/menu-renders.md`](metrics/menu-renders.md).
+- **Plan**: `React.memo` where the profile justifies it, not everywhere.
+- **Fix**: 24 Nov, branch `perf/menu-renders`. `React.memo` on the three components whose props were already stable: 5 clicks 84 → 38 ms, 1 drag 14 → 7 ms. Test first: `menuRenders.test.jsx` (2 failed before). Left: `SettingsDrawer` (from 7 ms gained to 2 ms lost per series of gestures, for changes in the save hook) and the 7 skill cards (Game zone).
 - **Issue**: none
 - **Status**: fixed
 

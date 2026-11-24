@@ -266,4 +266,6 @@ const MenuDrawer = ({ isOpen, skills, stats }) => {
     );
 };
 
-export default MenuDrawer;
+// Its props change only with the game, not with the carousel: without memo, the closed drawer was
+// drawn again at every step.
+export default React.memo(MenuDrawer);
