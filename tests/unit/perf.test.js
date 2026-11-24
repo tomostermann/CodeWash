@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  BUDGET,
   METRICS,
+  budgetApplies,
+  checkBudget,
   commonFiles,
   frameStats,
   mannWhitney,
@@ -173,6 +176,53 @@ describe('mannWhitney', () => {
   })
 })
 
+describe('checkBudget', () => {
+  const launches = (values) => [{ ...toMetrics(RAW), ...values }]
+  const within = Object.fromEntries(BUDGET.map(({ key, max }) => [key, max]))
+  const failed = (values) =>
+    checkBudget(launches({ ...within, ...values }))
+      .filter(({ ok }) => !ok)
+      .map(({ key }) => key)
+
+  it('only holds metrics that are measured', () => {
+    const keys = METRICS.map((metric) => metric.key)
+    expect(BUDGET.filter(({ key }) => !keys.includes(key))).toEqual([])
+  })
+
+  it('accepts a value at the limit, refuses the next one, for each line', () => {
+    expect(failed({})).toEqual([])
+    for (const { key, max } of BUDGET) expect(failed({ [key]: max + 0.01 })).toEqual([key])
+  })
+
+  it('judges the median: one bad launch is not enough', () => {
+    const three = [1, 1, 99].map((factor) => ({ ...within, menuReady: 500 * factor }))
+    expect(checkBudget(three).find(({ key }) => key === 'menuReady')).toMatchObject({
+      value: 500,
+      ok: true,
+    })
+  })
+
+  it('refuses a metric that most launches could not measure', () => {
+    const verdict = (values) =>
+      checkBudget(values.map((carouselSlowFrames) => ({ ...within, carouselSlowFrames }))).find(
+        ({ key }) => key === 'carouselSlowFrames',
+      ).ok
+    expect(verdict([0, null, null])).toBe(false)
+    expect(verdict([0, null])).toBe(false)
+    expect(verdict([0, 0, null])).toBe(true)
+  })
+
+  it('is only judged in the conditions it was chosen for', () => {
+    expect(budgetApplies({ cpu: 4, offline: false })).toBe(true)
+    expect(budgetApplies({ cpu: 1, offline: false })).toBe(false)
+    expect(budgetApplies({ cpu: 4, offline: true })).toBe(false)
+  })
+
+  it('refuses a metric without value instead of letting it pass', () => {
+    expect(failed({ carouselSlowFrames: null })).toEqual(['carouselSlowFrames'])
+  })
+})
+
 describe('commonFiles', () => {
   it('keeps the files of every launch, heaviest first', () => {
     const raws = [
@@ -220,8 +270,9 @@ describe('toMarkdown', () => {
     launches: values.map((o) => ({ ...toMetrics(RAW), ...o })),
     files,
   })
-  const render = (before, after, files, baseFiles = []) =>
+  const render = (before, after, files, baseFiles = [], conditions = { cpu: 4, offline: false }) =>
     toMarkdown({
+      ...conditions,
       date: '2026-11-24',
       runs: before.length,
       machine: 'Test machine.',
@@ -271,6 +322,19 @@ describe('toMarkdown', () => {
     expect(row(close, 'Menu ready (ms)')).toContain('+10 (+1 %), not conclusive')
     const few = render([{ menuReady: 1000 }], [{ menuReady: 400 }])
     expect(row(few, 'Menu ready (ms)')).toContain('not conclusive')
+  })
+
+  it('shows the budget, met or not', () => {
+    const markdown = render([{}], [{ startupMB: 0.5, menuReady: 99999 }])
+    const line = (name) => row(markdown.split('## Budget')[1], name)
+    expect(line('Files loaded at startup (MB)')).toContain('| 0.5 | yes |')
+    expect(line('Menu ready (ms)')).toContain('| 99999 | **no** |')
+  })
+
+  it('does not judge the budget in other conditions', () => {
+    const markdown = render([{}], [{}], [], [], { cpu: 1, offline: false })
+    expect(markdown).toContain('Not judged')
+    expect(markdown).not.toMatch(/\| yes \||\*\*no\*\*/)
   })
 
   it('handles a missing value and a reference at zero', () => {

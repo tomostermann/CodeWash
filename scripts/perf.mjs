@@ -9,7 +9,7 @@
 //
 // Les deux versions sont mesurées dans la même session, en alternance : même machine, même réglage,
 // même réseau. Ouvre une fenêtre d'environ 10 s par lancement : ne pas la réduire ni la fermer.
-// Écrit docs/metrics/perf-<label>.{json,md}.
+// Écrit docs/metrics/perf-<label>.{json,md}. Code de sortie 1 si le budget (ADR-0008) n'est pas tenu.
 
 import { execFileSync } from 'node:child_process'
 import {
@@ -20,7 +20,7 @@ import { cpus, platform, release, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { commonFiles, median, toMarkdown, toMetrics } from './perf/stats.mjs'
+import { budgetApplies, checkBudget, commonFiles, median, toMarkdown, toMetrics } from './perf/stats.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const METRICS_DIR = join(ROOT, 'docs', 'metrics')
@@ -164,6 +164,10 @@ try {
   writeFileSync(join(METRICS_DIR, `perf-${args.label}.json`), JSON.stringify(report, null, 2) + '\n')
   writeFileSync(join(METRICS_DIR, `perf-${args.label}.md`), markdown)
   process.stdout.write(markdown)
+  const missed = budgetApplies(report) ? checkBudget(report.now.launches).filter(({ ok }) => !ok) : []
+  if (!budgetApplies(report)) log('budget not judged: measured in other conditions than ADR-0008')
+  for (const { label, value, max } of missed) log(`over budget (ADR-0008): ${label} ${value}, limit ${max}`)
+  if (missed.length > 0) process.exitCode = 1
 } finally {
   remove(work)
 }
