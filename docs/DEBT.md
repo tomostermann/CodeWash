@@ -100,6 +100,8 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-27 | Boss toast shows the boss level, not the level reached | bug | low | high | 3 | P2 | S | #55 | tested |
 | DEBT-P-28 | Dragging a card cancels itself when released on the card | bug | medium | high | 6 | P1 | S | none | fixed |
 | DEBT-P-29 | Every gesture of the menu draws the closed drawers again | performance | low | high | 3 | P2 | S | none | fixed |
+| DEBT-P-30 | The glow of the auras is drawn again at every frame | performance | medium | high | 6 | P1 | S | none | open |
+| DEBT-P-31 | Closed drawers keep their animations running | performance | low | high | 3 | P2 | S | none | open |
 
 ## Risk matrix
 
@@ -108,8 +110,8 @@ Impact (rows) × likelihood (columns). Top right = treat first.
 | Impact ↓ / Likelihood → | low | medium | high |
 |---|---|---|---|
 | **high** | | G-03, P-08 | **G-01, G-05, G-09, P-10, P-11** |
-| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, G-19, P-04, P-07, P-12, P-18, P-28 |
-| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27, P-29 |
+| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, G-19, P-04, P-07, P-12, P-18, P-28, P-30 |
+| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27, P-29, P-31 |
 
 Reading it:
 
@@ -902,6 +904,34 @@ Other measures: time spent by React per gesture ([`menu-renders.md`](metrics/men
 - **Fix**: 24 Nov, branch `perf/menu-renders`. `React.memo` on the three components whose props were already stable: 5 clicks 84 → 38 ms, 1 drag 14 → 7 ms. Test first: `menuRenders.test.jsx` (2 failed before). Left: `SettingsDrawer` (from 7 ms gained to 2 ms lost per series of gestures, for changes in the save hook) and the 7 skill cards (Game zone).
 - **Issue**: none
 - **Status**: fixed
+
+### DEBT-P-30: The glow of the auras is drawn again at every frame
+- **Where**: `src/components/ui/GlobalStyles.jsx`, `aura-*-cycle` keyframes on `.mob-with-aura-container::before`
+- **Category**: performance
+- **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
+- **Effort**: S
+- **Impact**: the keyframes change `box-shadow` (up to 165 px of blur, on an element that also turns). The compositor cannot animate it, so each aura is painted again at every frame, menu at rest, received version included. The frame counter does not see it: 120 FPS on the Mac.
+- **Evidence**: A/B in the same launch, 4 launches, full speed, median: processor used to draw 103 → 46 % of a core and 1,355 → 31 ms of drawing in 5 s when only the rotation is kept. One-off probe, not kept.
+- **Plan**: fade two still shadows with `opacity`, which the compositor can animate. Re-measure with `npm run perf`.
+- **Issue**: none
+- **Status**: open
+
+### DEBT-P-31: Closed drawers keep their animations running
+- **Where**: `src/components/drawers/CosmeticsDrawer.jsx` (13 animated borders), `SettingsDrawer.jsx` (profile cards: heart, 3 scrolling rows)
+- **Category**: performance
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: a closed drawer is only moved off-screen; its animations run all the time and are painted at each frame.
+- **Evidence**: `document.getAnimations()`, menu at rest. Same probe as P-30, auras already still: main thread 541 → 347 ms in 5 s, no painting left (605 → 0) when they are paused.
+- **Plan**: stop them while the drawer is closed.
+- **Issue**: none
+- **Status**: open
 
 ### Triage done (16 Nov)
 

@@ -127,10 +127,36 @@ function watchRequests(session) {
 }
 
 // Le ralentisseur des DevTools : un Mac récent est bien plus rapide que le PC d'un enfant.
-async function slowDown(page) {
+async function slowDown(page, rate) {
   if (cpu === 1) return;
-  page.debugger.attach('1.3');
-  await page.debugger.sendCommand('Emulation.setCPUThrottlingRate', { rate: cpu });
+  if (!page.debugger.isAttached()) page.debugger.attach('1.3');
+  await page.debugger.sendCommand('Emulation.setCPUThrottlingRate', { rate });
+}
+
+// Temps processeur déjà dépensé, en secondes : la page (avec sa mise en page) et le processus qui dessine.
+// Vu du système, pas de la page : compte aussi le travail que les FPS ne montrent pas (flou, ombres).
+function cpuTime() {
+  const time = {};
+  for (const { type, cpu: used } of app.getAppMetrics()) {
+    const name = { Tab: 'page', GPU: 'drawing' }[type];
+    if (name) time[name] = (time[name] ?? 0) + used.cumulativeCPUUsage;
+  }
+  return time;
+}
+
+// Processeur à pleine vitesse : pour ralentir, Chromium occupe le processeur à attendre, et la page
+// semblerait toujours utiliser presque un cœur. Sans rien demander à la page non plus : compter les images
+// l'obligerait à travailler à chacune.
+async function recordCpu(page) {
+  await slowDown(page, 1);
+  await wait(200);
+  const before = cpuTime();
+  const started = performance.now();
+  await wait(IDLE_MS);
+  const result = { ms: performance.now() - started, before, after: cpuTime() };
+  await slowDown(page, cpu);
+  await wait(200);
+  return result;
 }
 
 async function measure(window, requests, shownAt) {
@@ -146,6 +172,8 @@ async function measure(window, requests, shownAt) {
   const files = [...requests.files];
   const externalRequests = requests.external.size;
 
+  const idleCpu = await recordCpu(page);
+  // Après recordCpu : prouve que le ralentissement est bien revenu pour les images.
   const referenceLoop = await page.executeJavaScript(REFERENCE_LOOP);
   await wait(200);
   const idleFrames = await page.executeJavaScript(recordFrames(IDLE_MS));
@@ -173,6 +201,7 @@ async function measure(window, requests, shownAt) {
     domNodes: counts.domNodes,
     images: counts.images,
     refreshRate: screen.getDisplayMatching(window.getBounds()).displayFrequency || 60,
+    idleCpu,
     idleFrames,
     carouselFrames,
   };
@@ -189,7 +218,7 @@ app.once('browser-window-created', (_event, window) => {
   };
   watchShown();
   const requests = watchRequests(window.webContents.session);
-  Promise.all([slowDown(window.webContents), measure(window, requests, () => shown)])
+  Promise.all([slowDown(window.webContents, cpu), measure(window, requests, () => shown)])
     .then(([, raw]) => {
       writeFileSync(output, JSON.stringify(raw));
       app.exit(0);

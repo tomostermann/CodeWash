@@ -8,7 +8,7 @@
 //   npm run perf -- --offline --label offline          Internet coupé, autre nom de rapport
 //
 // Les deux versions sont mesurées dans la même session, en alternance : même machine, même réglage,
-// même réseau. Ouvre une fenêtre d'environ 10 s par lancement : ne pas la réduire ni la fermer.
+// même réseau. Ouvre une fenêtre d'environ 15 s par lancement : ne pas la réduire ni la fermer.
 // Écrit docs/metrics/perf-<label>.{json,md}. Code de sortie 1 si le budget (ADR-0008) n'est pas tenu.
 
 import { execFileSync } from 'node:child_process'

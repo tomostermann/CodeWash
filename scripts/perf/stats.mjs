@@ -11,6 +11,8 @@ export const METRICS = [
   { key: 'externalRequests', label: 'Requests to the Internet', lower: true },
   { key: 'domNodes', label: 'DOM nodes', lower: true },
   { key: 'images', label: 'Images in the page', lower: true },
+  { key: 'idlePageCpu', label: 'Processor used by the page, menu at rest (%)', lower: true },
+  { key: 'idleDrawingCpu', label: 'Processor used to draw, menu at rest (%)', lower: true },
   { key: 'idleFps', label: 'FPS, menu at rest', lower: false },
   { key: 'idleSlowFrames', label: 'Slow frames, menu at rest (%)', lower: true },
   { key: 'carouselFps', label: 'FPS, carousel moving', lower: false },
@@ -61,6 +63,13 @@ export function frameStats(timestamps, refreshRate) {
   }
 }
 
+// Part d'un cœur utilisée par un processus : temps processeur dépensé / temps passé. 100 = un cœur plein.
+// Processus absent, ou compteur qui recule (processus redémarré) : on ne sait pas, donc null.
+function cpuShare({ ms, before, after }, name) {
+  const seconds = after[name] - before[name]
+  return seconds >= 0 ? round((seconds * 100) / (ms / 1000)) : null
+}
+
 // Un lancement brut (run-electron.cjs) -> une valeur par mesure.
 export function toMetrics(raw) {
   const idle = frameStats(raw.idleFrames, raw.refreshRate)
@@ -82,6 +91,8 @@ export function toMetrics(raw) {
     externalRequests: raw.externalRequests,
     domNodes: raw.domNodes,
     images: raw.images,
+    idlePageCpu: cpuShare(raw.idleCpu, 'page'),
+    idleDrawingCpu: cpuShare(raw.idleCpu, 'drawing'),
     idleFps: idle.fps,
     idleSlowFrames: idle.slowFrames,
     carouselFps: carousel.fps,
@@ -136,7 +147,7 @@ export function mannWhitney(a, b) {
   return 2 * (1 - normalCdf(distance / Math.sqrt(spread)))
 }
 
-// Seuil plus strict que 0,05 : le rapport fait 14 comparaisons à la fois.
+// Seuil plus strict que 0,05 : le rapport fait 16 comparaisons à la fois.
 export const SIGNIFICANT = 0.01
 
 const valuesOf = (launches, key) => launches.map((l) => l[key]).filter((v) => v !== null)
