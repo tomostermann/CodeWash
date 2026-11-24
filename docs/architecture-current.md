@@ -15,11 +15,12 @@ graph TD
     Comp[components/<br/>SkillCard, drawers, modals]
   end
 
-  subgraph Hooks["src/hooks: platform state"]
+  subgraph Hooks["src/hooks: platform and interface state"]
     useProfiles
     usePersistence
     useAchievements
     useCarousel
+    useWasOpened
   end
 
   subgraph Domain["Rules (pure functions)"]

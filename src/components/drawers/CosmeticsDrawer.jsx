@@ -5,6 +5,7 @@ import { THEMES_LIST } from '../../constants/gameData';
 import { ACHIEVEMENTS } from '../../constants/achievements';
 import { getAchievementDescription, getAchievementName } from '../../utils/achievementUtils';
 import { useI18n } from '../../i18n/i18nContext';
+import { useWasOpened } from '../../hooks/useWasOpened';
 
 const BORDER_EFFECTS = [
     { id: 'solid', badge: null, icon: Star },
@@ -40,6 +41,7 @@ const CosmeticsDrawer = ({
     unlockedAchievements = [] // New prop for unlocked achievements
 }) => {
     const { t } = useI18n();
+    const showImages = useWasOpened(isOpen);
     const [showColorPicker, setShowColorPicker] = useState(false);
     
     const isBorderUnlocked = (badge) => {
@@ -82,11 +84,11 @@ const CosmeticsDrawer = ({
                                         : 'border-slate-600 hover:scale-105 hover:border-white opacity-60 hover:opacity-100'
                                 }`}
                             >
-                                <SafeImage 
+                                {showImages && <SafeImage 
                                     src={theme.img} 
                                     alt={theme.name} 
                                     className={`w-full h-full object-cover ${activeTheme === theme.id ? 'grayscale-0' : 'grayscale'}`} 
-                                />
+                                />}
                                 <div className={`absolute inset-0 bg-black/60 flex items-center justify-center transition-opacity ${
                                     activeTheme === theme.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                                 }`}>

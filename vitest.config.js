@@ -53,9 +53,11 @@ export default mergeConfig(
           //    instructions 88,06 %, fonctions 85,11 %, branches 80,61 %.
           //    24/11, gain de la PR #75 (Trivia, testé) pas encore pris : lignes 90,21 %,
           //    instructions 89,22 %, fonctions 86,69 %, branches 82,58 %.
+          //    24/11, tiroirs et police : lignes 90,29 %, instructions 89,7 %, fonctions 87,61 %,
+          //    branches 82,37 %.
           lines: 90,
           statements: 89,
-          functions: 86,
+          functions: 87,
           branches: 82,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.

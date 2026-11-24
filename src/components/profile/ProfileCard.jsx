@@ -5,7 +5,7 @@ import ParentalVerificationModal from '../ui/ParentalVerificationModal';
 import { THEMES_LIST, SKILL_DATA } from '../../constants/gameData';
 import { useI18n } from '../../i18n/i18nContext';
 
-const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent, onParentVerified }) => {
+const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent, onParentVerified, showImages = true }) => {
     const { t } = useI18n();
     const [isEditing, setIsEditing] = useState(false);
     const [tempName, setTempName] = useState(name);
@@ -67,8 +67,8 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
     return (
         <>
             <div onClick={() => !isEditing && onSwitch(id)} className={getProfileCardClasses()} style={getProfileCardStyles()}>
-                {themeBg && <div className="absolute inset-0"><SafeImage src={themeBg} className="w-full h-full object-cover" /><div className="absolute inset-0 bg-black/60"></div></div>}
-                <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')] opacity-10 pointer-events-none"></div>
+                {showImages && themeBg && <div className="absolute inset-0"><SafeImage src={themeBg} className="w-full h-full object-cover" /><div className="absolute inset-0 bg-black/60"></div></div>}
+                {showImages && <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')] opacity-10 pointer-events-none"></div>}
                 <div className="relative flex h-full p-2 gap-2 z-10">
                     {/* Parent indicator on the left - checkbox if not verified, crown if verified */}
                     <div className="flex flex-col justify-center items-center px-2 border-r-2 border-white/20">
@@ -114,7 +114,7 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
                         <div className="flex justify-between items-center mb-1"><span className="text-[10px] text-slate-300 font-bold uppercase tracking-wider drop-shadow-md pl-2">{t('menu.profile.proficiency')}</span></div>
                         <div className="flex-1 bg-black/50 rounded-lg border-2 border-white/10 inner-shadow p-0 overflow-hidden backdrop-blur-sm relative flex items-center">
                             <div className="flex gap-6 animate-scroll-left px-6 w-max">
-                                {carouselItems.map((skillConfig, index) => {
+                                {showImages && carouselItems.map((skillConfig, index) => {
                                     const userSkillLevel = stats && stats.skills && stats.skills[skillConfig.id] ? stats.skills[skillConfig.id].level : 1;
                                     const isUnlocked = userSkillLevel > 1;
                                     return (
