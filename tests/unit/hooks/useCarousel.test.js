@@ -74,6 +74,61 @@ describe('useCarousel : glisser', () => {
   })
 })
 
+// DEBT-P-28 : relâcher la souris sur la carte envoie aussi un clic à cette carte, devenue une carte
+// de côté. Il ramenait le carrousel en arrière : le glisser semblait ignoré.
+describe('useCarousel : le clic qui termine un glisser', () => {
+  const drag = (result, from, to) => {
+    act(() => result.current.startDrag(from))
+    act(() => result.current.moveDrag(to))
+    act(() => result.current.endDrag())
+  }
+
+  it('ne ramène pas la carte, dans les deux sens', () => {
+    const { result, onStep, center } = setup()
+    drag(result, 500, 360)
+    act(() => result.current.clickCard(-1))
+    expect(center()).toBe('b')
+    drag(result, 360, 500)
+    act(() => result.current.clickCard(1))
+    expect(center()).toBe('a')
+    expect(onStep).toHaveBeenCalledTimes(2)
+  })
+
+  it('ne compte que pour un clic : le suivant marche', () => {
+    const { result, center } = setup()
+    drag(result, 500, 360)
+    act(() => result.current.clickCard(-1))
+    act(() => result.current.clickCard(1))
+    expect(center()).toBe('c')
+  })
+
+  it('relâché à côté des cartes, sans clic : le vrai clic suivant marche', () => {
+    const { result, center } = setup()
+    drag(result, 500, 100)
+    act(() => result.current.startDrag(900)) // l'appui du clic suivant
+    act(() => result.current.endDrag())
+    act(() => result.current.clickCard(1))
+    expect(center()).toBe('c')
+  })
+
+  it('un petit mouvement sous le seuil reste un clic', () => {
+    const { result, center } = setup()
+    drag(result, 500, 500 - DRAG_THRESHOLD + 1)
+    act(() => result.current.clickCard(1))
+    expect(center()).toBe('b')
+  })
+
+  it('un combat commencé après un glisser ne mange pas le clic qui suit le combat', () => {
+    const { result, rerender, center } = setup()
+    drag(result, 500, 100)
+    rerender({ locked: true })
+    act(() => result.current.startDrag(500))
+    rerender({ locked: false })
+    act(() => result.current.clickCard(1))
+    expect(center()).toBe('c')
+  })
+})
+
 describe('useCarousel : verrouillé (combat)', () => {
   it('step bouge quand même : ce sont les flèches de côté, jamais bloquées', () => {
     const { result, onStep, center } = setup({ locked: true })

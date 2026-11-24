@@ -98,7 +98,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-25 | Difficulty 2 unlocks before the level 20 boss is beaten | bug | low | high | 3 | P2 | S | #53 | tested |
 | DEBT-P-26 | Parental check is a quiz any child can pass | security | medium | medium | 4 | P2 | M | #54 | tested |
 | DEBT-P-27 | Boss toast shows the boss level, not the level reached | bug | low | high | 3 | P2 | S | #55 | tested |
-| DEBT-P-28 | Dragging a card cancels itself when released on the card | bug | medium | high | 6 | P1 | S | none | open |
+| DEBT-P-28 | Dragging a card cancels itself when released on the card | bug | medium | high | 6 | P1 | S | none | fixed |
 
 ## Risk matrix
 
@@ -865,8 +865,9 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 - **Impact**: Drag the centre card by 140 px and release: the carousel moves one card, then the browser sends a `click` to the card just dragged, now a side card, and `clickCard` moves it back. The menu seems to ignore the gesture. Part of what makes it feel sluggish.
 - **Evidence**: 24 Nov, in Electron with real mouse events, 3 tries out of 3, on `legacy-baseline` and on `dev`: released on the card, the centre card never changes; after a 600 ms pause or released outside the card, it does.
 - **Plan**: In the Improve performance mission (menu): ignore the click that ends a drag, with a test first.
+- **Fix**: 24 Nov, branch `fix/carousel-drag`. `useCarousel` remembers that a drag moved the carousel and ignores the click that ends it; the next press forgets it. Tests first: 4 failed before the fix (`useCarousel.test.js`, `carouselDrag.test.jsx`). Electron, real mouse events, 24 Nov, centre card changed, `dev` → fix, same counts at full speed and slowed down 4 times: dragged left and released on the card 0/5 → 5/5, dragged right 0/5 → 5/5. Released outside the card, plain clicks and a click right after a drag: 5/5 on both. With a 600 ms pause: 5/5 on both, except one try of the fix at full speed (4/5), cause not found, not seen again in 50 more tries of the fix (25/25 on `dev`). Not covered: a drag that starts and ends on the fight button of the card may still press it (as before), and touch screens were not tested.
 - **Issue**: none
-- **Status**: open
+- **Status**: fixed
 
 ### Triage done (16 Nov)
 
