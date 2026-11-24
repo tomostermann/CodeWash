@@ -79,7 +79,7 @@ npm run perf -- --runs 15 --cpu 1 --label fast   # more launches, processor at f
 npm run perf -- --offline --label offline        # Internet cut
 ```
 
-Both versions are built in a temp folder (`dist/` is not touched) and launched **in turn, in the same session**: same machine, same settings, same network. 9 launches of each take about 4 minutes. Each opens a window for about 10 s: do not close or minimise it.
+Both versions are built in a temp folder (`dist/` is not touched) and launched **in turn, in the same session**: same machine, same settings, same network. 9 launches of each take about 5 minutes. Each opens a window for about 15 s: do not close or minimise it.
 
 | Metric | How | Why |
 |---|---|---|
@@ -90,15 +90,16 @@ Both versions are built in a temp folder (`dist/` is not touched) and launched *
 | Files loaded at startup | Session `webRequest`, size on disk, before the first click (no music yet) | Weight of the menu |
 | Requests to the Internet | Session `webRequest` | The desktop game should not need the network |
 | DOM nodes, images | Page count | Work given to the browser |
+| Processor at rest | Time given by the system to the page and to the drawing process (`app.getAppMetrics`), 3 s without touching anything. 100 % = one full core | Heat, battery, slow computers; sees the work of `blur` and shadows, which the frames do not |
 | FPS, slow frames | `requestAnimationFrame`, 3 s at rest, then 8 clicks on the next card (each one checked). Slow = longer than 1.5 screen intervals | Smoothness of the menu |
 
 Times are counted from the start of the process. Every launch uses an empty profile. The first launch of each version is not counted.
 
-**Verdict**: Mann-Whitney test on all the launches, p < 0.01: stricter than the usual 0.05 because 14 metrics are compared at once, a compromise and not a full correction (Bonferroni would be 0.0007: weight, DOM nodes and images still pass it, « menu ready » does not). Fewer than 6 launches cannot conclude, so they are refused. « Not conclusive » does not mean « no difference »: measure more launches. A first version of this script compared the ranges (min–max) instead; it hid the gap on « menu ready » shown in `perf-first.md`, and saw less and less as launches were added. That gap is fragile all the same: +84 ms over 9 launches (p = 0.0036), +47 ms and not conclusive in a second run of 6 (24 Nov, not kept). One launch of that run took 3.9 s instead of 0.8 s: this is why medians and ranks are used.
+**Verdict**: Mann-Whitney test on all the launches, p < 0.01: stricter than the usual 0.05 because 16 metrics are compared at once, a compromise and not a full correction (Bonferroni would be 0.0006: weight, DOM nodes and images still pass it, « menu ready » does not). Fewer than 6 launches cannot conclude, so they are refused. « Not conclusive » does not mean « no difference »: measure more launches. A first version of this script compared the ranges (min–max) instead; it hid the gap on « menu ready » shown in `perf-first.md`, and saw less and less as launches were added. That gap is fragile all the same: +84 ms over 9 launches (p = 0.0036), +47 ms and not conclusive in a second run of 6 (24 Nov, not kept). One launch of that run took 3.9 s instead of 0.8 s: this is why medians and ranks are used.
 
 **Budget**: the report says if the measured version meets the limits of [ADR-0008](../adr/0008-performance-budget.md), and the command exits with 1 when it does not.
 
-Reports kept: `perf-first` (received version → `dev` before the performance work), `perf-startup-weight`, `perf-loading-screen`, `perf-menu-renders` (each pull request against `dev`), `perf-latest` (received version → last measure).
+Reports kept: `perf-first` (received version → `dev` before the performance work), `perf-startup-weight`, `perf-loading-screen`, `perf-menu-renders` (each pull request against `dev`), `perf-at-rest` (received version → `dev`, first report with the processor), `perf-latest` (received version → last measure).
 
 **Processor slowed down 4 times** by default (`Emulation.setCPUThrottlingRate`, the slider of the dev tools): the machine used here shows almost every frame on time, the players do not have that machine. A reference loop is timed in the page and written in the report as proof (about 110 ms at full speed, 460 ms slowed down).
 
@@ -107,8 +108,10 @@ Limits, to keep in mind when reading the numbers:
 - one Mac; the target platform is Windows and nothing was measured on it. Never compare with another computer;
 - the slowdown applies to the page only, not to the disk, the graphics card or the start of Electron. It was checked active when the page is parsed, not in the first milliseconds before;
 - the network is in the times: the style sheet waits for Google Fonts before the first paint, in both versions;
-- frames are counted by the page: work done by the graphics card alone (`blur`, `backdrop-filter`) is not seen;
+- frames are counted by the page: the work of the graphics card alone (`blur`, `backdrop-filter`) is not in them. « Processor used to draw » shows what it costs the processor, not how busy the graphics card is;
+- the processor at rest is measured at full speed: slowed down, Chromium keeps the processor busy waiting and the page read 94.6 % in both versions (24 Nov, not kept);
 - CSS background images are in the weight but « menu ready » does not wait for them, and it cannot be earlier than the end of page parsing;
-- mobs are drawn at random: the weight at startup moves by about 1.5 MB between launches;
+- mobs and auras are drawn at random: the weight at startup moves by about 1.5 MB between launches, and the processor used to draw changes a lot with the auras on screen;
+- frames are counted about 3.5 s later than in the reports made before the processor was measured (`perf-first` to `perf-latest`): compare the frames inside one report;
 - every version is built with the dependencies installed today;
 - not run in the CI: the shared runner has no screen and its speed changes too much.

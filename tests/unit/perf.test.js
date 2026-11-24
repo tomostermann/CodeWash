@@ -28,6 +28,8 @@ const RAW = {
   domNodes: 2856,
   images: 230,
   refreshRate: 100,
+  // Temps processeur cumulé, en secondes : 0,6 s de page et 1,5 s de dessin pendant 3 s de repos.
+  idleCpu: { ms: 3000, before: { page: 2, drawing: 4 }, after: { page: 2.6, drawing: 5.5 } },
   idleFrames: [0, 10, 20, 30],
   carouselFrames: [0, 10, 40],
 }
@@ -93,6 +95,8 @@ describe('toMetrics', () => {
       externalRequests: 3,
       domNodes: 2856,
       images: 230,
+      idlePageCpu: 20,
+      idleDrawingCpu: 50,
       idleFps: 100,
       idleSlowFrames: 0,
       carouselFps: 50,
@@ -107,6 +111,14 @@ describe('toMetrics', () => {
 
   it('never says the menu is ready before the first paint', () => {
     expect(toMetrics({ ...RAW, menuReady: 1400 }).menuReady).toBe(500)
+  })
+
+  it('gives no processor share for a process it could not read, instead of zero', () => {
+    const idleCpu = { ...RAW.idleCpu, before: { page: 2 }, after: { page: 2.6 } }
+    expect(toMetrics({ ...RAW, idleCpu })).toMatchObject({ idlePageCpu: 20, idleDrawingCpu: null })
+    // Le processus de dessin a redémarré pendant la mesure : son compteur repart de zéro.
+    const restarted = { ...RAW.idleCpu, after: { page: 2.6, drawing: 0.1 } }
+    expect(toMetrics({ ...RAW, idleCpu: restarted }).idleDrawingCpu).toBeNull()
   })
 
   it('refuses a missing time instead of counting it as zero', () => {

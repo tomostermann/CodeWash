@@ -40,7 +40,7 @@ npm ci
 | Coverage | `npm run coverage` | Tests + coverage report in `coverage/` (open `coverage/index.html`) |
 | Format | `npm run format` | Prettier. `npm run format:check` only checks, like the CI |
 | Code health metrics | `npm run metrics` | Writes `docs/metrics/latest.md`, compared with the baseline. See [`docs/metrics/README.md`](docs/metrics/README.md) |
-| Performance | `npm run perf` | Starts the real game in Electron and measures it: writes `docs/metrics/perf-latest.md`, compared with the received version (`--base` to change). Opens a window many times, about 4 minutes. See [`docs/metrics/README.md`](docs/metrics/README.md#performance) |
+| Performance | `npm run perf` | Starts the real game in Electron and measures it: writes `docs/metrics/perf-latest.md`, compared with the received version (`--base` to change). Opens a window many times, about 5 minutes. See [`docs/metrics/README.md`](docs/metrics/README.md#performance) |
 
 The microphone is used by the Reading mini-game. Your OS will ask for microphone permission the first time. See [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md).
 
