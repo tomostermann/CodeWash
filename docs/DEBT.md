@@ -180,7 +180,7 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 |---|---|
 | DEBT-P-06, P-08, P-09 | [ADR-0001](adr/0001-static-analysis-and-quality-gates.md): static analysis (ESLint + SonarJS) and blocking quality gates, ratchets that only go up |
 | DEBT-G-11, G-07 | [ADR-0002](adr/0002-audio-adapter.md): every sound through `src/services/audio.js` |
-| DEBT-G-03 | [Speech ADR](adr/ADR-002-speech-adapter.md): the Web Speech API is touched in `src/services/speech.js` only |
+| DEBT-G-03 | [ADR-0004](adr/0004-speech-adapter.md): the Web Speech API is touched in `src/services/speech.js` only |
 | DEBT-P-12, P-19, G-12 | [ADR-0003](adr/0003-io-adapters.md): clock, random and storage injected through `ServicesProvider` |
 | DEBT-P-10, P-11, P-12 | [ADR-0005](adr/0005-split-app-into-hooks.md): platform hooks out of `App.jsx`, save format kept (version field, same key) |
 | DEBT-G-13 (themes) | [ADR-0007](adr/0007-theme-manifests.md): one manifest per theme in `src/themes/`, checked when the game loads |
@@ -232,7 +232,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Effort**: M
 - **Impact**: the Reading skill is answered by voice only. `docs/MICROPHONE_FEATURE.md` says it works in the desktop app; nobody checked.
 - **Evidence**: checked on 2026-11-16 with `npx electron scripts/check-electron-speech.cjs` (Electron 39): `onstart`, `onaudiostart`, then `onerror = network` and `onend`, every time. `webkitSpeechRecognition` sends audio to Google's online service and Electron does not ship the keys. In the game, `App.jsx` does not handle `network`: the card keeps showing "Listening..." and nothing happens. Only "Skip / Manual Success" lets the child go on. `docs/MICROPHONE_FEATURE.md` said the opposite; corrected.
-- **Plan**: done: speech adapter `src/services/speech.js` (ADR-002), which classifies `network` as `service-unavailable`. Next: App.jsx uses the adapter (proposed to Imran), then a fallback in the Reading card when the service is unavailable ("read it to a grown-up, then tap I read it"). Longer term: an offline engine (e.g. Vosk/whisper in the main process) if the client wants real voice in the desktop app.
+- **Plan**: done: speech adapter `src/services/speech.js` (ADR-0004), which classifies `network` as `service-unavailable`. Next: App.jsx uses the adapter (proposed to Imran), then a fallback in the Reading card when the service is unavailable ("read it to a grown-up, then tap I read it"). Longer term: an offline engine (e.g. Vosk/whisper in the main process) if the client wants real voice in the desktop app.
 - **Issue**: #7
 - **Status**: tested (bug confirmed by `scripts/check-electron-speech.cjs`; the adapter's handling is covered by `tests/unit/speech.test.js`)
 

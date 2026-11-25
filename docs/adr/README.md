@@ -4,7 +4,7 @@ An ADR records **one** design decision: the context, what we chose, what we reje
 
 ## Rules
 
-- One file per decision: `NNNN-short-title.md`, numbered in order, never renumbered.
+- One file per decision: `NNNN-short-title.md`, numbered in order, never renumbered (one exception: 0004 had the number of 0002).
 - An accepted ADR is not rewritten. If the decision changes, write a new ADR and mark the old one `Superseded by ADR-NNNN`.
 - Link the ADR from the pull request that applies it, and from `docs/DEBT.md` when it creates or settles a debt item.
 
@@ -44,8 +44,8 @@ Each ADR settles or frames debt items of [`docs/DEBT.md`](../DEBT.md); the regis
 |---|---|---|---|
 | [0001](0001-static-analysis-and-quality-gates.md) | Static analysis and quality gates in the CI | DEBT-P-06, P-08, P-09 | Accepted |
 | [0002](0002-audio-adapter.md) | Audio goes through one adapter | DEBT-G-11 (fixed), G-07 | Accepted |
-| [ADR-002 (speech)](ADR-002-speech-adapter.md) | Speech recognition goes through one adapter | DEBT-G-03 | Accepted. Numbering clash with 0002: to rename `0004-speech-adapter.md` (Game zone) |
-| [0003](0003-io-adapters.md) | Clock, random and storage go through injected adapters | DEBT-P-12, P-19, G-12 | Proposed |
+| [0003](0003-io-adapters.md) | Clock, random and storage go through injected adapters | DEBT-P-12, P-19, G-12 | Accepted |
+| [0004](0004-speech-adapter.md) | Speech recognition goes through one adapter | DEBT-G-03 | Accepted |
 | [0005](0005-split-app-into-hooks.md) | Split `App.jsx` into platform hooks, keep the save format | DEBT-P-10, P-11, P-12 | Accepted |
 | [0006](0006-in-house-i18n.md) | A small in-house i18n, languages found from their folder | Mission Translation | Accepted |
 | [0007](0007-theme-manifests.md) | One manifest per theme, checked when the game loads | DEBT-G-13 (themes part) | Accepted |

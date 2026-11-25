@@ -146,7 +146,7 @@ These security settings do not interfere with the Web Speech API, which is a sta
 Microphone capture works, but recognition does not: see the warning at the top of this file (DEBT-G-03).
 
 ### Code
-All speech calls go through `src/services/speech.js` (see `docs/adr/ADR-002-speech-adapter.md`). The answer rule (exact word, homophone, too short) is `checkReadingAnswer` in `src/utils/gameUtils.js`.
+All speech calls go through `src/services/speech.js` (see `docs/adr/0004-speech-adapter.md`). The answer rule (exact word, homophone, too short) is `checkReadingAnswer` in `src/utils/gameUtils.js`.
 
 ## Manual Testing Checklist
 

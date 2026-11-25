@@ -176,7 +176,7 @@ Counted by `npm run metrics` on `src/` (see [`metrics/baseline.md`](metrics/base
 | `setTimeout` / `setInterval` | 30 | SkillCard 14, App 13, PhantomEvent 3 |
 | Audio (`new Audio`, `.play()`) | 25 | soundManager 12, SkillCard 12 (**bypasses soundManager**), App 1 |
 
-> **Update (DEBT-G-11, `refactor/audio-speech-adapters`)**: audio now has a single entry point. `src/services/audio.js` is the only module that creates `Audio` elements; `soundManager` uses it, and `SkillCard` calls `soundManager` (`playAxolotlNote`, `playMatch`, `playMismatch`). See [ADR-0002](adr/0002-audio-adapter.md). Speech recognition follows the same pattern: `src/services/speech.js`, [ADR-002](adr/ADR-002-speech-adapter.md) (App.jsx still calls `webkitSpeechRecognition` directly until Imran switches it).
+> **Update (DEBT-G-11, `refactor/audio-speech-adapters`)**: audio now has a single entry point. `src/services/audio.js` is the only module that creates `Audio` elements; `soundManager` uses it, and `SkillCard` calls `soundManager` (`playAxolotlNote`, `playMatch`, `playMismatch`). See [ADR-0002](adr/0002-audio-adapter.md). Speech recognition follows the same pattern: `src/services/speech.js`, [ADR-0004](adr/0004-speech-adapter.md) (App.jsx still calls `webkitSpeechRecognition` directly until Imran switches it).
 | `console.*` | 28 | App only |
 | `Date.now` / `new Date` | 4 | PhantomEvent 2, achievementUtils 1, App 1 |
 | Speech recognition | 4 | App only (`window.webkitSpeechRecognition`) |

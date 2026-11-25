@@ -1,6 +1,6 @@
 # ADR-0003: Clock, random and storage go through injected adapters
 
-- **Status**: Proposed
+- **Status**: Accepted (applied by PR #34)
 - **Date**: 2026-11-18
 - **Deciders**: Imran Nogueira (author), Tom Ostermann (review in the PR)
 - **Related**: DEBT-P-12, DEBT-P-19, DEBT-G-12, ADR-0002, contract 4 of the project page
