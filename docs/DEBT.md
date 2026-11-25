@@ -166,9 +166,41 @@ The pure formulas in `gameUtils.js` (damage, HP, XP) come first: no mocks needed
 
 G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; final `npm run metrics` against the baseline; this register becomes the list of residual debt for the next team.
 
-### What we accept to leave
+## Residual debt, for the next team
 
-`GlobalStyles.jsx` (1,217-line CSS string) works and nothing planned touches it: kept as known debt unless a feature needs it.
+Checked against the code on 25 Nov: 51 entries, 25 fixed, 2 accepted, 24 left (14 open, 10 only frozen by a test that shows the bug).
+
+Three reasons come back:
+
+- **Decision**: someone has to choose first (the client, or the two of us). Asking outside the team (client, teaching team, GitHub rights) was ruled out: the debt is accepted and written down.
+- **Risk**: the change needs a manual check we could not do well before the defence (Windows, desktop app, microphone).
+- **Order**: bugs and structure with a higher risk came first; nothing blocks it but time.
+
+| Item | What is left | Why | Start with |
+|---|---|---|---|
+| G-03 | Voice does not work in the desktop app: Electron has no key for Google's service. The `network` error is classified by the adapter but not handled by `App.jsx`: the card keeps listening | Order, then Decision (offline engine) | Handle `service-unavailable` in `App.jsx` (a few lines), then choose an offline engine |
+| P-08 | Electron and the build tools are outdated. `npm audit`, 25 Nov: 65 vulnerabilities (27 high, 1 critical), 0 in what `--omit=dev` sees, but Electron is shipped in the `.exe` | Risk: the desktop app has to be checked by hand | Upgrade Electron alone, play a battle in the app, then the build tools |
+| P-07 | No Windows runner, so no `.exe` from the CI | Decision (outside the team) | Build by hand on Windows: `npm run electron:build` |
+| G-02 | 6 `.wav` tracks, 190 MB of the 241 MB of assets. They are not loaded at startup | Order | Convert to `.ogg`, change `BGM_TRACKS`, `npm run metrics` |
+| G-13 | `gameData.jsx` still mixes mobs, word lists and difficulty (themes are done, ADR-0007) | Order: nothing planned needs it | One file per kind of data, tests already cover the generators |
+| G-07 | A broken image is replaced silently (`SafeImage`); sounds warn in development | Order | A `console.warn` in development in `SafeImage` |
+| G-08, G-14 | 10 broken paths left, all in `src/constants/assets.js`, which nothing imports; a few unused exports | Order | Delete the file, empty `KNOWN_MISSING` in `tests/unit/assets.test.js` |
+| G-10 | 8 timers never cleared in the Patterns and Memory panels | Order | Flip the test of `SkillCard.minigames.test.jsx` |
+| G-16 | Origin and license of the images and sounds unknown; the game uses existing franchises | Decision (client) | List the assets by origin before any public release |
+| G-17 | `0 - 1 = -1` from difficulty 3 | Order: kept by the refactorings, which change no behavior | Draw `b` in `[0, a]`, flip the test |
+| G-18 | A 9-letter word and a phrase in the 8-letter list | Decision (client: personal message?) | Ask, then move them |
+| P-02 | No Content-Security-Policy | Order | See the entry: host two patterns first |
+| P-03 | `electron/` is not linted | Order | Remove it from the ignore list |
+| P-06 | Legacy code not formatted | Risk: conflicts with open branches | One commit when no branch is open |
+| P-14 | Volumes are not saved | Order | Save them with the storage adapter |
+| P-20, P-21, P-22, P-27 | Wrong comment, stray comma, buttons without a name, wrong level in a message | Order: small and visible, no risk | One PR each, a test freezes P-27 |
+| P-23 | Bug report window is empty | Decision: Bug reporting is not one of our missions | Link a form, or remove the menu entry |
+| P-24, P-25 | Reset keeps the cosmetics; difficulty 2 opens before the boss | Decision (rule of the game) | Choose the rule, flip the test |
+| P-26 | The parental check is a quiz with a fixed answer | Decision (client) | A PIN, and a way out of parent mode |
+
+Accepted, not planned: **P-09** (a merge on a red CI is not blocked: no admin rights), **P-17** (`GlobalStyles.jsx` is CSS in a JS string, 842 lines, nothing planned touches it).
+
+Limits kept on purpose in fixed entries: G-12 (see its « Known limits »).
 
 ---
 
@@ -279,7 +311,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Status**: fixed (`feat/fix-mob-sounds`). Mobs without a folder borrow the one of a close mob: Witch → illusionist, Warden → zoglin, Creaking → irongolem, Bogged → skeleton, Parched → stray, Breeze → vex. Herobrine is silent on purpose (`SILENT_MOBS`). Folders with only one combat sound play it for both (`MOB_SOUND_FALLBACK`). `tests/unit/assets.test.js` checks that every combat mob has an existing hurt and death sound or is listed as silent. Still unused: husk, silverfish, vindicator, zombie_villager, zombified_piglin. Friendly mobs (`say.wav`) were not part of this fix.
 
 #### DEBT-G-10: `SkillCard` timers are never cleared
-- **Where**: `src/components/skills/SkillCard.jsx:260-421`, e.g. `playSequence` at `:297-317`
+- **Where**: moved out of `SkillCard` with G-09: `src/games/patterns/PatternsPanel.jsx` (5 `setTimeout`), `src/games/memory/MemoryPanel.jsx` (3), no `clearTimeout` (counted on 25 Nov); received: `src/components/skills/SkillCard.jsx:260-421`
 - **Category**: bug
 - **Severity**: medium
 - **Likelihood**: medium
@@ -503,7 +535,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Effort**: S
 - **Impact**: `Failed to parse theme` / `Failed to parse stats` warnings on a clean install; `JSON.parse(null)` is relied on to fall back to defaults.
 - **Evidence**: clear `localStorage`, launch, read the console.
-- **Plan**: TODO
+- **Plan**: keep the raw save before falling back to the default values (done, see Fix).
 - **Issue**: #2
 - **Fix**: 25 Nov, branch `fix/broken-save`. A save that cannot be read is copied as it is under `<key>_broken` before the default values replace it; a save that is JSON but cannot be used is kept too; the first copy is never replaced; the reset of a profile deletes it. Key names and format do not change. Test first: `profileSave.test.js` (7 failed before).
 - **Status**: fixed
@@ -517,8 +549,8 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Priority**: P3
 - **Effort**: S
 - **Impact**: Electron warns about it; any injected script would run without restriction.
-- **Evidence**: TODO
-- **Plan**: TODO
+- **Evidence**: no `Content-Security-Policy` in `electron/` nor `index.html` (searched on 25 Nov).
+- **Plan**: a `<meta http-equiv>` in `index.html`: scripts and images from the game only, plus the hosts the game really calls (`opentdb.com` for Trivia, `www.transparenttextures.com` for two background patterns, `placehold.co` for a fallback image). Better: host the two patterns in `public/assets/` first, so only Trivia is left. Check Trivia, the themes and the dev server after.
 - **Issue**: #4
 - **Status**: open
 
@@ -531,8 +563,8 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Priority**: P3
 - **Effort**: S
 - **Impact**: the main process is never checked.
-- **Evidence**: TODO
-- **Plan**: TODO
+- **Evidence**: `globalIgnores([… 'electron' …])` in `eslint.config.js`; the only file is `electron/main.cjs`.
+- **Plan**: remove it from the ignore list, add a block for `electron/*.cjs` (Node globals, CommonJS), fix what it reports.
 - **Issue**: #5
 - **Status**: open
 
@@ -683,7 +715,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Status**: fixed
 
 ### DEBT-P-14: Volumes are not saved between launches
-- **Where**: `src/App.jsx:269-270`
+- **Where**: `src/App.jsx:94-95`
 - **Category**: bug
 - **Severity**: low
 - **Likelihood**: high
@@ -769,7 +801,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Status**: fixed (ADR-0003, `refactor/io-adapters`): the login effect calls `recordLoginDate(dates, clock.today())`.
 
 ### DEBT-P-20: Misleading comment on badge tiers
-- **Where**: `src/App.jsx:67`
+- **Where**: `src/hooks/usePersistence.js:84`
 - **Category**: docs
 - **Severity**: low
 - **Likelihood**: medium
@@ -783,7 +815,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Status**: open
 
 ### DEBT-P-21: Stray comma on profile cards
-- **Where**: `src/components/profile/ProfileCard.jsx:101-102`
+- **Where**: `src/components/profile/ProfileCard.jsx`, `P{id},`
 - **Category**: bug
 - **Severity**: low
 - **Likelihood**: high
@@ -825,7 +857,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Status**: open
 
 ### DEBT-P-24: Reset keeps the profile's cosmetics
-- **Where**: `src/App.jsx:964` (`handleReset`)
+- **Where**: `src/App.jsx:297` (`handleReset`)
 - **Category**: bug
 - **Severity**: low
 - **Likelihood**: medium
@@ -839,7 +871,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Status**: tested
 
 ### DEBT-P-25: Difficulty 2 unlocks before the level 20 boss is beaten
-- **Where**: `src/App.jsx:1424` (`unlockedDifficulty`), `src/utils/gameUtils.js:112` (`getExpectedDifficulty`)
+- **Where**: `src/App.jsx:675` (`unlockedDifficulty`), `src/utils/gameUtils.js:112` (`getExpectedDifficulty`)
 - **Category**: bug
 - **Severity**: low
 - **Likelihood**: high
@@ -867,7 +899,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Status**: tested
 
 ### DEBT-P-27: Boss toast shows the boss level, not the level reached
-- **Where**: `src/App.jsx:735`
+- **Where**: `src/hooks/useBattle.js` (`celebrate`)
 - **Category**: bug
 - **Severity**: low
 - **Likelihood**: high
