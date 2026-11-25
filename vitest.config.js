@@ -64,10 +64,12 @@ export default mergeConfig(
           //    25/11, traces de console retirées : lignes 95,25 %.
           //    25/11, hasard injecté (DEBT-G-12) : instructions 95,01 %, branches 89,13 %.
           //    25/11, PhantomEvent testé (DEBT-G-15) : fonctions 94,13 %.
-          lines: 95,
-          statements: 95,
+          //    25/11, dernière fonction morte de gameUtils supprimée : lignes 96,53 %,
+          //    instructions 96,12 %, branches 90,58 %.
+          lines: 96,
+          statements: 96,
           functions: 94,
-          branches: 89,
+          branches: 90,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/platform/**': { lines: 80, statements: 80, functions: 80, branches: 80 },

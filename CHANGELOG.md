@@ -53,6 +53,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 - Trivia draws its offline question and the order of the answers from the game's `random` (DEBT-G-12), no longer from one made by the deck. Offline, a seeded game asks the same questions with the answers in the same order; the questions of the API come from the network, so they cannot be replayed. The draws after a Trivia question shift, with no effect for the player (the game has no seed).
 
 ### Quality gates
+- ESLint refuses `Math.random` outside `src/services/random.js` (DEBT-G-12, fixed). The last other call was in `getItemsForLength`, dead code, deleted (49 lines, DEBT-G-14). Ratchets: lint 65 → 63, coverage 96 / 96 / 94 / 90.
 - Unused `.aura-*` styles deleted from `GlobalStyles.jsx`; no rule in use changes (DEBT-P-16).
 - No more `console.log` in the game, one of them wrote what the child said to the microphone (DEBT-P-15); ESLint refuses new ones.
 - Dead code of the Platform zone deleted (DEBT-P-16, 240 lines): duplication 1.36 → 0.99 %, lint 95 → 94, line coverage 93.77 → 94.9 %. Ratchets: duplication 6 → 2 %, lint 94, coverage 94 / 94 / 93 / 88.

@@ -1,4 +1,4 @@
-import { HOSTILE_MOBS, FRIENDLY_MOBS, CHEST_BLOCKS, SPECIAL_CHESTS, MINIBOSS_MOBS, BOSS_MOBS, READING_WORDS, FUNNY_LONG_WORDS, SPELLING_ITEMS, DIFFICULTY_CONTENT, BASE_ASSETS, WRITING_WORD_INDEX, WRITING_DIFFICULTY_POOLS, HOMOPHONES } from '../constants/gameData';
+import { HOSTILE_MOBS, FRIENDLY_MOBS, CHEST_BLOCKS, SPECIAL_CHESTS, MINIBOSS_MOBS, BOSS_MOBS, READING_WORDS, FUNNY_LONG_WORDS, DIFFICULTY_CONTENT, WRITING_DIFFICULTY_POOLS, HOMOPHONES } from '../constants/gameData';
 import { createRandom, integerBetween, pickOne } from '../services/random.js';
 
 // random: { next } from services/random.js; the hooks pass the game's one
@@ -326,53 +326,5 @@ export const getWordForDifficulty = (difficulty, random = createRandom()) => {
         word: item.word.toUpperCase(),
         displayName: item.displayName,
         image: item.imagePath
-    };
-};
-
-// Legacy function: Get items for a target character length
-// This is kept for backward compatibility but now uses the comprehensive word index
-// Returns single item or combination of items
-export const getItemsForLength = (targetLength) => {
-    // First, try to find a single item matching the length from the comprehensive index
-    const matchingWords = WRITING_WORD_INDEX.filter(item => item.length === targetLength);
-    if (matchingWords.length > 0) {
-        const item = matchingWords[Math.floor(Math.random() * matchingWords.length)];
-        return {
-            items: [{ word: item.word.toUpperCase(), length: item.length }],
-            combinedAnswer: item.word.toUpperCase(),
-            images: [item.imagePath]
-        };
-    }
-    
-    // If no single item, try combinations
-    // For simplicity, try combining two items
-    for (let i = 0; i < SPELLING_ITEMS.length; i++) {
-        for (let j = 0; j < SPELLING_ITEMS.length; j++) {
-            if (i !== j) {
-                const item1 = SPELLING_ITEMS[i];
-                const item2 = SPELLING_ITEMS[j];
-                if (item1.length + item2.length === targetLength) {
-                    return {
-                        items: [item1, item2],
-                        combinedAnswer: item1.word + item2.word,
-                        images: [
-                            BASE_ASSETS.items[item1.word] || BASE_ASSETS.items['TNT'],
-                            BASE_ASSETS.items[item2.word] || BASE_ASSETS.items['TNT']
-                        ]
-                    };
-                }
-            }
-        }
-    }
-    
-    // Fallback: return the closest single item from comprehensive index
-    const sortedByLength = [...WRITING_WORD_INDEX].sort((a, b) => 
-        Math.abs(a.length - targetLength) - Math.abs(b.length - targetLength)
-    );
-    const fallbackItem = sortedByLength[0];
-    return {
-        items: [{ word: fallbackItem.word.toUpperCase(), length: fallbackItem.length }],
-        combinedAnswer: fallbackItem.word.toUpperCase(),
-        images: [fallbackItem.imagePath]
     };
 };
