@@ -19,5 +19,6 @@ export const setTriviaDeck = (replacement = null) => {
 /**
  * Challenge for a trivia battle.
  * @param {number} difficulty - 1 to 7
+ * @param {{ next: () => number }} [random] - The game's one, instead of the deck's
  */
-export const getTriviaChallenge = (difficulty) => getTriviaDeck().next(difficulty);
+export const getTriviaChallenge = (difficulty, random) => getTriviaDeck().next(difficulty, random);

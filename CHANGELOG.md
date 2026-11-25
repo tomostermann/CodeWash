@@ -48,8 +48,9 @@ Add a line in the same PR as the change, under **Unreleased**.
 ### Game rules
 - The challenges (math, reading, writing) are drawn from the injected `random`, no longer from `Math.random` (DEBT-G-12): a test gives the draws. Same draws as before with the same seed. `Math.random` in `gameUtils.js` 23 → 6, lint ratchet 93 → 76.
 - The mobs and auras (new profile, old save, next mob, card) are drawn from the injected `random` too (DEBT-G-12). Same draws as before with the same seed. `Math.random` in `gameUtils.js` 6 → 1 (dead code). Ratchets: lint 76 → 69, coverage 95 / 95 / 93 / 89.
-- The Phantom reads the injected storage, clock and random (DEBT-G-15): its waiting times, direction and clicks are tested with fixed values (timers still faked by the tests). Loading the game and one Reading battle, twice with the same seed, give the same result, Trivia aside. Ratchets: lint 69 → 66, coverage 95 / 95 / 94 / 89.
+- The Phantom reads the injected storage, clock and random (DEBT-G-15): its waiting times, direction and clicks are tested with fixed values (timers still faked by the tests). Loading the game and one Reading battle, twice with the same seed, give the same result. Ratchets: lint 69 → 66, coverage 95 / 95 / 94 / 89.
 - The music picks its tracks with the injected `random` (DEBT-G-12). Its player is made by `App.jsx` (`createBGMManager`), it was a single instance kept by the module (`getBGMManager`). Same tracks as before with the same seed. It stops when the game is removed (hot reload in development). Start, volume and stop are tested. Lint ratchet 66 → 65.
+- Trivia draws its offline question and the order of the answers from the game's `random` (DEBT-G-12), no longer from one made by the deck. Offline, a seeded game asks the same questions with the answers in the same order; the questions of the API come from the network, so they cannot be replayed. The draws after a Trivia question shift, with no effect for the player (the game has no seed).
 
 ### Quality gates
 - Unused `.aura-*` styles deleted from `GlobalStyles.jsx`; no rule in use changes (DEBT-P-16).

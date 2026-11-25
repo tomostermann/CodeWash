@@ -67,7 +67,7 @@ Adding a card changes what some characterization tests recorded (number of cards
 ## 5. Network, randomness, time
 
 - **Network**: put the API behind an adapter in `src/services/` that takes `fetch` as a parameter and turns every failure into an error with a reason ([`trivia.js`](../src/services/trivia.js)). The game must still work offline: Trivia falls back to [local questions](../src/games/trivia/offlineQuestions.js). **No test may reach the network**: `tests/setup.js` gives Trivia an offline API before each test.
-- **Randomness**: `createChallenge` receives a `random`. Draw with `pickOne(list, random)` or `integerBetween(min, max, random)` (`src/services/random.js`) instead of calling `Math.random`, so tests can fix the draw. Example: [`gameUtils.random.test.js`](../tests/unit/gameUtils.random.test.js).
+- **Randomness**: `createChallenge` receives a `random`. Draw with `pickOne(list, random)` or `integerBetween(min, max, random)` (`src/services/random.js`) instead of calling `Math.random`, so tests can fix the draw. Trivia keeps its own `random` only for a call without one. Example: [`gameUtils.random.test.js`](../tests/unit/gameUtils.random.test.js).
 - **Content for children**: check what an API really returns. Without a category filter, Open Trivia DB mixed in questions about adult video games; Trivia now only asks for Animals, Science & Nature, Geography and General Knowledge (`KID_CATEGORIES`).
 
 ## 6. Checklist before the PR

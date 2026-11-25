@@ -2,7 +2,7 @@
 // at once. Questions from the API are fetched in the background and kept in a pool;
 // when the pool is empty (first question, offline, API error) the deck uses the offline
 // questions instead. The game never waits for the network.
-import { createRandom } from '../../services/random.js';
+import { createRandom, pickOne } from '../../services/random.js';
 import { createTriviaService, KID_CATEGORIES } from '../../services/trivia.js';
 import { OFFLINE_QUESTIONS } from './offlineQuestions.js';
 
@@ -53,7 +53,7 @@ export const toChallenge = (question, random, source) => ({
 /**
  * @param {object} [options]
  * @param {{ fetchQuestions: Function }} [options.service] - trivia adapter (src/services/trivia.js)
- * @param {{ next: () => number }} [options.random]
+ * @param {{ next: () => number }} [options.random] - Used when `next` receives none
  * @param {Array} [options.offlineQuestions]
  * @param {(message: string) => void} [options.warn]
  */
@@ -89,13 +89,13 @@ export const createTriviaDeck = ({
     };
 
     // Offline question for this difficulty, the least recently asked first.
-    const offlineQuestion = (apiDifficulty) => {
+    const offlineQuestion = (apiDifficulty, drawFrom) => {
         const sameLevel = offlineQuestions.filter((q) => q.difficulty === apiDifficulty);
         const candidates = sameLevel.length > 0 ? sameLevel : offlineQuestions;
         const unseen = candidates.filter((q) => !seen.has(q.question));
         if (unseen.length === 0) candidates.forEach((q) => seen.delete(q.question));
         const choices = unseen.length > 0 ? unseen : candidates;
-        return choices[Math.floor(random.next() * choices.length)];
+        return pickOne(choices, drawFrom);
     };
 
     return {
@@ -103,15 +103,16 @@ export const createTriviaDeck = ({
          * Next question for a game difficulty. Never waits: starts a background refill
          * when the pool runs low.
          * @param {number} difficulty - 1 to 7
+         * @param {{ next: () => number }} [drawFrom] - Draws the question and the order of the answers
          */
-        next(difficulty) {
+        next(difficulty, drawFrom = random) {
             const apiDifficulty = toApiDifficulty(difficulty);
             const pool = pools[apiDifficulty];
             if (pool.length <= REFILL_THRESHOLD) refill(apiDifficulty);
             const fromApi = pool.shift();
-            const question = fromApi ?? offlineQuestion(apiDifficulty);
+            const question = fromApi ?? offlineQuestion(apiDifficulty, drawFrom);
             seen.add(question.question);
-            return toChallenge(question, random, fromApi ? 'api' : 'offline');
+            return toChallenge(question, drawFrom, fromApi ? 'api' : 'offline');
         },
         /** Fetch questions ahead of time (e.g. when the battle opens). */
         prefetch(difficulty) {
