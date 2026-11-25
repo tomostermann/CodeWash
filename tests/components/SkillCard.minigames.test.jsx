@@ -305,7 +305,7 @@ describe('mini-jeu lecture', () => {
   const wordBox = (container) => container.querySelector('.border-2.rounded.flex.items-center')
 
   it('affiche le mot, le texte entendu et le bouton micro', () => {
-    renderSkill('reading', { challenge, spokenText: 'Listening...' })
+    renderSkill('reading', { challenge, micStatus: 'listening' })
     expect(screen.getByText('SEE')).toBeInTheDocument()
     expect(screen.getByText('Listening...')).toBeInTheDocument()
     expect(screen.getByText('Tap to Speak')).toBeInTheDocument()

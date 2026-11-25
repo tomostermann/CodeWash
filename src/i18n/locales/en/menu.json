@@ -99,5 +99,13 @@
     "wrong": "Incorrect answer. Try again!",
     "submit": "Submit",
     "answer": "FLOPPY DISK"
+  },
+  "mic": {
+    "off": "Mic Off",
+    "listening": "Listening...",
+    "denied": "Mic permission denied",
+    "unavailable": "Mic not available",
+    "tap": "Tap to Speak",
+    "skip": "Skip / Manual Success"
   }
 }
