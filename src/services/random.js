@@ -4,7 +4,8 @@
  * Code that draws a random value receives a `random` (through `useServices()` or a
  * parameter) and calls `random.next()`. With a seed, the sequence is the same on every
  * run, so a test (or a bug report) can replay exactly what the player saw.
- * The challenges of the mini-games, the mobs and the auras draw from it (DEBT-G-12).
+ * The challenges of the mini-games, the mobs, the auras, the Phantom and the music draw from
+ * it (DEBT-G-12).
  */
 
 /**

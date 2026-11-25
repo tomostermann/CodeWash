@@ -23,7 +23,7 @@ import {
     HOMOPHONES, HOSTILE_MOBS
 } from './constants/gameData';
 import { 
-    getBGMManager, setSfxVolume, 
+    createBGMManager, setSfxVolume, 
     playActionCardLeft, playActionCardRight, playClick, 
     playLevelUp, playNotification
 } from './utils/soundManager';
@@ -93,7 +93,7 @@ const App = () => {
     const loginTrackedRef = useRef(false); // Track if we've already recorded today's login
     const [bgmVol, setBgmVol] = useState(0.3);
     const [sfxVol, setSfxVolState] = useState(0.5);
-    const bgmManager = useRef(getBGMManager());
+    const [bgmManager] = useState(() => createBGMManager({ random }));
     
     
     // Calculate unlocked borders based on earned badges (memoized)
@@ -121,8 +121,11 @@ const App = () => {
     
     // Update BGM volume
     useEffect(() => { 
-        bgmManager.current.setVolume(bgmVol); 
-    }, [bgmVol]);
+        bgmManager.setVolume(bgmVol); 
+    }, [bgmManager, bgmVol]);
+
+    // The player belongs to this App: it stops with it, so two never play at once
+    useEffect(() => () => bgmManager.pause(), [bgmManager]);
     
     // Update SFX volume in sound manager
     useEffect(() => {
@@ -149,10 +152,10 @@ const App = () => {
     
     // Start BGM on first user interaction
     const startBGM = useCallback(() => {
-        if (!bgmManager.current.isPlaying) {
-            bgmManager.current.play();
+        if (!bgmManager.isPlaying) {
+            bgmManager.play();
         }
-    }, []);
+    }, [bgmManager]);
 
     // Toggle fullscreen mode
     const toggleFullscreen = () => {

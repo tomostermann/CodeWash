@@ -33,4 +33,4 @@ The public API of `soundManager` used by `App.jsx` did not change, so this refac
 ## Alternatives considered
 
 - **Keep stubbing the global `Audio` in tests**: works, but leaves the duplication and the silent failures.
-- **A React context for audio**: not needed today. `soundManager` is already a module singleton used outside React (BGM), and the setter is enough for tests. Can be revisited if several audio configurations are needed at the same time.
+- **A React context for audio**: not needed today. `soundManager` is already a module singleton used outside React, and the setter is enough for tests. Can be revisited if several audio configurations are needed at the same time. (25 Nov: the music player is no longer part of that singleton, `App.jsx` makes it, see ADR-0003.)
