@@ -101,7 +101,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-28 | Dragging a card cancels itself when released on the card | bug | medium | high | 6 | P1 | S | none | fixed |
 | DEBT-P-29 | Every gesture of the menu draws the closed drawers again | performance | low | high | 3 | P2 | S | none | fixed |
 | DEBT-P-30 | The glow of the auras is drawn again at every frame | performance | medium | high | 6 | P1 | S | none | fixed |
-| DEBT-P-31 | Closed drawers keep their animations running | performance | low | high | 3 | P2 | S | none | open |
+| DEBT-P-31 | Closed drawers keep their animations running | performance | low | high | 3 | P2 | S | none | fixed |
 
 ## Risk matrix
 
@@ -199,7 +199,7 @@ Received version (`legacy-baseline`) against `dev` (`d06006d`, 24 Nov), `npm run
 | Images in the page | 199 | 8 | better |
 | Slow frames, carousel moving (%) | 2 | 2.8 | not conclusive |
 
-Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](metrics/perf-aura-glow.md), DEBT-P-30), time spent by React per gesture ([`menu-renders.md`](metrics/menu-renders.md), DEBT-P-29), drag released on a card 0/5 → 5/5 (DEBT-P-28), opening of the drawers ([`drawers-opening.md`](metrics/drawers-opening.md)). Not measured: Windows, load of the graphics card.
+Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](metrics/perf-aura-glow.md), DEBT-P-30), processor used by the page at rest 19.8 → 15.2 % ([`perf-closed-drawers`](metrics/perf-closed-drawers.md), DEBT-P-31), time spent by React per gesture ([`menu-renders.md`](metrics/menu-renders.md), DEBT-P-29), drag released on a card 0/5 → 5/5 (DEBT-P-28), opening of the drawers ([`drawers-opening.md`](metrics/drawers-opening.md)). Not measured: Windows, load of the graphics card.
 
 ## Zone Jeu (Tom)
 
@@ -931,8 +931,9 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Impact**: a closed drawer is only moved off-screen; its animations run all the time and are painted at each frame.
 - **Evidence**: `document.getAnimations()`, menu at rest. Same probe as P-30, auras already still: main thread 541 → 347 ms in 5 s, no painting left (605 → 0) when they are paused.
 - **Plan**: stop them while the drawer is closed.
+- **Fix**: 24 Nov, branch `perf/closed-drawers`. A closed drawer gets the class `drawer-closed`, that pauses every animation inside; they go on when it opens (checked in Electron: 13 of 13 and 4 of 4 run when open, 0 when closed). Compared in the same launch, 6 launches, work of the page in 5 s: today 538 ms, paused 388, `content-visibility: hidden` 385 (same gain, but lays out the content again at the opening), `visibility: hidden` 854 (worse). `npm run perf`, 9 launches: page 19.8 → 15.2 % of a core, better; drawing not conclusive. Test first: `closedDrawers.test.jsx` (4 of 5 failed before). Report: [`perf-closed-drawers`](metrics/perf-closed-drawers.md). No limit in the budget: the page of the same `dev` read 15 to 20 % in different sessions.
 - **Issue**: none
-- **Status**: open
+- **Status**: fixed
 
 ### Triage done (16 Nov)
 
