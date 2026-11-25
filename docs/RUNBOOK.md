@@ -55,8 +55,21 @@ Check, in the browser dev tools (*Application → Local Storage*) or in the Elec
 | No UI or mob sounds | DevTools console: `[audio] cannot play "…"` | Asset path wrong or file missing (the folders were fixed in #60, DEBT-G-01). The `KNOWN_MISSING` list in `tests/unit/assets.test.js` names the files known to be missing |
 | Microphone does nothing (Reading game) | OS microphone permission; console `[Speech Recognition] Error: not-allowed` | Allow the microphone. In the desktop app, speech recognition may not work at all (DEBT-G-03); the « Skip / Manual Success » button still lets the child play |
 | Reading: the right word is refused | The spoken text shown under the word | Comparison is upper-case, punctuation removed (`normalizeTranscript` in `src/services/speech.js`), with homophones from `HOMOPHONES`. Add the missing homophone |
+| Trivia API down: the same questions come back | DevTools console: `[trivia] using offline questions (<reason>)`, see the table below | Nothing to do during class: the game goes on with the questions in `src/games/trivia/offlineQuestions.js`, and asks the API again when it needs more |
 | White screen on start | Console error at load | Usually a broken import after a merge: `npm run build` and `npm test` reproduce it |
 | Slow start, heavy app | `npm run metrics`, `dist/` size | Uncompressed music, about 200 MB (DEBT-G-02) |
+
+**Trivia: what the reason means** (`TriviaError` in [`src/services/trivia.js`](../src/services/trivia.js), questions from `opentdb.com`):
+
+| Reason | Meaning | Fix |
+|---|---|---|
+| `offline` | No network, or the school filter blocks the site | Open `https://opentdb.com` in a browser on the same computer; ask for the site to be allowed |
+| `timeout` | No answer in 5 s | Slow network: nothing to do, or raise `timeoutMs` |
+| `rate-limit` | Too many requests from the same address (a class behind one connection) | Wait; the offline questions are used meanwhile |
+| `http`, `bad-response` | The API is broken or has changed | Compare its answer with `normalizeQuestion`; the tests in `tests/unit/trivia.test.js` use a fake `fetch` |
+| `no-results` | Not enough questions for this category and level | Change `KID_CATEGORIES` or ask for fewer questions |
+
+To see the offline mode: cut the network, start the game, open the Trivia card. Checked on 25 Nov in Electron with `opentdb.com` blocked: the message `(offline)` in the console, a question and four answers on the card.
 
 ## 5. Build and release
 

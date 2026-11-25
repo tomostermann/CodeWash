@@ -28,6 +28,19 @@ Add a line in the same PR as the change, under **Unreleased**.
 - The closed achievements and cosmetics drawers and the style sheet are no longer drawn again at each gesture of the menu (`React.memo`, DEBT-P-29). React time, processor slowed down 4 times: 5 clicks on the next card 84 → 38 ms, 1 drag 14 → 7 ms ([measures](docs/metrics/menu-renders.md)); frame rates not conclusive on this machine, 120 Hz before and after.
 - **(player)** **Fixed:** dragging a card and releasing it on the card now changes the card (DEBT-P-28). The click sent at the end of the drag moved the carousel back, in the received version too. Found while measuring, checked with real mouse events in Electron: 0/5 → 5/5 in both directions.
 
+### New game
+- **(player)** **#75** Trivia mini-game (Game zone): questions from the Open Trivia Database, offline questions when the API does not answer. Games are plugged in through a registry ([`docs/ADD_A_GAME.md`](docs/ADD_A_GAME.md)); the CI limits Vitest to 2 workers.
+- **#90** One component per mini-game, all plugged in through the registry (DEBT-G-09, Game zone): `SkillCard.jsx` 747 → 377 lines.
+
+### Themes
+- **#71** Each theme has its own manifest, checked when it is loaded ([ADR-0007](docs/adr/0007-theme-manifests.md), DEBT-G-13, Game zone).
+- **(player)** **#67** Combat mobs wear themed costumes for K-pop, Pokemon and Spy (Game zone).
+- **(player)** **#73** **Fixed:** the menu no longer moves when the theme changes, the logo has a fixed height (Game zone).
+- **(player)** **#65** **Fixed:** the Spy theme shows its own background (DEBT-G-19, Game zone).
+
+### Documentation
+- Runbook: what to do when the Trivia API does not answer, checked in Electron with the API blocked.
+
 ### Quality gates
 - Coverage ratchet raised to 90 / 89 / 86 / 82 (gain of #75, not taken then), then 90 / 89 / 87 / 82 (tests of the drawers) and 90 / 90 / 88 / 82 (loading screen) and lint ratchet lowered to 123 (3 unused imports removed from `App.jsx`).
 - SonarJS findings are errors in `src/platform` too. The folder was in the 80 % coverage rule but missing from the strict lint list, so a new smell there was only a warning (no smell found in its code today). Lint ratchet lowered 138 → 126, the measured count: theme manifests (#71) removed 15 warnings without lowering it, and the slack let 3 new ones in with Trivia (#75).
