@@ -36,6 +36,7 @@ export const loadThemes = (manifests, warn = (message) => console.warn(message))
 
 // Shape the rest of the game already reads (App.jsx, SkillCard).
 export const toThemeConfig = (manifest) => ({
+    id: manifest.id,
     name: manifest.name,
     style: { backgroundImage: `url('${manifest.images.background}')`, backgroundSize: 'cover', backgroundPosition: 'center' },
     assets: {

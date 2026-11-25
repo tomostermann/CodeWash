@@ -1,0 +1,76 @@
+{
+  "minecraft": {
+    "skills": {
+      "reading": "Reading",
+      "math": "Math",
+      "writing": "Writing",
+      "cleaning": "Cleaning",
+      "memory": "Memory",
+      "patterns": "Pattern Recognition",
+      "trivia": "Trivia"
+    }
+  },
+  "kpop": {
+    "skills": {
+      "reading": "Decryption",
+      "math": "Engineering",
+      "writing": "Hacking",
+      "cleaning": "Waste Mgmt",
+      "memory": "Droid Repair",
+      "patterns": "Navigation",
+      "trivia": "Fan Quiz"
+    },
+    "costumes": {
+      "grunt": "Shadow Imp",
+      "brute": "Horned Brute",
+      "critter": "Static Blob",
+      "caster": "Mask Spirit",
+      "flyer": "Neon Bat",
+      "miniboss": "Drum Ogre",
+      "boss": "Demon Idol",
+      "overlord": "Shadow Queen"
+    }
+  },
+  "pokemon": {
+    "skills": {
+      "reading": "Spellcasting",
+      "math": "Alchemy",
+      "writing": "Scribing",
+      "cleaning": "Looting",
+      "memory": "Runes",
+      "patterns": "Rituals",
+      "trivia": "Trainer Quiz"
+    },
+    "costumes": {
+      "grunt": "Leafling",
+      "brute": "Pebblor",
+      "critter": "Bubblop",
+      "caster": "Mystifox",
+      "flyer": "Zapwing",
+      "miniboss": "Thornox",
+      "boss": "Volcadon",
+      "overlord": "Abyssor"
+    }
+  },
+  "spy": {
+    "skills": {
+      "reading": "Intel Analysis",
+      "math": "Gadgetry",
+      "writing": "Forgery",
+      "cleaning": "Evidence",
+      "memory": "Identities",
+      "patterns": "Code Breaking",
+      "trivia": "Interrogation"
+    },
+    "costumes": {
+      "grunt": "Henchman",
+      "brute": "Bodyguard",
+      "critter": "Robo Spider",
+      "caster": "Hypnotist",
+      "flyer": "Spy Drone",
+      "miniboss": "Tank Bot",
+      "boss": "Dr. Monocle",
+      "overlord": "The Mastermind"
+    }
+  }
+}

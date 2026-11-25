@@ -182,8 +182,8 @@ describe('pseudo-langue : derniers textes de App.jsx', () => {
       }),
     )
     renderInPseudo(<App />)
-    fireEvent.click(screen.getByText('Enchant!'))
-    fireEvent.click(screen.getByText(/Skip \/ Manual Success/))
+    fireEvent.click(screen.getByText('⟪Enchant!⟫'))
+    fireEvent.click(screen.getByText('⟪Skip / Manual Success⟫'))
     expect(screen.getByText('⟪New Rank!⟫')).toBeInTheDocument()
   })
 
@@ -192,8 +192,8 @@ describe('pseudo-langue : derniers textes de App.jsx', () => {
     vi.useFakeTimers()
     try {
       renderInPseudo(<App />)
-      // « Enchant! » vient de SkillCard (zone Jeu), pas encore traduite.
-      fireEvent.click(screen.getByText('Enchant!'))
+      // « Enchant! » vient de SkillCard (zone Jeu), traduite elle aussi.
+      fireEvent.click(screen.getByText('⟪Enchant!⟫'))
       act(() => vi.advanceTimersByTime(1))
       fireEvent.click(screen.getByAltText('⟪Phantom⟫'))
       expect(screen.getByText('⟪+1 Level!⟫')).toBeInTheDocument()
