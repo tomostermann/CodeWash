@@ -154,12 +154,13 @@ describe('usePersistence : complétion qui plante', () => {
       return 0
     })
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const { result } = setup({
+    const { result, storage } = setup({
       heroSkills_v23_p1: JSON.stringify({ skills: { reading: { level: 12, readingMob: null } } }),
     })
     expect(result.current.skills.reading.level).toBe(12)
     expect(result.current.skills.reading.readingMob).toBeNull()
     expect(warn).toHaveBeenCalledWith('Failed to parse saved skills:', expect.any(Error))
+    expect(storage.get('heroSkills_v23_p1_broken')).not.toBeNull()
   })
 })
 

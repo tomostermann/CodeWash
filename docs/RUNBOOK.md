@@ -43,7 +43,7 @@ Saves live in the browser's `localStorage` (in the desktop app, Electron's stora
 Check, in the browser dev tools (*Application → Local Storage*) or in the Electron dev tools:
 
 1. Is the key there? If not, the save was never written or was reset (the Reset button removes the profile's key, then reloads).
-2. Is it valid JSON? A broken save is ignored on load (`Failed to parse saved skills` in the console, DEBT-P-01) and **overwritten by the default values on the next save**. Copy the raw value **before** relaunching the game, then repair the JSON by hand.
+2. Is it valid JSON? A broken save is ignored on load (`Failed to parse saved skills` in the console) and the default values are written over it, but its raw text is kept under `<key>_broken` (example: `heroSkills_v23_p2_broken`, DEBT-P-01). Repair that JSON by hand, put it back under the normal key while the game is closed, then delete the copy: the first copy is never replaced by a later one. The Reset button deletes it.
 3. Old save without `version`: it is read as version 1; nothing to do.
 
 **Never rename a storage key**: every existing save would look empty. Changing the save format = bump `SAVE_VERSION` in `src/platform/profileSave.js` and add a migration in `readProfileSave`, with a test that loads the old format.

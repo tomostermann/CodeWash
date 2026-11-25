@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   SAVE_VERSION,
   readProfileSave,
+  removeProfileSave,
   writeProfileSave,
 } from '../../../src/platform/profileSave.js'
 import { createMemoryStorage } from '../../../src/services/storage.js'
@@ -51,6 +52,73 @@ describe('readProfileSave', () => {
     const storage = storageWith({ heroSkills_v23: { skills: { reading: { level: 7 } } } })
     expect(readProfileSave(storage, 1).skills.reading.level).toBe(7)
     expect(readProfileSave(storage, 2)).toBeNull()
+  })
+
+  it.each(['{oups', '42', 'null'])('sauvegarde abîmée (%s) : mise de côté telle quelle', (raw) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const storage = createMemoryStorage({ heroSkills_v23_p2: raw })
+    expect(readProfileSave(storage, 2)).toBeNull()
+    // Le jeu écrit les valeurs par défaut sur la clé normale : la copie doit survivre.
+    writeProfileSave(storage, 2, { skills: {}, theme: 'minecraft', stats: {} })
+    expect(storage.get('heroSkills_v23_p2_broken')).toBe(raw)
+    expect(warn).toHaveBeenCalledWith(expect.any(String), expect.anything())
+  })
+
+  it('met de côté sous le nom de la clé d’origine (sauvegarde d’avant les profils)', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const storage = createMemoryStorage({ heroSkills_v23: '{oups' })
+    readProfileSave(storage, 1)
+    expect(storage.get('heroSkills_v23_broken')).toBe('{oups')
+  })
+
+  it('une sauvegarde saine n’est jamais mise de côté', () => {
+    const storage = storageWith({ heroSkills_v23_p1: { skills: {} } })
+    readProfileSave(storage, 1)
+    expect(Object.keys(storage.dump())).toEqual(['heroSkills_v23_p1'])
+  })
+
+  it('deux sauvegardes abîmées : la première copie reste, elle n’est pas réécrite', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const storage = createMemoryStorage({ heroSkills_v23_p2: '{un' })
+    readProfileSave(storage, 2)
+    const set = vi.spyOn(storage, 'set')
+    readProfileSave(storage, 2)
+    expect(set).not.toHaveBeenCalled()
+    storage.set('heroSkills_v23_p2', '{deux')
+    readProfileSave(storage, 2)
+    expect(storage.get('heroSkills_v23_p2_broken')).toBe('{un')
+  })
+
+  it('remise à zéro : efface la sauvegarde et sa copie, pas celles des autres', () => {
+    const storage = createMemoryStorage({
+      heroSkills_v23: 'a',
+      heroSkills_v23_broken: 'b',
+      heroSkills_v23_p1: 'c',
+      heroSkills_v23_p1_broken: 'd',
+      heroSkills_v23_p2: 'e',
+      heroSkills_v23_p2_broken: 'f',
+    })
+    removeProfileSave(storage, 2)
+    expect(Object.keys(storage.dump())).toEqual([
+      'heroSkills_v23',
+      'heroSkills_v23_broken',
+      'heroSkills_v23_p1',
+      'heroSkills_v23_p1_broken',
+    ])
+    removeProfileSave(storage, 1)
+    expect(storage.dump()).toEqual({})
+  })
+
+  it('stockage plein : prévient et continue', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const full = {
+      get: (key) => (key.endsWith('_broken') ? null : '{oups'),
+      set: () => {
+        throw new Error('quota')
+      },
+    }
+    expect(readProfileSave(full, 2)).toBeNull()
+    expect(warn).toHaveBeenCalledWith('Failed to keep the broken save:', expect.any(Error))
   })
 
   it('JSON cassé ou valeur non objet : renvoie null sans planter', () => {

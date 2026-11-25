@@ -10,16 +10,48 @@ import { STORAGE_KEYS } from '../services/config.js';
 /** Version written in every new save. Bump it with a migration in `readProfileSave`. */
 export const SAVE_VERSION = 1;
 
+/** Key and raw text of the save of a profile. */
+const findSave = (storage, profileId) => {
+    const key = STORAGE_KEYS.skills(profileId);
+    const raw = storage.get(key);
+    // Saves from before profiles existed belong to profile 1.
+    if (raw || profileId !== 1) return { key, raw };
+    return { key: STORAGE_KEYS.LEGACY_SKILLS, raw: storage.get(STORAGE_KEYS.LEGACY_SKILLS) };
+};
+
 /**
- * @param {{ get: (key: string) => string | null }} storage
+ * Keep an unreadable save under another key: the game writes the default values over the
+ * original as soon as it opens, and the progress could not be repaired (DEBT-P-01).
+ * The first copy is never replaced: it holds the oldest progress.
+ */
+export const keepBrokenSave = (storage, profileId) => {
+    const { key, raw } = findSave(storage, profileId);
+    try {
+        if (raw && !storage.get(STORAGE_KEYS.broken(key))) storage.set(STORAGE_KEYS.broken(key), raw);
+    } catch (error) {
+        console.warn('Failed to keep the broken save:', error);
+    }
+};
+
+/** Delete the save of a profile and the copy of a broken one (reset). */
+export const removeProfileSave = (storage, profileId) => {
+    const keys = [STORAGE_KEYS.skills(profileId)];
+    if (profileId === 1) keys.push(STORAGE_KEYS.LEGACY_SKILLS);
+    for (const key of keys) {
+        storage.remove(key);
+        storage.remove(STORAGE_KEYS.broken(key));
+    }
+};
+
+/**
+ * @param {{ get: (key: string) => string | null, set: (key: string, value: string) => void }} storage
  * @param {number} profileId
  * @returns {{ version: number, skills: object, theme?: string, stats?: object } | null}
- *   null when the profile has no save or the save is not valid JSON.
+ *   null when the profile has no save or the save is not valid JSON
+ *   (it is then copied to `<key>_broken`).
  */
 export const readProfileSave = (storage, profileId) => {
-    let raw = storage.get(STORAGE_KEYS.skills(profileId));
-    // Saves from before profiles existed belong to profile 1.
-    if (!raw && profileId === 1) raw = storage.get(STORAGE_KEYS.LEGACY_SKILLS);
+    const { raw } = findSave(storage, profileId);
     if (!raw) return null;
 
     let data;
@@ -27,9 +59,14 @@ export const readProfileSave = (storage, profileId) => {
         data = JSON.parse(raw);
     } catch (error) {
         console.warn('Failed to parse saved skills:', error);
+        keepBrokenSave(storage, profileId);
         return null;
     }
-    if (!data || typeof data !== 'object') return null;
+    if (!data || typeof data !== 'object') {
+        console.warn('Saved skills are not an object:', raw);
+        keepBrokenSave(storage, profileId);
+        return null;
+    }
 
     return {
         version: typeof data.version === 'number' ? data.version : 1,
