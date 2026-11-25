@@ -102,6 +102,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-29 | Every gesture of the menu draws the closed drawers again | performance | low | high | 3 | P2 | S | none | fixed |
 | DEBT-P-30 | The glow of the auras is drawn again at every frame | performance | medium | high | 6 | P1 | S | none | fixed |
 | DEBT-P-31 | Closed drawers keep their animations running | performance | low | high | 3 | P2 | S | none | fixed |
+| DEBT-P-32 | Border and glow of the cards are painted at each frame of a carousel step | performance | low | high | 3 | P2 | S | none | fixed |
 
 ## Risk matrix
 
@@ -111,7 +112,7 @@ Impact (rows) × likelihood (columns). Top right = treat first.
 |---|---|---|---|
 | **high** | | G-03, P-08 | **G-01, G-05, G-09, P-10, P-11** |
 | **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, G-19, P-04, P-07, P-12, P-18, P-28, P-30 |
-| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27, P-29, P-31 |
+| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27, P-29, P-31, P-32 |
 
 Reading it:
 
@@ -932,6 +933,21 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: `document.getAnimations()`, menu at rest. Same probe as P-30, auras already still: main thread 541 → 347 ms in 5 s, no painting left (605 → 0) when they are paused.
 - **Plan**: stop them while the drawer is closed.
 - **Fix**: 24 Nov, branch `perf/closed-drawers`. A closed drawer gets the class `drawer-closed`, that pauses every animation inside; they go on when it opens (checked in Electron: 13 of 13 and 4 of 4 run when open, 0 when closed). Compared in the same launch, 6 launches, work of the page in 5 s: today 538 ms, paused 388, `content-visibility: hidden` 385 (same gain, but lays out the content again at the opening), `visibility: hidden` 854 (worse). `npm run perf`, 9 launches: page 19.8 → 15.2 % of a core, better; drawing not conclusive. Test first: `closedDrawers.test.jsx` (4 of 5 failed before). Report: [`perf-closed-drawers`](metrics/perf-closed-drawers.md). No limit in the budget: the page of the same `dev` read 15 to 20 % in different sessions.
+- **Issue**: none
+- **Status**: fixed
+
+### DEBT-P-32: Border and glow of the cards are painted at each frame of a carousel step
+- **Where**: `src/components/skills/SkillCard.jsx` (card, Game zone)
+- **Category**: performance
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: `transition-all` on the card animated `border-color` and `box-shadow` for 500 ms, two cards at each step; neither can be left to the compositor.
+- **Evidence**: one-off probe in the same launch, 8 steps, 6 launches, median, before → after. Full speed: drawing 480 → 144 ms, page 531 → 479 ms. Slowed down 4 times: 387 → 87 ms, 1,654 → 1,418 ms. Lower in each launch.
+- **Fix**: 25 Nov, branch `perf/carousel`. Transition removed from the card: border and glow change at once (also when the player picks a border color or reaches a level tier). `npm run perf`, 9 launches: not conclusive on every line (slow frames of the carousel 0.6 → 0.3 %, 120 FPS before and after; [`perf-carousel`](metrics/perf-carousel.md)). Test first: `carouselTransitions.test.jsx`.
+- **Accepted**: the slots still animate `filter` (darkening and blur of the side cards) and `z-index`. Limiting them too gave almost nothing (page 479 → 459 ms, drawing 144 → 133 ms at full speed) and would remove a fade the player sees.
 - **Issue**: none
 - **Status**: fixed
 
