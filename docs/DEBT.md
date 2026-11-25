@@ -71,7 +71,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-17 | Math subtraction can ask for a negative answer | bug | medium | medium | 4 | P2 | S | | tested |
 | DEBT-G-18 | Reading list "8 letters" holds a 9-letter word and a phrase | bug | low | medium | 2 | P3 | S | | tested |
 | DEBT-G-19 | Spy theme shows the Minecraft background | bug | medium | high | 6 | P2 | S | | fixed |
-| DEBT-P-01 | Errors swallowed on first launch | bug | low | high | 3 | P2 | S | #2 | open |
+| DEBT-P-01 | Errors swallowed on first launch | bug | low | high | 3 | P2 | S | #2 | fixed |
 | DEBT-P-02 | No Content-Security-Policy in Electron | security | medium | low | 2 | P3 | S | #4 | open |
 | DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | open |
 | DEBT-P-04 | Public release on every push to `main` | tooling | medium | high | 6 | P1 | S | #6 | fixed |
@@ -504,7 +504,8 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: clear `localStorage`, launch, read the console.
 - **Plan**: TODO
 - **Issue**: #2
-- **Status**: open
+- **Fix**: 25 Nov, branch `fix/broken-save`. A save that cannot be read is copied as it is under `<key>_broken` before the default values replace it; a save that is JSON but cannot be used is kept too; the first copy is never replaced; the reset of a profile deletes it. Key names and format do not change. Test first: `profileSave.test.js` (7 failed before).
+- **Status**: fixed
 
 ### DEBT-P-02: No Content-Security-Policy in Electron
 - **Where**: `electron/main.cjs`, `index.html`

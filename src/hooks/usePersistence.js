@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import { SKILL_DATA } from '../constants/gameData';
-import { readProfileSave, writeProfileSave } from '../platform/profileSave.js';
+import { keepBrokenSave, readProfileSave, writeProfileSave } from '../platform/profileSave.js';
 import { STORAGE_KEYS } from '../services/config.js';
 import { useServices } from '../services/servicesContext.js';
 import { getDefaultStats, recordLoginDate } from '../utils/achievementUtils.js';
@@ -115,6 +115,7 @@ export const usePersistence = (currentProfile) => {
             } 
         } catch (e) {
             console.warn('Failed to parse saved skills:', e);
+            keepBrokenSave(storage, profileId);
         }
         return initial;
     };

@@ -30,6 +30,7 @@ import {
 import { recordLoginDate } from './utils/achievementUtils';
 import { useServices } from './services/servicesContext';
 import { useI18n } from './i18n/i18nContext';
+import { removeProfileSave } from './platform/profileSave.js';
 import { STORAGE_KEYS } from './services/config';
 import { DEFAULT_PARENT_STATUS, defaultProfileName, defaultProfileNames, useProfiles } from './hooks/useProfiles';
 import { useCarousel } from './hooks/useCarousel';
@@ -293,8 +294,7 @@ const App = () => {
     };
     const handleReset = () => {
         // Remove skills data for current profile
-        storage.remove(STORAGE_KEYS.skills(currentProfile));
-        if (currentProfile === 1) storage.remove(STORAGE_KEYS.LEGACY_SKILLS);
+        removeProfileSave(storage, currentProfile);
         
         // Update parent status in storage directly
         const currentParentStatus = storage.get(STORAGE_KEYS.PARENT_STATUS);
