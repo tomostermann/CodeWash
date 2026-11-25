@@ -1,0 +1,76 @@
+{
+  "minecraft": {
+    "skills": {
+      "reading": "Lecture",
+      "math": "Maths",
+      "writing": "Écriture",
+      "cleaning": "Rangement",
+      "memory": "Mémoire",
+      "patterns": "Logique",
+      "trivia": "Quiz"
+    }
+  },
+  "kpop": {
+    "skills": {
+      "reading": "Décryptage",
+      "math": "Ingénierie",
+      "writing": "Piratage",
+      "cleaning": "Recyclage",
+      "memory": "Réparation de droïdes",
+      "patterns": "Navigation",
+      "trivia": "Quiz des fans"
+    },
+    "costumes": {
+      "grunt": "Lutin d'ombre",
+      "brute": "Brute cornue",
+      "critter": "Boule statique",
+      "caster": "Esprit masqué",
+      "flyer": "Chauve-souris néon",
+      "miniboss": "Ogre tambour",
+      "boss": "Idole démoniaque",
+      "overlord": "Reine des ombres"
+    }
+  },
+  "pokemon": {
+    "skills": {
+      "reading": "Sortilèges",
+      "math": "Alchimie",
+      "writing": "Calligraphie",
+      "cleaning": "Pillage",
+      "memory": "Runes",
+      "patterns": "Rituels",
+      "trivia": "Quiz du dresseur"
+    },
+    "costumes": {
+      "grunt": "Feuillon",
+      "brute": "Caillouroc",
+      "critter": "Bulloplop",
+      "caster": "Mystirenard",
+      "flyer": "Zapaile",
+      "miniboss": "Ronceboeuf",
+      "boss": "Volcadon",
+      "overlord": "Abyssor"
+    }
+  },
+  "spy": {
+    "skills": {
+      "reading": "Analyse des infos",
+      "math": "Gadgets",
+      "writing": "Contrefaçon",
+      "cleaning": "Indices",
+      "memory": "Identités",
+      "patterns": "Décodage",
+      "trivia": "Interrogatoire"
+    },
+    "costumes": {
+      "grunt": "Homme de main",
+      "brute": "Garde du corps",
+      "critter": "Robo-araignée",
+      "caster": "Hypnotiseur",
+      "flyer": "Drone espion",
+      "miniboss": "Robot-tank",
+      "boss": "Dr Monocle",
+      "overlord": "Le Cerveau"
+    }
+  }
+}

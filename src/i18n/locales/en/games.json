@@ -1,0 +1,81 @@
+{
+  "skills": {
+    "reading": {
+      "name": "Reading",
+      "fantasyName": "Enchanting Table",
+      "actionName": "Enchant!",
+      "taskDescription": "Speak the ancient words to channel enchantments and vanquish your foes!"
+    },
+    "math": {
+      "name": "Math",
+      "fantasyName": "Redstone",
+      "actionName": "Calculate!",
+      "taskDescription": "Power up your redstone circuits to activate traps and outsmart hostile mobs!"
+    },
+    "writing": {
+      "name": "Writing",
+      "fantasyName": "Crafting Table",
+      "actionName": "Craft!",
+      "taskDescription": "Spell out the recipe to forge legendary weapons and armor!"
+    },
+    "cleaning": {
+      "name": "Cleaning",
+      "fantasyName": "Chest Management",
+      "actionName": "Organize!",
+      "taskDescription": "Sort your loot and prepare your inventory for the adventures ahead!"
+    },
+    "memory": {
+      "name": "Memory",
+      "fantasyName": "Match n' Hatch",
+      "actionName": "Match!",
+      "taskDescription": "Find the matching pairs to hatch rare creatures for your farm!"
+    },
+    "patterns": {
+      "name": "Patterns",
+      "fantasyName": "Logic Building",
+      "actionName": "Solve!",
+      "taskDescription": "Decipher the sequence to unlock ancient mechanisms and hidden treasures!"
+    },
+    "trivia": {
+      "name": "Trivia",
+      "fantasyName": "Library",
+      "actionName": "Answer!",
+      "taskDescription": "Answer the librarian's riddles to unlock the secrets of the world!"
+    }
+  },
+  "card": {
+    "level": "Lvl {level}",
+    "hp": "HP",
+    "xp": "XP",
+    "difficulty": "Difficulty {level}"
+  },
+  "battleInfo": {
+    "title": "⚔ BATTLE ⚔",
+    "target": "Target",
+    "skill": "Skill",
+    "level": "Level",
+    "quest": "Quest"
+  },
+  "aura": {
+    "name": "{adjective} {mob}",
+    "frost": "Frozen",
+    "lava": "Flaming",
+    "shadow": "Shadowy",
+    "rainbow": "Prismatic",
+    "gradient": "Shifting",
+    "sparkle": "Glittering",
+    "plasma": "Volatile",
+    "nature": "Overgrown"
+  },
+  "cleaning": {
+    "question": "Task Complete?",
+    "complete": "Complete!"
+  },
+  "patterns": {
+    "round": "Round: {round}",
+    "watch": "Watch!",
+    "yourTurn": "Your turn!",
+    "gameOver": "Game Over! Rounds: {rounds}",
+    "retry": "Retry"
+  }
+}

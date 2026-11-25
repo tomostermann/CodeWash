@@ -4,6 +4,7 @@ import { BASE_ASSETS, DIFFICULTY_CONTENT } from '../../constants/gameData';
 import { playAxolotlNote, playMatch, playMismatch } from '../../utils/soundManager';
 import { getTempoDelays } from './tempo';
 import { useServices } from '../../services/servicesContext';
+import { useI18n } from '../../i18n/i18nContext';
 
 const FIRST_NOTE_DELAY_MS = 500;
 const WIN_DELAY_MS = 300;
@@ -17,6 +18,7 @@ const HALF_AXOLOTL = 40;
 // A wrong click ends the game; "Retry" starts again.
 const PatternsPanel = ({ onAnswer, difficulty }) => {
     const { random } = useServices();
+    const { t } = useI18n();
     const patternConfig = DIFFICULTY_CONTENT.patterns[difficulty] || DIFFICULTY_CONTENT.patterns[1];
     const { axolotlCount, resetSequence: shouldResetSequence } = patternConfig;
 
@@ -103,8 +105,8 @@ const PatternsPanel = ({ onAnswer, difficulty }) => {
     return (
         <div className="w-full flex flex-col items-center gap-1">
             <div className="text-white text-lg font-bold py-1">
-                Round: {completedRounds} {isShowingSequence && <span className="text-yellow-400 animate-pulse">Watch!</span>}
-                {!isShowingSequence && isActive && <span className="text-green-400">Your turn!</span>}
+                {t('games.patterns.round', { round: completedRounds })} {isShowingSequence && <span className="text-yellow-400 animate-pulse">{t('games.patterns.watch')}</span>}
+                {!isShowingSequence && isActive && <span className="text-green-400">{t('games.patterns.yourTurn')}</span>}
             </div>
             {/* Axolotls evenly spread on a circle, the first one at the top */}
             <div className="relative w-[240px] h-[240px]">
@@ -126,8 +128,8 @@ const PatternsPanel = ({ onAnswer, difficulty }) => {
             </div>
             {!isActive && completedRounds > 0 && (
                 <div className="flex flex-col items-center gap-3">
-                    <div className="text-red-400 text-lg font-bold animate-pulse">Game Over! Rounds: {completedRounds}</div>
-                    <button onClick={startGame} className="bg-blue-600 hover:bg-blue-500 text-white text-xl font-bold py-3 px-6 rounded shadow-[0_4px_0_#1e40af] active:shadow-none active:translate-y-[4px] transition-all">Retry</button>
+                    <div className="text-red-400 text-lg font-bold animate-pulse">{t('games.patterns.gameOver', { rounds: completedRounds })}</div>
+                    <button onClick={startGame} className="bg-blue-600 hover:bg-blue-500 text-white text-xl font-bold py-3 px-6 rounded shadow-[0_4px_0_#1e40af] active:shadow-none active:translate-y-[4px] transition-all">{t('games.patterns.retry')}</button>
                 </div>
             )}
         </div>
