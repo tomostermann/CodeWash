@@ -61,7 +61,8 @@ export default mergeConfig(
           //    fonctions 91,77 %, branches 86,19 %.
           //    25/11, code mort supprimé (DEBT-P-16) : lignes 94,9 %, instructions 94,47 %,
           //    fonctions 93,73 %, branches 88,34 %.
-          lines: 94,
+          //    25/11, traces de console retirées : lignes 95,25 %.
+          lines: 95,
           statements: 94,
           functions: 93,
           branches: 88,

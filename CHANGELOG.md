@@ -45,6 +45,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 - **(player)** **Fixed:** a save that cannot be read is kept under `<key>_broken` instead of being lost under the default values (DEBT-P-01). Key names and save format do not change.
 
 ### Quality gates
+- No more `console.log` in the game, one of them wrote what the child said to the microphone (DEBT-P-15); ESLint refuses new ones.
 - Dead code of the Platform zone deleted (DEBT-P-16, 240 lines): duplication 1.36 → 0.99 %, lint 95 → 94, line coverage 93.77 → 94.9 %. Ratchets: duplication 6 → 2 %, lint 94, coverage 94 / 94 / 93 / 88.
 - Coverage ratchet raised to 90 / 89 / 86 / 82 (gain of #75, not taken then), then 90 / 89 / 87 / 82 (tests of the drawers) and 90 / 90 / 88 / 82 (loading screen) and lint ratchet lowered to 123 (3 unused imports removed from `App.jsx`).
 - SonarJS findings are errors in `src/platform` too. The folder was in the 80 % coverage rule but missing from the strict lint list, so a new smell there was only a warning (no smell found in its code today). Lint ratchet lowered 138 → 126, the measured count: theme manifests (#71) removed 15 warnings without lowering it, and the slack let 3 new ones in with Trivia (#75).

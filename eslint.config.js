@@ -32,6 +32,10 @@ export default defineConfig([
   // (cliquet --max-warnings dans le script lint:ci, voir README « Quality gates »).
   {
     files: ['src/**/*.{js,jsx}'],
+    rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] },
+  },
+  {
+    files: ['src/**/*.{js,jsx}'],
     extends: [sonarjs.configs.recommended],
     rules: Object.fromEntries(
       Object.keys(sonarjs.configs.recommended.rules).map((rule) => [rule, 'warn']),
