@@ -1344,6 +1344,14 @@ const GlobalStyles = () => (
         animation: border-crystal 5s ease-in-out infinite;
         border-color: #b9f2ff;
     }
+
+    /* A closed drawer is only moved off-screen: without this, its animations run all the time and
+       are painted at each frame (DEBT-P-31). !important: each animation shorthand sets « running ». */
+    .drawer-closed *,
+    .drawer-closed *::before,
+    .drawer-closed *::after {
+        animation-play-state: paused !important;
+    }
   `}</style>
 );
 

@@ -44,7 +44,7 @@ const MenuDrawer = ({ isOpen, skills, stats }) => {
     
     return (
         <div 
-            className={`fixed h-full w-[75%] md:w-[60%] bg-[#1a1a1a]/95 backdrop-blur-md z-50 border-l-4 border-stone-600 shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
+            className={`fixed h-full w-[75%] md:w-[60%] bg-[#1a1a1a]/95 backdrop-blur-md z-50 border-l-4 border-stone-600 shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full drawer-closed'}`}
             style={{ top: 0, right: 0 }}
         >
             <div className="p-6 h-full flex flex-col">

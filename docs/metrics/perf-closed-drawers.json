@@ -1,0 +1,436 @@
+{
+  "date": "2026-11-24",
+  "runs": 9,
+  "cpu": 4,
+  "offline": false,
+  "discarded": 0,
+  "machine": "Apple M4 Pro, darwin 27.0.0, screen at 120 Hz, processor slowed down 4 times (reference loop: 453 ms), network on, 0 invalid launches discarded.",
+  "base": {
+    "name": "dev",
+    "commit": "ad7cb30",
+    "launches": [
+      {
+        "windowShown": 268,
+        "firstPaint": 350,
+        "menuReady": 624,
+        "blankTime": 81,
+        "startupMB": 2.26,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 19.9,
+        "idleDrawingCpu": 48.2,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.3,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.6
+      },
+      {
+        "windowShown": 260,
+        "firstPaint": 346,
+        "menuReady": 619,
+        "blankTime": 86,
+        "startupMB": 1.42,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 17.2,
+        "idleDrawingCpu": 43.5,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.1,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.7
+      },
+      {
+        "windowShown": 265,
+        "firstPaint": 351,
+        "menuReady": 610,
+        "blankTime": 85,
+        "startupMB": 1.55,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 20.2,
+        "idleDrawingCpu": 50.9,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.5,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.4
+      },
+      {
+        "windowShown": 258,
+        "firstPaint": 344,
+        "menuReady": 606,
+        "blankTime": 86,
+        "startupMB": 1.55,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 19.1,
+        "idleDrawingCpu": 50.9,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.5,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.4
+      },
+      {
+        "windowShown": 262,
+        "firstPaint": 345,
+        "menuReady": 615,
+        "blankTime": 83,
+        "startupMB": 1.87,
+        "startupFiles": 15,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 20.5,
+        "idleDrawingCpu": 51.1,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.3,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.6
+      },
+      {
+        "windowShown": 253,
+        "firstPaint": 334,
+        "menuReady": 603,
+        "blankTime": 81,
+        "startupMB": 1.4,
+        "startupFiles": 15,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 19.6,
+        "idleDrawingCpu": 52.5,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.3,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.6
+      },
+      {
+        "windowShown": 265,
+        "firstPaint": 352,
+        "menuReady": 619,
+        "blankTime": 87,
+        "startupMB": 1.42,
+        "startupFiles": 15,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 19.7,
+        "idleDrawingCpu": 50.8,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 118.8,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 1.1
+      },
+      {
+        "windowShown": 262,
+        "firstPaint": 348,
+        "menuReady": 619,
+        "blankTime": 86,
+        "startupMB": 1.71,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 19.8,
+        "idleDrawingCpu": 51.7,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.3,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.6
+      },
+      {
+        "windowShown": 253,
+        "firstPaint": 330,
+        "menuReady": 605,
+        "blankTime": 76,
+        "startupMB": 1.85,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 20.5,
+        "idleDrawingCpu": 51.5,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.4,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.4
+      }
+    ],
+    "files": [
+      [
+        "assets/themes/minecraft.png",
+        394653
+      ],
+      [
+        "assets/start.js",
+        203311
+      ],
+      [
+        "assets/client.js",
+        189842
+      ],
+      [
+        "assets/items/chests/chest.gif",
+        167492
+      ],
+      [
+        "assets/themes/minecraft_logo.png",
+        101378
+      ],
+      [
+        "assets/index.css",
+        64652
+      ],
+      [
+        "assets/skills/farm_icon.png",
+        26809
+      ],
+      [
+        "assets/vt323-latin-EhPR265H.woff2",
+        7192
+      ],
+      [
+        "assets/index.js",
+        3806
+      ],
+      [
+        "index.html",
+        1891
+      ],
+      [
+        "assets/client.js",
+        60
+      ]
+    ]
+  },
+  "now": {
+    "name": "working tree",
+    "commit": "ad7cb30 + local changes",
+    "launches": [
+      {
+        "windowShown": 275,
+        "firstPaint": 366,
+        "menuReady": 639,
+        "blankTime": 91,
+        "startupMB": 1.58,
+        "startupFiles": 14,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 13.9,
+        "idleDrawingCpu": 46.3,
+        "idleFps": 103.7,
+        "idleSlowFrames": 10,
+        "carouselFps": 114.5,
+        "carouselP95": 9.4,
+        "carouselSlowFrames": 4.7
+      },
+      {
+        "windowShown": 264,
+        "firstPaint": 354,
+        "menuReady": 631,
+        "blankTime": 91,
+        "startupMB": 1.71,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 15,
+        "idleDrawingCpu": 49.6,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.6,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.3
+      },
+      {
+        "windowShown": 257,
+        "firstPaint": 340,
+        "menuReady": 624,
+        "blankTime": 83,
+        "startupMB": 1.53,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 16.4,
+        "idleDrawingCpu": 51.8,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.5,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.4
+      },
+      {
+        "windowShown": 260,
+        "firstPaint": 354,
+        "menuReady": 621,
+        "blankTime": 94,
+        "startupMB": 1.6,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 14.8,
+        "idleDrawingCpu": 50.5,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.7,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.3
+      },
+      {
+        "windowShown": 258,
+        "firstPaint": 337,
+        "menuReady": 616,
+        "blankTime": 78,
+        "startupMB": 1.19,
+        "startupFiles": 14,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 15.4,
+        "idleDrawingCpu": 49.9,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 118.9,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.9
+      },
+      {
+        "windowShown": 261,
+        "firstPaint": 341,
+        "menuReady": 623,
+        "blankTime": 80,
+        "startupMB": 1.6,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 15.2,
+        "idleDrawingCpu": 52.2,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.1,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.7
+      },
+      {
+        "windowShown": 262,
+        "firstPaint": 348,
+        "menuReady": 628,
+        "blankTime": 87,
+        "startupMB": 2.14,
+        "startupFiles": 15,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 17.2,
+        "idleDrawingCpu": 53.6,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.6,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.3
+      },
+      {
+        "windowShown": 260,
+        "firstPaint": 339,
+        "menuReady": 615,
+        "blankTime": 80,
+        "startupMB": 1.21,
+        "startupFiles": 15,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 15,
+        "idleDrawingCpu": 50.9,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.3,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.6
+      },
+      {
+        "windowShown": 261,
+        "firstPaint": 344,
+        "menuReady": 626,
+        "blankTime": 84,
+        "startupMB": 1.97,
+        "startupFiles": 16,
+        "externalRequests": 1,
+        "domNodes": 2001,
+        "images": 8,
+        "idlePageCpu": 16.4,
+        "idleDrawingCpu": 54.3,
+        "idleFps": 120,
+        "idleSlowFrames": 0,
+        "carouselFps": 119.1,
+        "carouselP95": 9.2,
+        "carouselSlowFrames": 0.7
+      }
+    ],
+    "files": [
+      [
+        "assets/themes/minecraft.png",
+        394653
+      ],
+      [
+        "assets/start.js",
+        203696
+      ],
+      [
+        "assets/client.js",
+        189842
+      ],
+      [
+        "assets/items/chests/chest.gif",
+        167492
+      ],
+      [
+        "assets/themes/minecraft_logo.png",
+        101378
+      ],
+      [
+        "assets/index.css",
+        63592
+      ],
+      [
+        "assets/skills/farm_icon.png",
+        26809
+      ],
+      [
+        "assets/vt323-latin-EhPR265H.woff2",
+        7192
+      ],
+      [
+        "assets/index.js",
+        3806
+      ],
+      [
+        "index.html",
+        1891
+      ],
+      [
+        "assets/client.js",
+        60
+      ]
+    ]
+  }
+}
