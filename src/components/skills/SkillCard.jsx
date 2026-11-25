@@ -14,7 +14,7 @@ import { useI18n } from '../../i18n/i18nContext';
 
 const PRESTIGE_LEVEL_THRESHOLD = 20;
 
-const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mobAura, challenge, isListening, spokenText, damageNumbers, onStartBattle, onEndBattle, onMathSubmit, onMicClick, difficulty, setDifficulty, unlockedDifficulty, selectedBorder, borderColor, bossHealing }) => {
+const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mobAura, challenge, isListening, spokenText, micStatus, damageNumbers, onStartBattle, onEndBattle, onMathSubmit, onMicClick, difficulty, setDifficulty, unlockedDifficulty, selectedBorder, borderColor, bossHealing }) => {
     const { t } = useI18n();
     // The mob shakes for 400 ms each time a new damage number appears (checked while rendering)
     const [isHit, setIsHit] = useState(false);
@@ -161,7 +161,7 @@ const SkillCard = ({ config, data, themeData, isCenter, isBattling, mobName, mob
             onAnswer={onMathSubmit}
             difficulty={difficulty}
             theme={themeData}
-            speech={{ spokenText, isListening, onMicClick }}
+            speech={{ spokenText, micStatus, isListening, onMicClick }}
         />
     );
 

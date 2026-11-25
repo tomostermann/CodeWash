@@ -48,7 +48,7 @@ jobs:
       - name: Lint + static analysis (ESLint + SonarJS, warnings ratchet)
         run: npm run lint:ci
 
-      - name: Duplication (jscpd, max 6 %)
+      - name: Duplication (jscpd, max 2 %)
         run: npm run duplication
 
       - name: Dependency audit (shipped dependencies, high and critical)

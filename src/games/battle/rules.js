@@ -48,23 +48,23 @@ export const previewHit = (skill, gameId) => {
 };
 
 // New mobs after a defeat, in the same order as before the extraction (the draws are random).
-const refreshMobs = (next, skill, gameId, encounterType) => {
-    if (gameId === 'memory') next.memoryMob = getRandomFriendlyMob();
+const refreshMobs = (next, skill, gameId, encounterType, random) => {
+    if (gameId === 'memory') next.memoryMob = getRandomFriendlyMob(random);
     if (gameId === 'patterns') {
-        next.patternMob = getRandomMob(skill.currentMob);
-        next.patternMobAura = getRandomAura();
+        next.patternMob = getRandomMob(skill.currentMob, random);
+        next.patternMobAura = getRandomAura(random);
     } else if (STABLE_MOBS[gameId]) {
         const [mobKey, auraKey] = STABLE_MOBS[gameId];
-        next[mobKey] = getRandomMob(skill[mobKey]);
-        next[auraKey] = getRandomAura();
+        next[mobKey] = getRandomMob(skill[mobKey], random);
+        next[auraKey] = getRandomAura(random);
     }
     if (encounterType === 'miniboss') {
-        next.currentMiniboss = getRandomMiniboss();
-        next.currentMinibossAura = getRandomAura();
+        next.currentMiniboss = getRandomMiniboss(random);
+        next.currentMinibossAura = getRandomAura(random);
     }
     if (encounterType === 'boss') {
-        next.currentBoss = getRandomBoss();
-        next.currentBossAura = getRandomAura();
+        next.currentBoss = getRandomBoss(random);
+        next.currentBossAura = getRandomAura(random);
     }
 };
 
@@ -91,10 +91,11 @@ const passBosses = (next, fromLevel, gameId) => {
  * bosses passed, and a new mob with full health.
  * @param {object} skill - State of the skill before the hit
  * @param {string} gameId - The skill's id (reading, math...)
+ * @param {{ next: () => number }} [random] - Draws the new mobs and auras
  * @returns {{ skill: object, defeated: boolean, encounterType: string, levelRestored: boolean,
  *   leveledUp: boolean, badgeLevels: number[] }}
  */
-export const resolveHit = (skill, gameId) => {
+export const resolveHit = (skill, gameId, random) => {
     const { damage, perHit, isInstantDefeat } = previewHit(skill, gameId);
     const encounterType = getEncounterType(skill.level);
     const next = { ...skill, difficulty: difficultyOf(skill), earnedBadges: [...(skill.earnedBadges || [])] };
@@ -113,7 +114,7 @@ export const resolveHit = (skill, gameId) => {
     result.defeated = true;
     const hitsDealt = Math.ceil((skill.mobMaxHealth - skill.mobHealth) / hitDamage);
     next.xp = skill.xp + totalXP - hitsDealt * xpPerHit;
-    refreshMobs(next, skill, gameId, encounterType);
+    refreshMobs(next, skill, gameId, encounterType, random);
 
     // A level lost by dying comes back with the next victory
     if (skill.lostLevel) {
@@ -130,12 +131,12 @@ export const resolveHit = (skill, gameId) => {
         next.xp %= xpToLevel;
         result.leveledUp = true;
         result.badgeLevels = passBosses(next, fromLevel, gameId);
-        if (next.level % BOSS_EVERY !== 0 && (next.level - 1) % BOSS_EVERY !== 0) next.currentMob = getRandomMob(skill.currentMob);
+        if (next.level % BOSS_EVERY !== 0 && (next.level - 1) % BOSS_EVERY !== 0) next.currentMob = getRandomMob(skill.currentMob, random);
     }
 
     next.mobMaxHealth = calculateMobHealth(next.difficulty);
     next.mobHealth = next.mobMaxHealth;
-    if (next.level % BOSS_EVERY !== 0) next.currentMob = getRandomMob(skill.currentMob);
+    if (next.level % BOSS_EVERY !== 0) next.currentMob = getRandomMob(skill.currentMob, random);
     return result;
 };
 

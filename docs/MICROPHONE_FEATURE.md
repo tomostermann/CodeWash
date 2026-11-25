@@ -90,15 +90,7 @@ Processes recognized speech:
 ## Debugging
 
 ### Console Logging
-All speech recognition events are logged to the browser console with the `[Speech Recognition]` or `[Mic Toggle]` prefix:
-
-```
-[Speech Recognition] Initializing for skill: reading
-[Speech Recognition] Start command issued
-[Speech Recognition] Started listening
-[Speech Recognition] Recognized text: HELLO
-[Speech Recognition] Correct answer!
-```
+Only real problems are written, once: `[Speech Recognition] Error: <code> <kind>` or `Web Speech API not available`. What the child says is never written (DEBT-P-15).
 
 ### Common Issues and Solutions
 
@@ -146,7 +138,7 @@ These security settings do not interfere with the Web Speech API, which is a sta
 Microphone capture works, but recognition does not: see the warning at the top of this file (DEBT-G-03).
 
 ### Code
-All speech calls go through `src/services/speech.js` (see `docs/adr/ADR-002-speech-adapter.md`). The answer rule (exact word, homophone, too short) is `checkReadingAnswer` in `src/utils/gameUtils.js`.
+All speech calls go through `src/services/speech.js` (see `docs/adr/0004-speech-adapter.md`). The answer rule (exact word, homophone, too short) is `checkReadingAnswer` in `src/utils/gameUtils.js`.
 
 ## Manual Testing Checklist
 

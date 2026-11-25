@@ -1,6 +1,6 @@
 # ADR-0003: Clock, random and storage go through injected adapters
 
-- **Status**: Proposed
+- **Status**: Accepted (applied by PR #34)
 - **Date**: 2026-11-18
 - **Deciders**: Imran Nogueira (author), Tom Ostermann (review in the PR)
 - **Related**: DEBT-P-12, DEBT-P-19, DEBT-G-12, ADR-0002, contract 4 of the project page
@@ -43,6 +43,6 @@ Constraint: no behavior change. The 201 existing tests must pass without being e
 - `App.jsx` has no direct `localStorage`, `Date` or `Math.random` call left. `tests/unit/services/services-provider.test.jsx` renders `<App />` with a memory storage and a fake clock and checks that nothing reaches the real `localStorage`.
 - DEBT-P-19 is fixed: the login effect only calls `recordLoginDate` with the date from the clock; the duplicated « already recorded? » check is gone.
 - DEBT-P-12 is only started: key names are in one place, but the save is still parsed in four functions. The hooks split (`refactor/app-hooks`) will add a single load/save with a version field.
-- DEBT-G-12 (Jeu zone): `createRandom({ seed })` is ready for `gameUtils.js`; switching the game rules to it is Tom's call.
-- Still reading globals in the Plateforme zone: `window.location.reload` in the reset (not an adapter of the contract). In the Jeu zone: `PhantomEvent.jsx` (DEBT-G-15), `gameUtils.js`, `mobDisplayUtils.js`.
+- DEBT-G-12 (Jeu zone): the challenges (math, reading, writing), then the mobs and auras, take the injected `random` since 25 Nov. The music too; its player is made by `App.jsx` (`createBGMManager`) instead of being a single instance of the module. Trivia too: `createChallenge(difficulty, random)` reaches its deck. It can be replayed offline only: the questions of the API come from the network.
+- Still reading globals in the Plateforme zone: `window.location.reload` in the reset (not an adapter of the contract). In the Jeu zone: `gameUtils.js` (only `getItemsForLength`, dead code, DEBT-G-14).
 - To undo: replace `useServices()` by direct calls; the save format did not change.

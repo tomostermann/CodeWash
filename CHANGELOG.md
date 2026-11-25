@@ -7,6 +7,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 ## Unreleased
 
 ### Translation
+- **(player)** Microphone texts in French (`menu.mic`: state, « tap to speak », « skip »). **Fixed:** « Mic permission denied » and « Mic not available » were taken for a wrong word and flashed red; the state of the microphone is now kept apart from what was heard. The lint rule on hardcoded texts covers `src/games/reading`.
 - i18n core (`src/i18n/`, ADR-0006): `t()` with English fallback, languages found from `src/i18n/locales/<code>/`, chosen language saved (`language_v1`). No text translated yet: nothing changes on screen.
 - Platform texts go through `t()` (`src/i18n/locales/en/menu.json`): home, level-up toast, death and restore screens, achievements, cosmetics and settings drawers, reset, bug report and parental modals, profile cards. Same English texts on screen: every test passes unchanged. A lint rule (`no-restricted-syntax`) now refuses a hardcoded text in these files. The word to type to confirm a reset comes from the language file.
 - Platform data texts go through `t()`: achievement names, descriptions and tier names (`achievements.json`), border effects and badge names (`cosmetics.json`). They leave `src/constants/achievements.js` and `CosmeticsDrawer.jsx`, so English lives in one place. Two "Locked"/"Unlocked" labels written in a ternary, missed by the lint rule, now go through `t()`; the rule also catches that case and template-literal `title`s. A pseudo-language test renders the game with every text wrapped in ⟪ ⟫ and fails on any data text left out. Same English on screen: every existing test passes unchanged.
@@ -28,7 +29,33 @@ Add a line in the same PR as the change, under **Unreleased**.
 - The closed achievements and cosmetics drawers and the style sheet are no longer drawn again at each gesture of the menu (`React.memo`, DEBT-P-29). React time, processor slowed down 4 times: 5 clicks on the next card 84 → 38 ms, 1 drag 14 → 7 ms ([measures](docs/metrics/menu-renders.md)); frame rates not conclusive on this machine, 120 Hz before and after.
 - **(player)** **Fixed:** dragging a card and releasing it on the card now changes the card (DEBT-P-28). The click sent at the end of the drag moved the carousel back, in the received version too. Found while measuring, checked with real mouse events in Electron: 0/5 → 5/5 in both directions.
 
+### New game
+- **(player)** **#75** Trivia mini-game (Game zone): questions from the Open Trivia Database, offline questions when the API does not answer. Games are plugged in through a registry ([`docs/ADD_A_GAME.md`](docs/ADD_A_GAME.md)); the CI limits Vitest to 2 workers.
+- **#90** One component per mini-game, all plugged in through the registry (DEBT-G-09, Game zone): `SkillCard.jsx` 747 → 377 lines.
+
+### Themes
+- **#71** Each theme has its own manifest, checked when it is loaded ([ADR-0007](docs/adr/0007-theme-manifests.md), DEBT-G-13, Game zone).
+- **(player)** **#67** Combat mobs wear themed costumes for K-pop, Pokemon and Spy (Game zone).
+- **(player)** **#73** **Fixed:** the menu no longer moves when the theme changes, the logo has a fixed height (Game zone).
+- **(player)** **#65** **Fixed:** the Spy theme shows its own background (DEBT-G-19, Game zone).
+
+### Documentation
+- Runbook: what to do when the Trivia API does not answer, checked in Electron with the API blocked.
+
+### Saves
+- **(player)** **Fixed:** a save that cannot be read is kept under `<key>_broken` instead of being lost under the default values (DEBT-P-01). Key names and save format do not change.
+
+### Game rules
+- The challenges (math, reading, writing) are drawn from the injected `random`, no longer from `Math.random` (DEBT-G-12): a test gives the draws. Same draws as before with the same seed. `Math.random` in `gameUtils.js` 23 → 6, lint ratchet 93 → 76.
+- The mobs and auras (new profile, old save, next mob, card) are drawn from the injected `random` too (DEBT-G-12). Same draws as before with the same seed. `Math.random` in `gameUtils.js` 6 → 1 (dead code). Ratchets: lint 76 → 69, coverage 95 / 95 / 93 / 89.
+- The Phantom reads the injected storage, clock and random (DEBT-G-15): its waiting times, direction and clicks are tested with fixed values (timers still faked by the tests). Loading the game and one Reading battle, twice with the same seed, give the same result. Ratchets: lint 69 → 66, coverage 95 / 95 / 94 / 89.
+- The music picks its tracks with the injected `random` (DEBT-G-12). Its player is made by `App.jsx` (`createBGMManager`), it was a single instance kept by the module (`getBGMManager`). Same tracks as before with the same seed. It stops when the game is removed (hot reload in development). Start, volume and stop are tested. Lint ratchet 66 → 65.
+- Trivia draws its offline question and the order of the answers from the game's `random` (DEBT-G-12), no longer from one made by the deck. Offline, a seeded game asks the same questions with the answers in the same order; the questions of the API come from the network, so they cannot be replayed. The draws after a Trivia question shift, with no effect for the player (the game has no seed).
+
 ### Quality gates
+- Unused `.aura-*` styles deleted from `GlobalStyles.jsx`; no rule in use changes (DEBT-P-16).
+- No more `console.log` in the game, one of them wrote what the child said to the microphone (DEBT-P-15); ESLint refuses new ones.
+- Dead code of the Platform zone deleted (DEBT-P-16, 240 lines): duplication 1.36 → 0.99 %, lint 95 → 94, line coverage 93.77 → 94.9 %. Ratchets: duplication 6 → 2 %, lint 94, coverage 94 / 94 / 93 / 88.
 - Coverage ratchet raised to 90 / 89 / 86 / 82 (gain of #75, not taken then), then 90 / 89 / 87 / 82 (tests of the drawers) and 90 / 90 / 88 / 82 (loading screen) and lint ratchet lowered to 123 (3 unused imports removed from `App.jsx`).
 - SonarJS findings are errors in `src/platform` too. The folder was in the 80 % coverage rule but missing from the strict lint list, so a new smell there was only a warning (no smell found in its code today). Lint ratchet lowered 138 → 126, the measured count: theme manifests (#71) removed 15 warnings without lowering it, and the slack let 3 new ones in with Trivia (#75).
 

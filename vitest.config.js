@@ -59,10 +59,15 @@ export default mergeConfig(
           //    branches 82,79 %.
           //    25/11, combat sorti d'App.jsx (useBattle) : lignes 93,77 %, instructions 93,29 %,
           //    fonctions 91,77 %, branches 86,19 %.
-          lines: 93,
-          statements: 93,
-          functions: 91,
-          branches: 86,
+          //    25/11, code mort supprimé (DEBT-P-16) : lignes 94,9 %, instructions 94,47 %,
+          //    fonctions 93,73 %, branches 88,34 %.
+          //    25/11, traces de console retirées : lignes 95,25 %.
+          //    25/11, hasard injecté (DEBT-G-12) : instructions 95,01 %, branches 89,13 %.
+          //    25/11, PhantomEvent testé (DEBT-G-15) : fonctions 94,13 %.
+          lines: 95,
+          statements: 95,
+          functions: 94,
+          branches: 89,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/platform/**': { lines: 80, statements: 80, functions: 80, branches: 80 },

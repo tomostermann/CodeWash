@@ -10,6 +10,8 @@ export const STORAGE_KEYS = Object.freeze({
     skills: (profileId) => `heroSkills_v23_p${profileId}`,
     /** Save from before profiles existed. Read by profile 1 only, never written. */
     LEGACY_SKILLS: 'heroSkills_v23',
+    /** Copy of a save that could not be read, kept under its own key. */
+    broken: (key) => `${key}_broken`,
     /** Id of the profile opened last (1, 2 or 3). */
     CURRENT_PROFILE: 'currentProfile_v1',
     /** `{ 1: name, 2: name, 3: name }` */
@@ -20,6 +22,8 @@ export const STORAGE_KEYS = Object.freeze({
     borderEffect: (profileId) => `borderEffect_p${profileId}`,
     /** Border color chosen by one profile (`#RRGGBB`). */
     borderColor: (profileId) => `borderColor_p${profileId}`,
+    /** Time of the last Phantom (milliseconds), shared by all profiles. */
+    PHANTOM_LAST_SPAWN: 'phantomEvent_lastSpawn_v1',
     /** Language chosen in the menu (`en`, `fr`…), shared by all profiles. */
     LANGUAGE: 'language_v1',
 });

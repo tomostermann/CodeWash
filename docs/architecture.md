@@ -34,7 +34,7 @@ There is no router, no global store (Context/Redux) and no backend. **`App.jsx` 
 | 318 | `src/constants/achievements.js` | Achievement definitions and tiers | Plateforme |
 | 287 | `src/utils/soundManager.js` | BGM shuffle, UI sounds, mob sounds, volumes | Jeu |
 | 262 | `src/components/drawers/MenuDrawer.jsx` | Stats, badges, achievements panel | Plateforme |
-| 231 | `src/components/drawers/MenuDrawer_old.jsx` | **Dead**: never imported | — |
+| 231 | `src/components/drawers/MenuDrawer_old.jsx` | **Dead**: never imported, deleted on 25 Nov | — |
 | 217 | `src/utils/achievementUtils.js` | Default stats, unlock and tier checks | Plateforme |
 | 150 | `src/components/PhantomEvent.jsx` | Random flying "phantom" bonus event | Jeu |
 | 142 | `src/components/profile/ProfileCard.jsx` | Profile switch/rename | Plateforme |
@@ -176,7 +176,7 @@ Counted by `npm run metrics` on `src/` (see [`metrics/baseline.md`](metrics/base
 | `setTimeout` / `setInterval` | 30 | SkillCard 14, App 13, PhantomEvent 3 |
 | Audio (`new Audio`, `.play()`) | 25 | soundManager 12, SkillCard 12 (**bypasses soundManager**), App 1 |
 
-> **Update (DEBT-G-11, `refactor/audio-speech-adapters`)**: audio now has a single entry point. `src/services/audio.js` is the only module that creates `Audio` elements; `soundManager` uses it, and `SkillCard` calls `soundManager` (`playAxolotlNote`, `playMatch`, `playMismatch`). See [ADR-0002](adr/0002-audio-adapter.md). Speech recognition follows the same pattern: `src/services/speech.js`, [ADR-002](adr/ADR-002-speech-adapter.md) (App.jsx still calls `webkitSpeechRecognition` directly until Imran switches it).
+> **Update (DEBT-G-11, `refactor/audio-speech-adapters`)**: audio now has a single entry point. `src/services/audio.js` is the only module that creates `Audio` elements; `soundManager` uses it, and `SkillCard` calls `soundManager` (`playAxolotlNote`, `playMatch`, `playMismatch`). See [ADR-0002](adr/0002-audio-adapter.md). Speech recognition follows the same pattern: `src/services/speech.js`, [ADR-0004](adr/0004-speech-adapter.md) (App.jsx still calls `webkitSpeechRecognition` directly until Imran switches it).
 | `console.*` | 28 | App only |
 | `Date.now` / `new Date` | 4 | PhantomEvent 2, achievementUtils 1, App 1 |
 | Speech recognition | 4 | App only (`window.webkitSpeechRecognition`) |

@@ -6,7 +6,6 @@ import SkillCard from '../../../src/components/skills/SkillCard.jsx'
 import { SKILL_DATA, THEME_CONFIG } from '../../../src/constants/gameData.jsx'
 import CleaningPanel from '../../../src/games/cleaning/CleaningPanel.jsx'
 import PatternsPanel from '../../../src/games/patterns/PatternsPanel.jsx'
-import ReadingPanel from '../../../src/games/reading/ReadingPanel.jsx'
 import I18nProvider from '../../../src/i18n/I18nProvider.jsx'
 import { themeCostumeName, themeSkillName, themeText } from '../../../src/themes/themeText.js'
 
@@ -90,32 +89,6 @@ describe('carte de compétence en français', () => {
 })
 
 describe('panneaux des mini-jeux en français', () => {
-  it('lecture : statuts du micro traduits, le mot entendu affiché tel quel', () => {
-    const challenge = { question: 'CAT', answer: 'CAT' }
-    const { rerender } = render(inFrench(<ReadingPanel challenge={challenge} onAnswer={vi.fn()} />))
-    expect(screen.getByText('Micro coupé')).toBeInTheDocument()
-    expect(screen.getByText('Appuie pour parler')).toBeInTheDocument()
-    expect(screen.getByText('Passer / Réussite manuelle')).toBeInTheDocument()
-
-    rerender(
-      inFrench(
-        <ReadingPanel
-          challenge={challenge}
-          onAnswer={vi.fn()}
-          speech={{ spokenText: 'Listening...', isListening: true }}
-        />,
-      ),
-    )
-    expect(screen.getByText("J'écoute...")).toBeInTheDocument()
-
-    rerender(
-      inFrench(
-        <ReadingPanel challenge={challenge} onAnswer={vi.fn()} speech={{ spokenText: 'cat' }} />,
-      ),
-    )
-    expect(screen.getByText('cat')).toBeInTheDocument()
-  })
-
   it('rangement : question et bouton', () => {
     render(
       inFrench(

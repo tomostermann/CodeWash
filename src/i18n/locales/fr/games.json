@@ -67,12 +67,6 @@
     "plasma": "instable",
     "nature": "envahi de lierre"
   },
-  "reading": {
-    "listening": "J'écoute...",
-    "micOff": "Micro coupé",
-    "tapToSpeak": "Appuie pour parler",
-    "skip": "Passer / Réussite manuelle"
-  },
   "cleaning": {
     "question": "Tâche terminée ?",
     "complete": "Terminé !"

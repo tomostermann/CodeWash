@@ -1,12 +1,14 @@
 // Injection des services par contexte React (src/services/servicesContext.js,
 // ServicesProvider.jsx), d'abord sur un composant minimal, puis sur <App /> entière :
 // la preuve que l'application n'écrit plus en dur dans localStorage ni ne lit Date.
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../../../src/App.jsx'
 import ServicesProvider from '../../../src/services/ServicesProvider.jsx'
+import { setTriviaDeck } from '../../../src/games/trivia'
+import { createTriviaDeck } from '../../../src/games/trivia/triviaDeck.js'
 import { createFakeClock } from '../../../src/services/clock.js'
-import { createSequenceRandom } from '../../../src/services/random.js'
+import { createRandom, createSequenceRandom } from '../../../src/services/random.js'
 import { createServices, useServices } from '../../../src/services/servicesContext.js'
 import { createMemoryStorage } from '../../../src/services/storage.js'
 
@@ -134,5 +136,74 @@ describe('<App /> avec des services injectés', () => {
       </ServicesProvider>,
     )
     expect(JSON.parse(storage.dump().heroSkills_v23_p1).stats.loginDates).toEqual(['2030-06-15'])
+  })
+
+  it('même graine : même chargement et même combat de lecture, sans aucun appel à Math.random (DEBT-G-12, G-15)', () => {
+    const draws = vi.spyOn(Math, 'random')
+    const play = () => {
+      // Une carte au monstre inconnu : App.jsx en tire un à l'affichage.
+      const storage = createMemoryStorage({
+        heroSkills_v23_p1: JSON.stringify({
+          skills: {
+            trivia: { level: 3, currentMob: 'Inconnu' },
+            reading: { level: 3, mobHealth: 1 },
+          },
+          stats: {},
+        }),
+      })
+      const services = {
+        storage,
+        clock: createFakeClock('2030-06-15'),
+        random: createRandom({ seed: 2028 }),
+      }
+      const { container } = render(
+        <ServicesProvider services={services}>
+          <App />
+        </ServicesProvider>,
+      )
+      const mobs = [...container.querySelectorAll('img')].map((img) => img.alt)
+      fireEvent.click(screen.getByText('Enchant!'))
+      fireEvent.click(screen.getByText(/Skip \/ Manual Success/))
+      const played = { mobs, text: container.textContent, saved: storage.dump() }
+      cleanup()
+      return played
+    }
+    const first = play()
+    expect(JSON.parse(first.saved.heroSkills_v23_p1).skills.reading.mobHealth).toBeGreaterThan(1)
+    expect(play()).toEqual(first)
+    expect(draws).not.toHaveBeenCalled()
+  })
+
+  it('même graine : même question Trivia et mêmes réponses dans le même ordre (DEBT-G-12)', () => {
+    const draws = vi.spyOn(Math, 'random')
+    const ask = (seed) => {
+      // Un paquet neuf : il retient les questions déjà posées.
+      setTriviaDeck(
+        createTriviaDeck({
+          service: { fetchQuestions: () => Promise.reject(new Error('hors ligne')) },
+          warn: () => {},
+        }),
+      )
+      render(
+        <ServicesProvider
+          services={{
+            storage: createMemoryStorage(),
+            clock: createFakeClock('2030-06-15'),
+            random: createRandom({ seed }),
+          }}
+        >
+          <App />
+        </ServicesProvider>,
+      )
+      // Reading est au centre au démarrage ; la carte précédente est Library (Trivia).
+      fireEvent.click(document.querySelector('button.absolute.left-0'))
+      fireEvent.click(screen.getByText('Answer!'))
+      const text = screen.getByTestId('trivia-panel').textContent
+      cleanup()
+      return text
+    }
+    expect(ask(2028)).toBe(ask(2028))
+    expect(new Set([1, 2, 3, 4, 5].map(ask)).size).toBeGreaterThan(1)
+    expect(draws).not.toHaveBeenCalled()
   })
 })

@@ -9,7 +9,7 @@ The CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) stops at the 
 | Red step | Run locally | Usual cause and fix |
 |---|---|---|
 | Lint + static analysis | `npm run lint:ci` | **Errors**: fix them (new code has no exception). **« Too many warnings »**: your change added a SonarJS warning in legacy code. Fix it; never raise `--max-warnings` (it is a ratchet, see [ADR-0001](adr/0001-static-analysis-and-quality-gates.md)) |
-| Duplication | `npm run duplication` | More than 6 % duplicated lines in `src/`. Extract the copied block into a function |
+| Duplication | `npm run duplication` | More than 2 % duplicated lines in `src/`. Extract the copied block into a function |
 | Dependency audit | `npm audit --omit=dev` | A shipped dependency has a high/critical vulnerability. `npm audit fix`, or update the package and rerun the tests |
 | Format | `npm run format:check` | Run `npm run format`, commit the result |
 | Tests + coverage | `npm run coverage` | A test failed, or a coverage threshold in `vitest.config.js` is no longer met. Add tests; lowering a threshold is debt (write it in `docs/DEBT.md`) |
@@ -43,7 +43,7 @@ Saves live in the browser's `localStorage` (in the desktop app, Electron's stora
 Check, in the browser dev tools (*Application → Local Storage*) or in the Electron dev tools:
 
 1. Is the key there? If not, the save was never written or was reset (the Reset button removes the profile's key, then reloads).
-2. Is it valid JSON? A broken save is ignored on load (`Failed to parse saved skills` in the console, DEBT-P-01) and **overwritten by the default values on the next save**. Copy the raw value **before** relaunching the game, then repair the JSON by hand.
+2. Is it valid JSON? A broken save is ignored on load (`Failed to parse saved skills` in the console) and the default values are written over it, but its raw text is kept under `<key>_broken` (example: `heroSkills_v23_p2_broken`, DEBT-P-01). Repair that JSON by hand, put it back under the normal key while the game is closed, then delete the copy: the first copy is never replaced by a later one. The Reset button deletes it.
 3. Old save without `version`: it is read as version 1; nothing to do.
 
 **Never rename a storage key**: every existing save would look empty. Changing the save format = bump `SAVE_VERSION` in `src/platform/profileSave.js` and add a migration in `readProfileSave`, with a test that loads the old format.
@@ -55,8 +55,21 @@ Check, in the browser dev tools (*Application → Local Storage*) or in the Elec
 | No UI or mob sounds | DevTools console: `[audio] cannot play "…"` | Asset path wrong or file missing (the folders were fixed in #60, DEBT-G-01). The `KNOWN_MISSING` list in `tests/unit/assets.test.js` names the files known to be missing |
 | Microphone does nothing (Reading game) | OS microphone permission; console `[Speech Recognition] Error: not-allowed` | Allow the microphone. In the desktop app, speech recognition may not work at all (DEBT-G-03); the « Skip / Manual Success » button still lets the child play |
 | Reading: the right word is refused | The spoken text shown under the word | Comparison is upper-case, punctuation removed (`normalizeTranscript` in `src/services/speech.js`), with homophones from `HOMOPHONES`. Add the missing homophone |
+| Trivia API down: the same questions come back | DevTools console: `[trivia] using offline questions (<reason>)`, see the table below | Nothing to do during class: the game goes on with the questions in `src/games/trivia/offlineQuestions.js`, and asks the API again when it needs more |
 | White screen on start | Console error at load | Usually a broken import after a merge: `npm run build` and `npm test` reproduce it |
 | Slow start, heavy app | `npm run metrics`, `dist/` size | Uncompressed music, about 200 MB (DEBT-G-02) |
+
+**Trivia: what the reason means** (`TriviaError` in [`src/services/trivia.js`](../src/services/trivia.js), questions from `opentdb.com`):
+
+| Reason | Meaning | Fix |
+|---|---|---|
+| `offline` | No network, or the school filter blocks the site | Open `https://opentdb.com` in a browser on the same computer; ask for the site to be allowed |
+| `timeout` | No answer in 5 s | Slow network: nothing to do, or raise `timeoutMs` |
+| `rate-limit` | Too many requests from the same address (a class behind one connection) | Wait; the offline questions are used meanwhile |
+| `http`, `bad-response` | The API is broken or has changed | Compare its answer with `normalizeQuestion`; the tests in `tests/unit/trivia.test.js` use a fake `fetch` |
+| `no-results` | Not enough questions for this category and level | Change `KID_CATEGORIES` or ask for fewer questions |
+
+To see the offline mode: cut the network, start the game, open the Trivia card. Checked on 25 Nov in Electron with `opentdb.com` blocked: the message `(offline)` in the console, a question and four answers on the card.
 
 ## 5. Build and release
 

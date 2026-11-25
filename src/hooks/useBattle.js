@@ -29,7 +29,7 @@ const findSkill = (skillId) => SKILL_DATA.find((skill) => skill.id === skillId);
  * @param {Function} options.setSkills
  * @param {Function} options.setStats
  * @param {Function} options.checkAchievements - (prevStats, newStats, prevSkills, newSkills) => void
- * @param {{ next: () => number }} options.random - Places the damage numbers
+ * @param {{ next: () => number }} options.random - Draws the challenges and the mobs, places the damage numbers
  * @param {(lootBox: object) => void} options.showLoot - Shows a badge won by beating a boss
  * @param {(challengeType: string) => void} [options.onNewChallenge] - After each new challenge
  */
@@ -87,7 +87,10 @@ export const useBattle = ({ skills, setSkills, setStats, checkAchievements, rand
 
     const showDamage = (skillId, skill, hit) => {
         const id = ++damageIdRef.current;
-        setDamageNumbers((prev) => [...prev, { id, skillId, val: hit.damage, x: random.next() * 100 - 50, y: random.next() * 50 - 25 }]);
+        // Drawn here, not in the updater: React runs an updater later, and may run it twice
+        const x = random.next() * 100 - 50;
+        const y = random.next() * 50 - 25;
+        setDamageNumbers((prev) => [...prev, { id, skillId, val: hit.damage, x, y }]);
         setTimeout(() => setDamageNumbers((prev) => prev.filter((n) => n.id !== id)), DAMAGE_NUMBER_MS);
         if (hit.willDefeat) playMobDeath(skill.currentMob);
         else playMobHurt(skill.currentMob);
@@ -113,7 +116,7 @@ export const useBattle = ({ skills, setSkills, setStats, checkAchievements, rand
         if (skillConfig.id !== 'memory') showDamage(skillId, skill, previewHit(skill, skillConfig.id));
 
         setSkills((prev) => {
-            const result = resolveHit(prev[skillId], skillConfig.id);
+            const result = resolveHit(prev[skillId], skillConfig.id, random);
             const nextSkills = { ...prev, [skillId]: result.skill };
             if (result.defeated) {
                 updateStats((stats) => statsAfterDefeat(stats, result.encounterType, prev[skillId]), prev, nextSkills);
@@ -129,7 +132,7 @@ export const useBattle = ({ skills, setSkills, setStats, checkAchievements, rand
             return;
         }
         const difficulty = battleDifficulty || skill.difficulty || 1;
-        setChallengeData(getGame(skillConfig.challengeType).createChallenge(difficulty));
+        setChallengeData(getGame(skillConfig.challengeType).createChallenge(difficulty, random));
         onNewChallenge?.(skillConfig.challengeType);
     };
 
@@ -147,7 +150,7 @@ export const useBattle = ({ skills, setSkills, setStats, checkAchievements, rand
         const difficulty = battleDifficultyFor(skills[skillId]);
         setBattlingSkillId(skillId);
         setBattleDifficulty(difficulty);
-        setChallengeData(getGame(findSkill(skillId).challengeType).createChallenge(difficulty));
+        setChallengeData(getGame(findSkill(skillId).challengeType).createChallenge(difficulty, random));
     };
 
     const endBattle = () => {

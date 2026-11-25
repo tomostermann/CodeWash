@@ -66,12 +66,12 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-12 | Randomness cannot be controlled in game rules | testability | medium | high | 6 | P1 | M | #17 | open |
 | DEBT-G-13 | `gameData.jsx` mixes content, assets and config | maintainability | medium | high | 6 | P1 | M | #18 | open |
 | DEBT-G-14 | Dead code in the Jeu zone | dead code | low | low | 1 | P3 | S | #19 | open |
-| DEBT-G-15 | `PhantomEvent` reads clock and storage directly | testability | low | low | 1 | P3 | S | #20 | open |
+| DEBT-G-15 | `PhantomEvent` reads clock and storage directly | testability | low | low | 1 | P3 | S | #20 | fixed |
 | DEBT-G-16 | Origin and license of game assets undocumented | legal | medium | medium | 4 | P2 | M | #21 | open |
 | DEBT-G-17 | Math subtraction can ask for a negative answer | bug | medium | medium | 4 | P2 | S | | tested |
 | DEBT-G-18 | Reading list "8 letters" holds a 9-letter word and a phrase | bug | low | medium | 2 | P3 | S | | tested |
 | DEBT-G-19 | Spy theme shows the Minecraft background | bug | medium | high | 6 | P2 | S | | fixed |
-| DEBT-P-01 | Errors swallowed on first launch | bug | low | high | 3 | P2 | S | #2 | open |
+| DEBT-P-01 | Errors swallowed on first launch | bug | low | high | 3 | P2 | S | #2 | fixed |
 | DEBT-P-02 | No Content-Security-Policy in Electron | security | medium | low | 2 | P3 | S | #4 | open |
 | DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | open |
 | DEBT-P-04 | Public release on every push to `main` | tooling | medium | high | 6 | P1 | S | #6 | fixed |
@@ -85,8 +85,8 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | #41 | fixed |
 | DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | fixed |
 | DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | open |
-| DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | open |
-| DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | open |
+| DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | fixed |
+| DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | fixed |
 | DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | #46 | accepted |
 | DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | #47 | fixed |
 | DEBT-P-19 | Login date logic copied instead of calling `recordLoginDate` | testability | low | high | 3 | P2 | S | | fixed |
@@ -180,7 +180,7 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 |---|---|
 | DEBT-P-06, P-08, P-09 | [ADR-0001](adr/0001-static-analysis-and-quality-gates.md): static analysis (ESLint + SonarJS) and blocking quality gates, ratchets that only go up |
 | DEBT-G-11, G-07 | [ADR-0002](adr/0002-audio-adapter.md): every sound through `src/services/audio.js` |
-| DEBT-G-03 | [Speech ADR](adr/ADR-002-speech-adapter.md): the Web Speech API is touched in `src/services/speech.js` only |
+| DEBT-G-03 | [ADR-0004](adr/0004-speech-adapter.md): the Web Speech API is touched in `src/services/speech.js` only |
 | DEBT-P-12, P-19, G-12 | [ADR-0003](adr/0003-io-adapters.md): clock, random and storage injected through `ServicesProvider` |
 | DEBT-P-10, P-11, P-12 | [ADR-0005](adr/0005-split-app-into-hooks.md): platform hooks out of `App.jsx`, save format kept (version field, same key) |
 | DEBT-G-13 (themes) | [ADR-0007](adr/0007-theme-manifests.md): one manifest per theme in `src/themes/`, checked when the game loads |
@@ -232,7 +232,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Effort**: M
 - **Impact**: the Reading skill is answered by voice only. `docs/MICROPHONE_FEATURE.md` says it works in the desktop app; nobody checked.
 - **Evidence**: checked on 2026-11-16 with `npx electron scripts/check-electron-speech.cjs` (Electron 39): `onstart`, `onaudiostart`, then `onerror = network` and `onend`, every time. `webkitSpeechRecognition` sends audio to Google's online service and Electron does not ship the keys. In the game, `App.jsx` does not handle `network`: the card keeps showing "Listening..." and nothing happens. Only "Skip / Manual Success" lets the child go on. `docs/MICROPHONE_FEATURE.md` said the opposite; corrected.
-- **Plan**: done: speech adapter `src/services/speech.js` (ADR-002), which classifies `network` as `service-unavailable`. Next: App.jsx uses the adapter (proposed to Imran), then a fallback in the Reading card when the service is unavailable ("read it to a grown-up, then tap I read it"). Longer term: an offline engine (e.g. Vosk/whisper in the main process) if the client wants real voice in the desktop app.
+- **Plan**: done: speech adapter `src/services/speech.js` (ADR-0004), which classifies `network` as `service-unavailable`. Next: App.jsx uses the adapter (proposed to Imran), then a fallback in the Reading card when the service is unavailable ("read it to a grown-up, then tap I read it"). Longer term: an offline engine (e.g. Vosk/whisper in the main process) if the client wants real voice in the desktop app.
 - **Issue**: #7
 - **Status**: tested (bug confirmed by `scripts/check-electron-speech.cjs`; the adapter's handling is covered by `tests/unit/speech.test.js`)
 
@@ -362,6 +362,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: `docs/metrics/baseline.md`, side effects table. The damage/HP/XP formulas (`gameUtils.js:93-165`) are already pure and testable as is.
 - **Plan**: test the pure formulas now; pass a `random` function (default `Math.random`) to the generators, using the random adapter from Imran's task "Adapters horloge, aléatoire".
 - **Issue**: #17
+- **Progress**: 25 Nov, branch `refactor/challenge-random`. The challenges are drawn from the injected `random`: `useBattle` → `createChallenge(difficulty, random)` → `generateMathProblem`, `getReadingWord`, `getWordForDifficulty`. The place of the damage numbers is drawn before the React updater, so the order of the draws no longer depends on React. Same draws as the received code with the same seed (`tests/unit/gameUtils.random.test.js`). `Math.random` in `gameUtils.js` 23 → 6. Then, branch `refactor/mob-random`: the mobs and auras too (`resolveHit`, `fillMissingFields`, `usePersistence`, `getMobForSkill`), same draws with the same seed (`tests/unit/mobs.random.test.jsx`), 6 → 1 (the one left is in `getItemsForLength`, dead code, G-14). `PhantomEvent` done with G-15: loading the game and one Reading battle give the same result with the same seed (`tests/unit/services/services-provider.test.jsx`). The music takes its tracks from the injected `random`, and its player is no longer a single instance of the module: `App.jsx` makes one (`createBGMManager`). Trivia draws its offline question and the order of the answers from the `random` given to `next` (so it can be replayed offline only: the questions of the API come from the network). Left: an ESLint rule against `Math.random` outside `random.js`, once the dead function `getItemsForLength` is gone (G-14). Known limits: the mobs of a hit are still drawn inside a React updater (`useBattle`), which strict mode runs twice in development; timers (`setTimeout`) are not injected, so a Phantom that flies takes draws at a real moment and shifts the next ones.
 - **Status**: open
 
 #### DEBT-G-13: `gameData.jsx` mixes content, assets and config
@@ -404,7 +405,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: `Date.now()` ×2, `localStorage` ×2, `Math.random()` ×3.
 - **Plan**: use the clock, storage and random adapters once Imran's task lands.
 - **Issue**: #20
-- **Status**: open
+- **Status**: fixed (25 Nov, branch `refactor/phantom-services`): storage, clock and random come from `useServices()`, the key is in `STORAGE_KEYS`. 10 scenarios (`tests/components/phantomEvent.test.jsx`) pass on the received code with the globals, and on the new code with the injected services.
 
 ### Weight and risk
 
@@ -504,7 +505,8 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: clear `localStorage`, launch, read the console.
 - **Plan**: TODO
 - **Issue**: #2
-- **Status**: open
+- **Fix**: 25 Nov, branch `fix/broken-save`. A save that cannot be read is copied as it is under `<key>_broken` before the default values replace it; a save that is JSON but cannot be used is kept too; the first copy is never replaced; the reset of a profile deletes it. Key names and format do not change. Test first: `profileSave.test.js` (7 failed before).
+- **Status**: fixed
 
 ### DEBT-P-02: No Content-Security-Policy in Electron
 - **Where**: `electron/main.cjs`, `index.html`
@@ -706,7 +708,8 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: `grep -c "console\." src/App.jsx` → 28.
 - **Plan**: Remove debug logs during the hook split; keep real errors behind one logger.
 - **Issue**: #44
-- **Status**: open
+- **Fix**: 25 Nov, branch `fix/console`. No `console.log` left in `src` (one wrote what the child said); warnings and errors kept, an error of the microphone is written once instead of twice. ESLint refuses `console.log` in `src` (`no-console`). Test first: `speech-recognition.test.jsx` (2 failed before).
+- **Status**: fixed
 
 ### DEBT-P-16: Dead code in the Plateforme zone
 - **Where**: `src/components/drawers/MenuDrawer_old.jsx`, `src/assets/react.svg`, `getAllAchievements`, `getAchievementsByCategory`
@@ -719,8 +722,9 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Impact**: `MenuDrawer_old.jsx` alone is 214 of the 324 duplicated lines measured by jscpd; nothing imports it.
 - **Evidence**: `grep -rn MenuDrawer_old src` → no import.
 - **Plan**: Delete in `refactor/cleanup-platform`; the duplication gate goes down.
+- **Fix**: 25 Nov, branch `refactor/cleanup-platform`. The two files and the two functions are deleted (240 lines): duplication 1.36 → 0.99 %, lint 95 → 94, line coverage 93.77 → 94.9 % (the untested code was dead). Ratchets tightened: duplication 6 → 2 %, lint 94, coverage 94 / 94 / 93 / 88. The unused `.aura-*` styles of `GlobalStyles.jsx` followed in their own pull request (25 Nov, `refactor/unused-auras`).
 - **Issue**: #45
-- **Status**: open
+- **Status**: fixed
 
 ### DEBT-P-17: `GlobalStyles.jsx` is CSS in a JS string
 - **Where**: `src/components/ui/GlobalStyles.jsx` (1,302 lines)
@@ -917,7 +921,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Impact**: the keyframes change `box-shadow` (up to 165 px of blur, on an element that also turns). The compositor cannot animate it, so each aura is painted again at every frame, menu at rest, received version included. The frame counter does not see it: 120 FPS on the Mac.
 - **Evidence**: A/B in the same launch, 4 launches, full speed, median: processor used to draw 103 → 46 % of a core and 1,355 → 31 ms of drawing in 5 s when only the rotation is kept. One-off probe, not kept.
 - **Plan**: fade two still shadows with `opacity`, which the compositor can animate. Re-measure with `npm run perf`.
-- **Fix**: 24 Nov, branch `perf/aura-glow`. First shadow still, second one faded over it with `opacity` (lava, gradient, nature); plasma and frost lose a cycle that their `clip-path` almost hid. Look, frozen at four moments, mob hidden ([before / after](metrics/aura-glow.jpg)): average gap 0 to 3.2 out of 255 for the three, 0.32 for frost, 0.08 for plasma, 0 for the auras that did not change. Fewer colors in between: accepted. Probe, 6 launches: processor used to draw 95 → 46.5 % of a core, lower in each launch. Test first: `auraAnimations.test.jsx` (8 of 9 failed before). `npm run perf`, 9 launches: 111 → 49 %, better, the ranges do not overlap. Report: [`perf-aura-glow`](metrics/perf-aura-glow.md). Not measured: memory of the second glow on the graphics card. Left: the `.aura-*` classes and their keyframes, that nothing uses (DEBT-P-16).
+- **Fix**: 24 Nov, branch `perf/aura-glow`. First shadow still, second one faded over it with `opacity` (lava, gradient, nature); plasma and frost lose a cycle that their `clip-path` almost hid. Look, frozen at four moments, mob hidden ([before / after](metrics/aura-glow.jpg)): average gap 0 to 3.2 out of 255 for the three, 0.32 for frost, 0.08 for plasma, 0 for the auras that did not change. Fewer colors in between: accepted. Probe, 6 launches: processor used to draw 95 → 46.5 % of a core, lower in each launch. Test first: `auraAnimations.test.jsx` (8 of 9 failed before). `npm run perf`, 9 launches: 111 → 49 %, better, the ranges do not overlap. Report: [`perf-aura-glow`](metrics/perf-aura-glow.md). Not measured: memory of the second glow on the graphics card. The `.aura-*` classes and their keyframes, that nothing used, were deleted afterwards (DEBT-P-16).
 - **Issue**: none
 - **Status**: fixed
 

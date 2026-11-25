@@ -4,6 +4,7 @@
  */
 
 import { createAudioService } from '../services/audio';
+import { createRandom, pickOne } from '../services/random.js';
 
 // Every sound goes through the audio adapter (src/services/audio.js).
 let audioService = createAudioService();
@@ -111,7 +112,8 @@ const MOB_SOUND_FALLBACK = {
 
 // Class for managing BGM playback with shuffle
 class BGMManager {
-    constructor() {
+    constructor(random) {
+        this.random = random;
         this.audio = null;
         this.volume = 0.3;
         this.isPlaying = false;
@@ -137,8 +139,7 @@ class BGMManager {
             return this.currentTrackIndex >= 0 ? this.currentTrackIndex : 0;
         }
         
-        const randomIndex = Math.floor(Math.random() * availableIndices.length);
-        return availableIndices[randomIndex];
+        return pickOne(availableIndices, this.random);
     }
 
     play() {
@@ -182,15 +183,12 @@ class BGMManager {
     }
 }
 
-// Singleton BGM manager instance
-let bgmManagerInstance = null;
-
-export const getBGMManager = () => {
-    if (!bgmManagerInstance) {
-        bgmManagerInstance = new BGMManager();
-    }
-    return bgmManagerInstance;
-};
+/**
+ * A new background music player. The caller keeps it (App.jsx makes one).
+ * @param {object} [options]
+ * @param {{ next: () => number }} [options.random] - Picks the tracks
+ */
+export const createBGMManager = ({ random = createRandom() } = {}) => new BGMManager(random);
 
 // SFX volume (separate from BGM)
 let sfxVolume = 0.5;

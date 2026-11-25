@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { SKILL_DATA } from '../../src/constants/gameData.jsx'
 import { buildRegistry, GAMES, getGame, validateGame } from '../../src/games/registry.js'
 import { setTriviaDeck } from '../../src/games/trivia'
+import { createSequenceRandom } from '../../src/services/random.js'
 
 const Panel = () => null
 const validGame = { id: 'quiz', Panel, createChallenge: () => ({}) }
@@ -68,9 +69,10 @@ describe('registre du jeu', () => {
   it('le Trivia crée sa question et se prépare au premier plan via son paquet', () => {
     const deck = { next: vi.fn(() => ({ type: 'trivia' })), prefetch: vi.fn() }
     setTriviaDeck(deck)
-    expect(getGame('trivia').createChallenge(3)).toEqual({ type: 'trivia' })
+    const random = createSequenceRandom([0])
+    expect(getGame('trivia').createChallenge(3, random)).toEqual({ type: 'trivia' })
     getGame('trivia').onFocus(6)
-    expect(deck.next).toHaveBeenCalledWith(3)
+    expect(deck.next).toHaveBeenCalledWith(3, random)
     expect(deck.prefetch).toHaveBeenCalledWith(6)
   })
 })

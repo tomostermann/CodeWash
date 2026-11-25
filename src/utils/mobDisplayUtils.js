@@ -1,4 +1,5 @@
 // Mob display utilities for aura generation
+import { createRandom, pickOne } from '../services/random.js';
 
 // Available aura types
 const AURA_TYPES = ['rainbow', 'frost', 'shadow', 'lava', 'gradient', 'sparkle', 'plasma', 'nature'];
@@ -17,11 +18,10 @@ export const AURA_ADJECTIVES = {
 
 /**
  * Get a random aura effect
+ * @param {{ next: () => number }} [random]
  * @returns {string} Random aura type from AURA_TYPES
  */
-export const getRandomAura = () => {
-    return AURA_TYPES[Math.floor(Math.random() * AURA_TYPES.length)];
-};
+export const getRandomAura = (random = createRandom()) => pickOne(AURA_TYPES, random);
 
 /**
  * Generate mob with aura for display

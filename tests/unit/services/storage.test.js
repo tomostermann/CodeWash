@@ -69,6 +69,7 @@ describe('STORAGE_KEYS', () => {
     expect(STORAGE_KEYS.borderEffect(3)).toBe('borderEffect_p3')
     expect(STORAGE_KEYS.borderColor(1)).toBe('borderColor_p1')
     expect(STORAGE_KEYS.LANGUAGE).toBe('language_v1')
+    expect(STORAGE_KEYS.PHANTOM_LAST_SPAWN).toBe('phantomEvent_lastSpawn_v1')
   })
 
   it('est gelé', () => {

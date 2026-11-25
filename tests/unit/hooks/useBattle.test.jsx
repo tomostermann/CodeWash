@@ -3,6 +3,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
+import { HOSTILE_MOBS } from '../../../src/constants/gameData.jsx'
 import { useBattle } from '../../../src/hooks/useBattle.js'
 import { calculateMobHealth, calculateXPToLevel } from '../../../src/utils/gameUtils.js'
 import { createSequenceRandom } from '../../../src/services/random.js'
@@ -76,6 +77,29 @@ describe('début et fin du combat', () => {
     run((b) => b.endBattle())
     expect(current().battle.battlingSkillId).toBeNull()
     expect(current().battle.challengeData).toBeNull()
+  })
+
+  it('les défis sortent du hasard injecté, pas de Math.random (DEBT-G-12)', () => {
+    Math.random.mockClear()
+    // 1er défi (opération, a, b), place du chiffre de dégâts (x, y), 2e défi
+    const random = createSequenceRandom([0, 0.5, 0.3, 0.5, 0.5, 0, 0.9, 0.1])
+    const { current, run } = setup({ math: skillAt(3) }, { random })
+    run((b) => b.startBattle('math'))
+    expect(current().battle.challengeData.question).toBe('5 + 3 = ?')
+    run((b) => b.answer('math', '8'))
+    expect(current().battle.challengeData.question).toBe('9 + 1 = ?')
+    expect(Math.random).not.toHaveBeenCalled()
+  })
+
+  it('le monstre suivant sort du hasard injecté, pas de Math.random (DEBT-G-12)', () => {
+    Math.random.mockClear()
+    const random = createSequenceRandom([0.999])
+    const { current, run } = setup({ math: skillAt(3, { mobHealth: 1 }) }, { random })
+    run((b) => b.startBattle('math'))
+    run((b) => b.answer('math', '8'))
+    expect(current().skills.math.mathMob).toBe(Object.keys(HOSTILE_MOBS).at(-1))
+    expect(current().skills.math.mathMobAura).toBe('nature')
+    expect(Math.random).not.toHaveBeenCalled()
   })
 
   it('choisir une difficulté remet le monstre à pleine santé', () => {

@@ -67,12 +67,6 @@
     "plasma": "Volatile",
     "nature": "Overgrown"
   },
-  "reading": {
-    "listening": "Listening...",
-    "micOff": "Mic Off",
-    "tapToSpeak": "Tap to Speak",
-    "skip": "Skip / Manual Success"
-  },
   "cleaning": {
     "question": "Task Complete?",
     "complete": "Complete!"
