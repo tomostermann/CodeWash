@@ -1,16 +1,27 @@
 // Mini-game registry: the one place where SkillCard and App.jsx look up a mini-game.
-// Adding a game = writing its folder in src/games/ and listing it in GAMES
-// (see docs/ADD_A_GAME.md). The older games (reading, math, writing, cleaning, memory,
-// patterns) still live inside SkillCard; they move here with DEBT-G-09.
+// Every card of SKILL_DATA has its game here. Adding a game = writing its folder in
+// src/games/ and listing it in GAMES (see docs/ADD_A_GAME.md).
 //
 // Contract of a registered game:
 //   id               string, same as `challengeType` in SKILL_DATA
-//   Panel            React component shown during the battle, props { challenge, onAnswer }.
-//                    It calls onAnswer(challenge.answer) to hit the mob and onAnswer('WRONG')
-//                    for a miss. It knows nothing about levels, XP or achievements.
+//   Panel            React component shown during the battle. Props:
+//                      challenge   the object made by createChallenge
+//                      onAnswer    onAnswer(challenge.answer) hits the mob, onAnswer('WRONG') is a
+//                                  miss; onAnswer('WIN', damage) for games that set their damage
+//                      difficulty  1-7, for games whose board depends on it (memory, patterns)
+//                      theme       active theme manifest (memory draws its card back from it)
+//                      speech      { spokenText, isListening, onMicClick } (reading)
+//                    It knows nothing about levels, XP or achievements.
 //   createChallenge  (difficulty 1-7) => challenge object, synchronous
 //   onFocus          optional, (difficulty) => void, called while the card is in front
+//   layout           optional, 'full': the panel takes the whole card, no mob nor HP bar
+import { cleaningGame } from './cleaning/game.js';
+import { mathGame } from './math/game.js';
+import { memoryGame } from './memory/game.js';
+import { patternsGame } from './patterns/game.js';
+import { readingGame } from './reading/game.js';
 import { triviaGame } from './trivia/game.js';
+import { writingGame } from './writing/game.js';
 
 /**
  * Check a game against the contract above.
@@ -24,6 +35,7 @@ export const validateGame = (game) => {
     if (typeof game.Panel !== 'function') errors.push('Panel must be a React component');
     if (typeof game.createChallenge !== 'function') errors.push('createChallenge must be a function');
     if (game.onFocus !== undefined && typeof game.onFocus !== 'function') errors.push('onFocus must be a function when given');
+    if (game.layout !== undefined && game.layout !== 'full') errors.push('layout must be "full" when given');
     return errors;
 };
 
@@ -44,10 +56,10 @@ export const buildRegistry = (games) => {
     return registry;
 };
 
-export const GAMES = buildRegistry([triviaGame]);
+export const GAMES = buildRegistry([readingGame, mathGame, writingGame, cleaningGame, memoryGame, patternsGame, triviaGame]);
 
 /**
- * Registered game for a skill's challengeType, or null for the games still in SkillCard.
+ * Registered game for a skill's challengeType, or null when there is none.
  * @param {string} challengeType
  */
 export const getGame = (challengeType) => (Object.hasOwn(GAMES, challengeType) ? GAMES[challengeType] : null);

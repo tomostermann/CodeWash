@@ -98,4 +98,12 @@ describe('createAudioService', () => {
     expect(instances.map((a) => a.src)).toEqual(['assets/a.wav'])
     vi.unstubAllGlobals()
   })
+
+  it('par défaut, signale un fichier cassé dans la console', async () => {
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const service = createAudioService({ createAudio: () => fakeElement('rejects'), isDev: true })
+    await service.play('assets/missing.wav')
+    expect(consoleWarn).toHaveBeenCalledWith('[audio] cannot play "assets/missing.wav": 404')
+    consoleWarn.mockRestore()
+  })
 })

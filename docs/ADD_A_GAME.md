@@ -10,10 +10,10 @@ A mini-game is a **card** in the carousel and a **battle panel** shown when the 
 SKILL_DATA (gameData.jsx)          the card: name, colors, button, challengeType
         │ challengeType
         ▼
-src/games/registry.js  ──getGame(challengeType)──►  your game { id, Panel, createChallenge, onFocus? }
+src/games/registry.js  ──getGame(challengeType)──►  your game { id, Panel, createChallenge, onFocus?, layout? }
         │                                                 │
         ├─ App.jsx      generateChallenge() → game.createChallenge(difficulty)
-        └─ SkillCard    battle → <game.Panel challenge onAnswer />
+        └─ SkillCard    battle → <game.Panel challenge onAnswer difficulty theme speech />
                         card in front → game.onFocus(difficulty)
 ```
 
@@ -24,14 +24,16 @@ The registry checks each game when the app loads ([`validateGame`](../src/games/
 | Field | Type | What it does |
 |---|---|---|
 | `id` | string | Same value as `challengeType` in `SKILL_DATA`. Lowercase, digits, `-`, `_` |
-| `Panel` | React component | Battle panel. Props: `challenge` (from `createChallenge`) and `onAnswer` |
+| `Panel` | React component | Battle panel. Props: `challenge` (from `createChallenge`) and `onAnswer`; also `difficulty` (1-7), `theme` (active theme manifest) and `speech` (`{ spokenText, isListening, onMicClick }`) for the games that need them |
 | `createChallenge` | `(difficulty) => challenge` | Next question for a difficulty from 1 to 7. **Synchronous**: the battle opens at once |
 | `onFocus` | `(difficulty) => void`, optional | Called while the card is in the middle of the carousel. Use it to get ready (Trivia fetches questions) |
+| `layout` | `'full'`, optional | The panel takes the whole card during the battle: no mob, no HP bar (Memory) |
 
 What `Panel` does with `onAnswer`:
 
 - `onAnswer(challenge.answer)` → the player hits the mob (damage, XP, next challenge).
 - `onAnswer('WRONG')` → a miss: the player loses a heart, or the boss heals fully.
+- `onAnswer('WIN', damage)` → for games with no right answer to type, that set their own damage (Patterns: round × 1.5).
 
 That is all the panel knows. It never reads levels, XP or achievements, so it can be tested alone ([`TriviaPanel.test.jsx`](../tests/components/TriviaPanel.test.jsx)).
 
@@ -82,5 +84,6 @@ npm run lint:ci && npm run duplication && npm run format:check && npm run covera
 
 ## Known limits
 
-- The six older games (reading, math, writing, cleaning, memory, patterns) are not in the registry yet: they still live inside `SkillCard.jsx` (DEBT-G-09, task « Découper SkillCard.jsx »). Moving one means writing its `Panel` and `createChallenge` and deleting its branch in `SkillCard` and `generateChallenge`.
+- All seven games are in the registry (DEBT-G-09 fixed on 23 Nov): read any folder of `src/games/` as an example. `src/games/shared/` holds what several panels use (the challenge box, the wrong-answer flash).
+- `SkillCard` still picks the mob shown on a card by `config.id` (chest for cleaning, farm for memory), and hides the battle side panel for memory and cleaning the same way.
 - Game texts are in English only; the game-zone strings are not translated yet.
