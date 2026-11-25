@@ -248,7 +248,6 @@ const App = () => {
     };
 
     const endBattle = () => {
-        console.log('[Battle] Ending battle, cleaning up speech recognition');
         finishBattle();
         stopVoiceRecognition();
         playClick();
@@ -316,7 +315,6 @@ const App = () => {
     const stopVoiceRecognition = () => {
         if (recognitionRef.current) {
             recognitionRef.current.stop();
-            console.log('[Speech Recognition] Stopped');
             recognitionRef.current = null;
         }
         setIsListening(false);
@@ -331,19 +329,15 @@ const App = () => {
         
         // If recognition already exists and is active, don't reinitialize
         if (recognitionRef.current) {
-            console.log('[Speech Recognition] Already initialized, skipping');
             return;
         }
         
-        console.log('[Speech Recognition] Initializing for skill:', targetId);
         recognitionRef.current = speech.listen({
             onStart: () => {
-                console.log('[Speech Recognition] Started listening');
                 setIsListening(true);
                 setSpokenText("Listening...");
             },
             onEnd: () => {
-                console.log('[Speech Recognition] Ended');
                 setIsListening(false);
                 // Auto-restart if still in Reading challenge
                 // Note: battlingSkillId is intentionally checked from closure - if battle has ended
@@ -353,7 +347,6 @@ const App = () => {
                     setTimeout(() => {
                         // Double-check that we're still in reading challenge
                         if (battlingSkillId === 'reading') {
-                            console.log('[Speech Recognition] Auto-restarting');
                             recognitionRef.current = null; // Clear ref to allow restart
                             startVoiceListener(targetId);
                         }
@@ -363,42 +356,32 @@ const App = () => {
                 }
             },
             onError: (code, kind) => {
-                console.error('[Speech Recognition] Error:', code);
-                if (code === 'no-speech') {
-                    console.log('[Speech Recognition] No speech detected, continuing...');
-                } else if (code === 'not-allowed') {
-                    console.error('[Speech Recognition] Microphone permission denied');
+                if (code === 'no-speech') return; // A silence: listening goes on
+                console.error('[Speech Recognition] Error:', code, kind);
+                if (code === 'not-allowed') {
                     setSpokenText("Mic permission denied");
                     setIsListening(false);
-                } else {
-                    console.error('[Speech Recognition] Error type:', code, kind);
                 }
             },
             // t is already upper-cased and stripped of punctuation by the adapter.
             onResult: (t) => {
-                console.log('[Speech Recognition] Recognized text:', t);
                 setSpokenText(t);
                 // Use the ref to get the CURRENT challenge data
                 const currentChallenge = challengeDataRef.current;
                 if (currentChallenge && currentChallenge.type === 'reading') {
                     if (t === currentChallenge.answer || HOMOPHONES[currentChallenge.answer]?.includes(t)) {
-                        console.log('[Speech Recognition] Correct answer!');
                         handleSuccessHit(targetId || battlingSkillId);
                     } else if (t && t.length >= MIN_SPOKEN_TEXT_LENGTH) {
                         // Wrong answer - trigger error feedback
-                        console.log('[Speech Recognition] Wrong answer');
                         handleSuccessHit(targetId || battlingSkillId, 'WRONG');
                     }
                 }
             },
         });
-        console.log('[Speech Recognition] Start command issued');
     };
 
     // Toggle mic on/off when mic button is clicked
     const toggleMicListener = (targetId) => {
-        console.log('[Mic Toggle] isListening:', isListening);
-        
         if (!speech.isAvailable()) {
             console.warn('[Mic Toggle] Web Speech API not available');
             setSpokenText("Mic not available");
@@ -407,11 +390,9 @@ const App = () => {
         
         // If currently listening, stop it
         if (recognitionRef.current && isListening) {
-            console.log('[Mic Toggle] Stopping recognition');
             stopVoiceRecognition();
         } else {
             // If not listening, start it
-            console.log('[Mic Toggle] Starting recognition');
             startVoiceListener(targetId);
         }
     };

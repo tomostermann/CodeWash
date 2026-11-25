@@ -99,6 +99,31 @@ describe('résultat de la reconnaissance', () => {
   })
 })
 
+describe('console', () => {
+  it('n’écrit jamais ce que l’enfant dit, ni le déroulé du combat (DEBT-P-15)', () => {
+    const written = ['log', 'info', 'warn', 'error'].map((level) =>
+      vi.spyOn(console, level).mockImplementation(() => {}),
+    )
+    render(<App />)
+    startReadingBattle()
+    say('zzz top')
+    say(getReadingWord(1))
+    expect(written.flatMap((spy) => spy.mock.calls)).toEqual([])
+  })
+
+  it('une vraie erreur est écrite une seule fois, un silence jamais', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<App />)
+    startReadingBattle()
+    act(() => last().onerror({ error: 'no-speech' }))
+    expect(error).not.toHaveBeenCalled()
+    act(() => last().onerror({ error: 'not-allowed' }))
+    expect(error.mock.calls).toEqual([
+      ['[Speech Recognition] Error:', 'not-allowed', expect.anything()],
+    ])
+  })
+})
+
 describe('erreurs et arrêt', () => {
   it('permission refusée : affiche « Mic permission denied »', () => {
     render(<App />)

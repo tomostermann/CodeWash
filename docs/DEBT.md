@@ -85,7 +85,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | #41 | fixed |
 | DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | fixed |
 | DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | open |
-| DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | open |
+| DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | fixed |
 | DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | fixed |
 | DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | #46 | accepted |
 | DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | #47 | fixed |
@@ -707,7 +707,8 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: `grep -c "console\." src/App.jsx` → 28.
 - **Plan**: Remove debug logs during the hook split; keep real errors behind one logger.
 - **Issue**: #44
-- **Status**: open
+- **Fix**: 25 Nov, branch `fix/console`. No `console.log` left in `src` (one wrote what the child said); warnings and errors kept, an error of the microphone is written once instead of twice. ESLint refuses `console.log` in `src` (`no-console`). Test first: `speech-recognition.test.jsx` (2 failed before).
+- **Status**: fixed
 
 ### DEBT-P-16: Dead code in the Plateforme zone
 - **Where**: `src/components/drawers/MenuDrawer_old.jsx`, `src/assets/react.svg`, `getAllAchievements`, `getAchievementsByCategory`

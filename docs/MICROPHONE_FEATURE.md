@@ -90,15 +90,7 @@ Processes recognized speech:
 ## Debugging
 
 ### Console Logging
-All speech recognition events are logged to the browser console with the `[Speech Recognition]` or `[Mic Toggle]` prefix:
-
-```
-[Speech Recognition] Initializing for skill: reading
-[Speech Recognition] Start command issued
-[Speech Recognition] Started listening
-[Speech Recognition] Recognized text: HELLO
-[Speech Recognition] Correct answer!
-```
+Only real problems are written, once: `[Speech Recognition] Error: <code> <kind>` or `Web Speech API not available`. What the child says is never written (DEBT-P-15).
 
 ### Common Issues and Solutions
 
