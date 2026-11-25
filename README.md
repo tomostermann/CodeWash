@@ -145,16 +145,18 @@ If CI jobs stay **queued**, no Epitech runner is available for the repository: c
 
 The Windows build (`build-exe.yml`) still targets `windows-latest` and cannot run until a Windows runner exists. See DEBT-P-07.
 
-## Known issues
+## Not done, and why
 
-Found while launching the original project. Each one is tracked as a GitHub issue and will go into the technical debt register (`docs/DEBT.md`).
+Every known problem is in the [debt register](docs/DEBT.md), with a GitHub issue for most of them. What is left, why, and where to start: [Residual debt](docs/DEBT.md#residual-debt-for-the-next-team). What a player or the next team meets first:
 
-- ~~**UI and mob sounds never play.**~~ Fixed: the sound folders were moved to where the code loads them (DEBT-G-01).
-- **Errors on first launch.** With no save yet, the console shows `Failed to parse theme` and `Failed to parse stats`. They are caught and harmless, but they hide real errors.
-- **Very heavy music files.** The 6 background tracks are uncompressed `.wav`, up to 50 MB each (about 200 MB in total). They slow down cloning, building and startup.
-- **No Content-Security-Policy.** Electron prints a security warning in development.
-- **`electron/` is not linted.** It is excluded in `eslint.config.js`.
-- **Speech recognition in Electron is unverified.** The microphone doc says it works in the `.exe`, but Chromium's speech recognition usually needs Google services that Electron does not provide.
+- **Voice does not work in the desktop app** (DEBT-G-03). Electron has no access to Google's speech service, which Chrome uses. In the app, use « Skip / Manual Success ».
+- **No `.exe` from the CI** (DEBT-P-07): it needs a Windows runner. Build it by hand on Windows with `npm run electron:build`.
+- **Electron is outdated** (DEBT-P-08): upgrading it means checking the desktop app by hand.
+- **Heavy music** (DEBT-G-02): 6 `.wav` tracks, 190 MB, slow to clone and to package. Not loaded at startup.
+- **Assets without a known license** (DEBT-G-16): do not publish the game before the client answers.
+- **Never measured by us**: Windows, touch screens, graphics card memory.
+
+Why these stay: some need a decision from the client or outside the team, some need a manual check we could not do, the rest came after riskier work.
 
 ## Troubleshooting
 
