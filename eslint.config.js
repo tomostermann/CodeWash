@@ -34,6 +34,21 @@ export default defineConfig([
     files: ['src/**/*.{js,jsx}'],
     rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] },
   },
+  // Hasard (ADR-0003, DEBT-G-12) : le jeu tire dans le random injecté, une graine rejoue une partie.
+  {
+    files: ['src/**/*.{js,jsx}'],
+    ignores: ['src/services/random.js'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message: 'Draw from the injected random (src/services/random.js, ADR-0003).',
+        },
+      ],
+    },
+  },
   {
     files: ['src/**/*.{js,jsx}'],
     extends: [sonarjs.configs.recommended],

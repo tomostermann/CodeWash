@@ -26,7 +26,7 @@ Constraint: no behavior change. The 201 existing tests must pass without being e
 2. `src/services/config.js` holds the storage key names (`STORAGE_KEYS`) and `isDev`. A key name change wipes every save, so they live in one place and a test freezes them.
 3. React components get them with `useServices()` (`servicesContext.js`). The default value of the context is the real services, so `main.jsx` needs no provider and the existing tests run unchanged. A test wraps the tree in `<ServicesProvider services={{ storage, clock }}>` to replace only what it needs.
 4. Plain functions take the value as a parameter instead: `recordLoginDate(dates, clock.today())`. `undefined` overrides are ignored, and the provider expects a stable object (JSDoc).
-5. `random.js` is the only file allowed to call `Math.random` (one commented `eslint-disable` for `sonarjs/pseudo-random`).
+5. `random.js` is the only file allowed to call `Math.random` (one commented `eslint-disable` for `sonarjs/pseudo-random`); since 25 Nov ESLint enforces it (`no-restricted-properties`).
 
 ## Options considered
 
@@ -44,5 +44,5 @@ Constraint: no behavior change. The 201 existing tests must pass without being e
 - DEBT-P-19 is fixed: the login effect only calls `recordLoginDate` with the date from the clock; the duplicated « already recorded? » check is gone.
 - DEBT-P-12 is only started: key names are in one place, but the save is still parsed in four functions. The hooks split (`refactor/app-hooks`) will add a single load/save with a version field.
 - DEBT-G-12 (Jeu zone): the challenges (math, reading, writing), then the mobs and auras, take the injected `random` since 25 Nov. The music too; its player is made by `App.jsx` (`createBGMManager`) instead of being a single instance of the module. Trivia too: `createChallenge(difficulty, random)` reaches its deck. It can be replayed offline only: the questions of the API come from the network.
-- Still reading globals in the Plateforme zone: `window.location.reload` in the reset (not an adapter of the contract). In the Jeu zone: `gameUtils.js` (only `getItemsForLength`, dead code, DEBT-G-14).
+- Still reading globals in the Plateforme zone: `window.location.reload` in the reset (not an adapter of the contract).
 - To undo: replace `useServices()` by direct calls; the save format did not change.
