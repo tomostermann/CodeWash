@@ -9,7 +9,7 @@ The CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) stops at the 
 | Red step | Run locally | Usual cause and fix |
 |---|---|---|
 | Lint + static analysis | `npm run lint:ci` | **Errors**: fix them (new code has no exception). **« Too many warnings »**: your change added a SonarJS warning in legacy code. Fix it; never raise `--max-warnings` (it is a ratchet, see [ADR-0001](adr/0001-static-analysis-and-quality-gates.md)) |
-| Duplication | `npm run duplication` | More than 6 % duplicated lines in `src/`. Extract the copied block into a function |
+| Duplication | `npm run duplication` | More than 2 % duplicated lines in `src/`. Extract the copied block into a function |
 | Dependency audit | `npm audit --omit=dev` | A shipped dependency has a high/critical vulnerability. `npm audit fix`, or update the package and rerun the tests |
 | Format | `npm run format:check` | Run `npm run format`, commit the result |
 | Tests + coverage | `npm run coverage` | A test failed, or a coverage threshold in `vitest.config.js` is no longer met. Add tests; lowering a threshold is debt (write it in `docs/DEBT.md`) |

@@ -129,7 +129,7 @@ Each gate fails the CI. **Team rule: every change goes through a pull request, m
 | Coverage, new code | `npm run coverage` | 80 % in every folder created by the refactoring: `src/services`, `src/hooks`, `src/platform`, `src/i18n`, `src/games`, `src/themes` |
 | Diff coverage (pull requests) | `npm run coverage && npm run coverage:diff` | 100 % of the executable lines of a new file in `src/`, 80 % of the lines changed in an existing file, compared with `origin/dev` |
 | Static analysis | `npm run lint:ci` | ESLint + **SonarJS** (the SonarQube rules, run in the CI as an ESLint plugin): cognitive complexity, duplicated branches, uncontrolled randomness, unused code… 0 errors. Legacy findings are warnings, capped at their current count (`--max-warnings 95` on 25 Nov after the battle left `App.jsx`, was 123 on 24 Nov, 138 on 20 Nov and 147 before, lowered in every PR that removes some). New code (`src/services`, `src/hooks`, `src/platform`, `src/i18n`, `src/games`, `src/themes`): SonarJS findings are errors |
-| Duplication | `npm run duplication` | jscpd, at most 6 % duplicated lines in `src/` (5.95 % on 12 Nov, 5.29 % on 23 Nov) |
+| Duplication | `npm run duplication` | jscpd, at most 2 % duplicated lines in `src/` (limit 6 % until 25 Nov; 5.95 % on 12 Nov, 5.29 % on 23 Nov, 0.99 % on 25 Nov) |
 | Dependencies | `npm run audit:prod` | No high or critical vulnerability in the dependencies shipped with the game |
 | Format | `npm run format:check` | Prettier (see DEBT-P-06 for the excluded legacy files) |
 
