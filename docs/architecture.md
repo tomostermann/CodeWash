@@ -34,7 +34,7 @@ There is no router, no global store (Context/Redux) and no backend. **`App.jsx` 
 | 318 | `src/constants/achievements.js` | Achievement definitions and tiers | Plateforme |
 | 287 | `src/utils/soundManager.js` | BGM shuffle, UI sounds, mob sounds, volumes | Jeu |
 | 262 | `src/components/drawers/MenuDrawer.jsx` | Stats, badges, achievements panel | Plateforme |
-| 231 | `src/components/drawers/MenuDrawer_old.jsx` | **Dead**: never imported | — |
+| 231 | `src/components/drawers/MenuDrawer_old.jsx` | **Dead**: never imported, deleted on 25 Nov | — |
 | 217 | `src/utils/achievementUtils.js` | Default stats, unlock and tier checks | Plateforme |
 | 150 | `src/components/PhantomEvent.jsx` | Random flying "phantom" bonus event | Jeu |
 | 142 | `src/components/profile/ProfileCard.jsx` | Profile switch/rename | Plateforme |

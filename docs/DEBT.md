@@ -86,7 +86,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | fixed |
 | DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | open |
 | DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | open |
-| DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | open |
+| DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | fixed |
 | DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | #46 | accepted |
 | DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | #47 | fixed |
 | DEBT-P-19 | Login date logic copied instead of calling `recordLoginDate` | testability | low | high | 3 | P2 | S | | fixed |
@@ -719,8 +719,9 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Impact**: `MenuDrawer_old.jsx` alone is 214 of the 324 duplicated lines measured by jscpd; nothing imports it.
 - **Evidence**: `grep -rn MenuDrawer_old src` → no import.
 - **Plan**: Delete in `refactor/cleanup-platform`; the duplication gate goes down.
+- **Fix**: 25 Nov, branch `refactor/cleanup-platform`. The two files and the two functions are deleted (240 lines): duplication 1.36 → 0.99 %, lint 95 → 94, line coverage 93.77 → 94.9 % (the untested code was dead). Ratchets tightened: duplication 6 → 2 %, lint 94, coverage 94 / 94 / 93 / 88. Left: the unused `.aura-*` styles of `GlobalStyles.jsx`, next pull request.
 - **Issue**: #45
-- **Status**: open
+- **Status**: fixed
 
 ### DEBT-P-17: `GlobalStyles.jsx` is CSS in a JS string
 - **Where**: `src/components/ui/GlobalStyles.jsx` (1,302 lines)

@@ -23,7 +23,7 @@ Constraints:
    - Two style-only rules are disabled because they conflict with Prettier: `arrow-function-convention`, `file-header`.
 2. **Coverage, whole project: ratchet thresholds** in `vitest.config.js`, set to the measured level rounded down (23 / 23 / 16 / 17 %). They only go up.
 3. **Coverage, new code:** 80 % per folder created by the refactoring (`vitest.config.js`), and a **diff coverage** check on pull requests (`scripts/diff-coverage.mjs`): 100 % of the executable lines of a new file in `src/`, 80 % of the executable lines touched in an existing file.
-4. **Duplication:** jscpd, at most 6 % (`npm run duplication`), the same tool as `npm run metrics`.
+4. **Duplication:** jscpd, at most 6 % (lowered to 2 % on 25 Nov; `npm run duplication`), the same tool as `npm run metrics`.
 5. **Dependencies:** `npm audit --omit=dev --audit-level=high` (`npm run audit:prod`).
 
 ## Options considered
