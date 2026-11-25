@@ -362,6 +362,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: `docs/metrics/baseline.md`, side effects table. The damage/HP/XP formulas (`gameUtils.js:93-165`) are already pure and testable as is.
 - **Plan**: test the pure formulas now; pass a `random` function (default `Math.random`) to the generators, using the random adapter from Imran's task "Adapters horloge, aléatoire".
 - **Issue**: #17
+- **Progress**: 25 Nov, branch `refactor/challenge-random`. The challenges are drawn from the injected `random`: `useBattle` → `createChallenge(difficulty, random)` → `generateMathProblem`, `getReadingWord`, `getWordForDifficulty`. The place of the damage numbers is drawn before the React updater, so the order of the draws no longer depends on React. Same draws as the received code with the same seed (`tests/unit/gameUtils.random.test.js`). `Math.random` in `gameUtils.js` 23 → 6. Left: mobs and auras, `PhantomEvent` (G-15), music.
 - **Status**: open
 
 #### DEBT-G-13: `gameData.jsx` mixes content, assets and config

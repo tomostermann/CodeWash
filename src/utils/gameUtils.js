@@ -1,4 +1,5 @@
 import { HOSTILE_MOBS, FRIENDLY_MOBS, CHEST_BLOCKS, SPECIAL_CHESTS, MINIBOSS_MOBS, BOSS_MOBS, READING_WORDS, FUNNY_LONG_WORDS, SPELLING_ITEMS, DIFFICULTY_CONTENT, BASE_ASSETS, WRITING_WORD_INDEX, WRITING_DIFFICULTY_POOLS, HOMOPHONES } from '../constants/gameData';
+import { createRandom, integerBetween, pickOne } from '../services/random.js';
 
 export const getRandomMob = (exclude) => { 
     const pool = Object.keys(HOSTILE_MOBS).filter(m => m !== exclude); 
@@ -168,14 +169,15 @@ export const calculateXPToLevel = (difficulty, playerLevel) => {
 // ===== Reading Word Selection =====
 
 // Get a reading word based on difficulty level
-export const getReadingWord = (difficulty) => {
+// random: { next } from services/random.js; useBattle passes the game's one
+export const getReadingWord = (difficulty, random = createRandom()) => {
     if (difficulty === 7) {
-        return FUNNY_LONG_WORDS[Math.floor(Math.random() * FUNNY_LONG_WORDS.length)];
+        return pickOne(FUNNY_LONG_WORDS, random);
     }
     const config = DIFFICULTY_CONTENT.reading[difficulty] || DIFFICULTY_CONTENT.reading[1];
     const charLength = config.charLength || 3;
     const words = READING_WORDS[charLength] || READING_WORDS[3];
-    return words[Math.floor(Math.random() * words.length)];
+    return pickOne(words, random);
 };
 
 // Shorter transcripts are treated as noise, not as a wrong answer.
@@ -195,7 +197,7 @@ export const checkReadingAnswer = (spoken, answer) => {
 // ===== Math Problem Generation =====
 
 // Generate a math problem based on difficulty tier
-export const generateMathProblem = (difficulty) => {
+export const generateMathProblem = (difficulty, random = createRandom()) => {
     const config = DIFFICULTY_CONTENT.math[difficulty] || DIFFICULTY_CONTENT.math[1];
     
     // Difficulty 7: Nightmare - Extremely complex multi-step PEMDAS expressions
@@ -227,7 +229,7 @@ export const generateMathProblem = (difficulty) => {
             { question: '((84 ÷ 7 + 18) × 2 - 16) ÷ 4', answer: '11' },
             { question: '250 - ((18 + 12) × 4 - 25)', answer: '155' }
         ];
-        const problem = nightmareProblems[Math.floor(Math.random() * nightmareProblems.length)];
+        const problem = pickOne(nightmareProblems, random);
         return { type: 'math', question: `${problem.question} = ?`, answer: problem.answer, isNightmare: true };
     }
     
@@ -247,35 +249,35 @@ export const generateMathProblem = (difficulty) => {
             { question: '(8 - 3) × 2', answer: '10' },
             { question: '4 × 2 - 1', answer: '7' }
         ];
-        const problem = pemdasProblems[Math.floor(Math.random() * pemdasProblems.length)];
+        const problem = pickOne(pemdasProblems, random);
         return { type: 'math', question: `${problem.question} = ?`, answer: problem.answer, isPemdas: true };
     }
     
     // Difficulties 1-5: Standard operations
     const operations = config.operations || ['+'];
     const [minVal, maxVal] = config.range || [1, 9];
-    const operation = operations[Math.floor(Math.random() * operations.length)];
+    const operation = pickOne(operations, random);
     
     let a, b, question, answer;
     
     switch (operation) {
         case '+':
-            a = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
-            b = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+            a = integerBetween(minVal, maxVal, random);
+            b = integerBetween(minVal, maxVal, random);
             question = `${a} + ${b} = ?`;
             answer = (a + b).toString();
             break;
         case '-':
             // Ensure positive result
-            a = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
-            b = Math.floor(Math.random() * a) + 1; // b is always less than or equal to a
+            a = integerBetween(minVal, maxVal, random);
+            b = integerBetween(1, a, random); // b is always less than or equal to a
             question = `${a} - ${b} = ?`;
             answer = (a - b).toString();
             break;
         case '*': {
             const [multMin, multMax] = config.multiplyRange || [1, 12];
-            a = Math.floor(Math.random() * (multMax - multMin + 1)) + multMin;
-            b = Math.floor(Math.random() * (multMax - multMin + 1)) + multMin;
+            a = integerBetween(multMin, multMax, random);
+            b = integerBetween(multMin, multMax, random);
             question = `${a} × ${b} = ?`;
             answer = (a * b).toString();
             break;
@@ -283,16 +285,16 @@ export const generateMathProblem = (difficulty) => {
         case '/': {
             // Ensure clean division
             const [divMin, divMax] = config.divisionRange || [1, 12];
-            b = Math.floor(Math.random() * (divMax - divMin + 1)) + divMin;
-            const quotient = Math.floor(Math.random() * 10) + 1;
+            b = integerBetween(divMin, divMax, random);
+            const quotient = integerBetween(1, 10, random);
             a = b * quotient;
             question = `${a} ÷ ${b} = ?`;
             answer = quotient.toString();
             break;
         }
         default:
-            a = Math.floor(Math.random() * 9) + 1;
-            b = Math.floor(Math.random() * 9) + 1;
+            a = integerBetween(1, 9, random);
+            b = integerBetween(1, 9, random);
             question = `${a} + ${b} = ?`;
             answer = (a + b).toString();
     }
@@ -304,7 +306,7 @@ export const generateMathProblem = (difficulty) => {
 
 // Get a word from the appropriate difficulty pool
 // Uses difficulty pools with overlapping character ranges to ensure variety
-export const getWordForDifficulty = (difficulty) => {
+export const getWordForDifficulty = (difficulty, random = createRandom()) => {
     // Map difficulty (1-7) to pool (1-5), with difficulties 6-7 using pool 5
     const poolNumber = Math.min(difficulty, 5);
     const pool = WRITING_DIFFICULTY_POOLS[poolNumber];
@@ -312,7 +314,7 @@ export const getWordForDifficulty = (difficulty) => {
     if (!pool || pool.length === 0) {
         // Fallback to difficulty 1 pool if something goes wrong
         const fallbackPool = WRITING_DIFFICULTY_POOLS[1];
-        const item = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+        const item = pickOne(fallbackPool, random);
         return {
             word: item.word.toUpperCase(),
             displayName: item.displayName,
@@ -321,7 +323,7 @@ export const getWordForDifficulty = (difficulty) => {
     }
     
     // Select a random word from the pool
-    const item = pool[Math.floor(Math.random() * pool.length)];
+    const item = pickOne(pool, random);
     return {
         word: item.word.toUpperCase(),
         displayName: item.displayName,
