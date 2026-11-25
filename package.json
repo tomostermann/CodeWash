@@ -4,28 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "main": "electron/main.cjs",
-  "engines": {
-    "node": ">=20.19"
-  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "metrics": "node scripts/metrics.mjs",
-    "perf": "node scripts/perf.mjs",
     "preview": "vite preview",
-    "electron:watch": "node scripts/electron-watch.mjs",
     "electron:dev": "npm run build && electron .",
-    "electron:build": "npm run build && electron-builder",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "coverage": "vitest run --coverage",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "lint:ci": "eslint . --max-warnings 123",
-    "duplication": "jscpd src --min-tokens 50 --threshold 6 --silent",
-    "audit:prod": "npm audit --omit=dev --audit-level=high",
-    "coverage:diff": "node scripts/diff-coverage.mjs"
+    "electron:build": "npm run build && electron-builder"
   },
   "dependencies": {
     "lucide-react": "^0.555.0",
@@ -35,27 +20,18 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@tailwindcss/postcss": "^4.1.17",
-    "@testing-library/jest-dom": "^7.0.1",
-    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
-    "@vitest/coverage-v8": "^5.1.0",
     "autoprefixer": "^10.4.22",
     "electron": "^39.8.5",
     "electron-builder": "^26.8.1",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
-    "eslint-plugin-sonarjs": "^4.2.2",
     "globals": "^16.5.0",
-    "jscpd": "^4.3.0",
-    "jsdom": "^31.0.1",
-    "madge": "^8.0.0",
     "postcss": "^8.5.6",
-    "prettier": "^3.10.1",
-    "vite": "npm:rolldown-vite@7.2.5",
-    "vitest": "^5.1.0"
+    "vite": "npm:rolldown-vite@7.2.5"
   },
   "overrides": {
     "vite": "npm:rolldown-vite@7.2.5"
@@ -74,9 +50,7 @@
       "target": [
         {
           "target": "portable",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ]
     },

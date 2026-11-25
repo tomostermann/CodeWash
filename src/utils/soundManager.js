@@ -3,19 +3,6 @@
  * Centralized sound management for the game including BGM shuffle, UI sounds, and mob sounds.
  */
 
-import { createAudioService } from '../services/audio';
-
-// Every sound goes through the audio adapter (src/services/audio.js).
-let audioService = createAudioService();
-
-/**
- * Replace the audio adapter (tests, or a muted mode).
- * @param {ReturnType<typeof createAudioService>} service
- */
-export const setAudioService = (service) => {
-    audioService = service;
-};
-
 // BGM tracks discovered from public/assets/sounds/bgm/
 const BGM_TRACKS = [
     'assets/sounds/bgm/calm1.wav',
@@ -38,9 +25,8 @@ const UI_SOUNDS = {
     successful_hit: 'assets/sounds/ui/successful_hit.wav'
 };
 
-// Mob name to folder name mapping (handles differences between display names and folder names).
-// Mobs with no sound folder of their own borrow the folder of a close mob (DEBT-G-06).
-export const MOB_FOLDER_MAP = {
+// Mob name to folder name mapping (handles differences between display names and folder names)
+const MOB_FOLDER_MAP = {
     // Hostile mobs
     'Zombie': 'zombie',
     'Creeper': 'creeper',
@@ -58,19 +44,16 @@ export const MOB_FOLDER_MAP = {
     'Evoker': 'evoker',
     'Guardian': 'guardian',
     'Magma Cube': 'magmacube',
-    'Witch': 'illusionist', // no witch folder: magic illager
-    'Bogged': 'skeleton', // swamp skeleton
-    'Parched': 'stray', // desert skeleton
-    'Breeze': 'vex', // small flying magic mob
+    'Witch': 'witch',
     // Boss mobs
     'Ender Dragon': 'enderdragon',
     'Wither': 'wither',
-    'Warden': 'zoglin', // no warden folder: deep growl
+    'Warden': 'warden',
     // Miniboss mobs
     'Elder Guardian': 'elderguardian',
     'Ravager': 'ravager',
     'Wither Skeleton': 'wither_skeleton',
-    'Creaking': 'irongolem', // no creaking folder: heavy, creaky
+    'Creaking': 'creaking',
     // Friendly mobs
     'Cat': 'cat',
     'Chicken': 'chicken',
@@ -95,18 +78,6 @@ export const MOB_FOLDER_MAP = {
     'Iron Golem': 'irongolem',
     'Wandering Trader': 'wandering_trader',
     'Strider': 'strider'
-};
-
-// Mobs that make no sound on purpose (DEBT-G-06): Herobrine is a legend, silence fits him.
-export const SILENT_MOBS = ['Herobrine'];
-
-// Folders that hold only one of hurt/death: play the other one instead (DEBT-G-06).
-const MOB_SOUND_FALLBACK = {
-    enderdragon: { death: 'hurt' },
-    magmacube: { death: 'hurt' },
-    slime: { death: 'hurt' },
-    phantom: { hurt: 'death' },
-    spider: { hurt: 'death' }
 };
 
 // Class for managing BGM playback with shuffle
@@ -144,7 +115,7 @@ class BGMManager {
     play() {
         if (!this.audio) {
             this.currentTrackIndex = this.getRandomTrack();
-            this.audio = audioService.createTrack(this.tracks[this.currentTrackIndex]);
+            this.audio = new Audio(this.tracks[this.currentTrackIndex]);
             this.audio.volume = this.volume;
             
             // When a track ends, play a new random track
@@ -153,7 +124,7 @@ class BGMManager {
             });
         }
         
-        audioService.resume(this.audio, this.tracks[this.currentTrackIndex]);
+        this.audio.play().catch(() => {});
         this.isPlaying = true;
     }
 
@@ -162,7 +133,7 @@ class BGMManager {
         if (this.audio) {
             this.audio.src = this.tracks[this.currentTrackIndex];
             this.audio.volume = this.volume; // Ensure volume is set for new track
-            audioService.resume(this.audio, this.tracks[this.currentTrackIndex]);
+            this.audio.play().catch(() => {});
         }
     }
 
@@ -208,7 +179,10 @@ export const getSfxVolume = () => sfxVolume;
 export const playUISound = (soundName) => {
     const path = UI_SOUNDS[soundName];
     if (!path) return;
-    audioService.play(path, sfxVolume);
+    
+    const audio = new Audio(path);
+    audio.volume = sfxVolume;
+    audio.play().catch(() => {});
 };
 
 /**
@@ -268,73 +242,46 @@ const getMobFolder = (mobName) => {
 };
 
 /**
- * Path of a mob sound, after folder mapping and missing-file fallback
+ * Play mob hurt sound
  * @param {string} mobName - Display name of the mob
- * @param {'hurt'|'death'|'say'} kind - Sound kind (files are named hurt.wav, death.wav, say.wav)
- * @returns {string|null} - Asset path, or null if the mob has no sound
  */
-export const getMobSoundPath = (mobName, kind) => {
+export const playMobHurt = (mobName) => {
     const folder = getMobFolder(mobName);
-    if (!folder) return null;
-    const file = MOB_SOUND_FALLBACK[folder]?.[kind] ?? kind;
-    return `assets/sounds/mob/${folder}/${file}.wav`;
-};
-
-const playMobSound = (mobName, kind) => {
-    const path = getMobSoundPath(mobName, kind);
-    if (path) audioService.play(path, sfxVolume);
-};
-
-/** Play mob hurt sound @param {string} mobName - Display name of the mob */
-export const playMobHurt = (mobName) => playMobSound(mobName, 'hurt');
-
-/** Play mob death sound @param {string} mobName - Display name of the mob */
-export const playMobDeath = (mobName) => playMobSound(mobName, 'death');
-
-/** Play mob say sound (for friendly mobs) @param {string} mobName - Display name of the mob */
-export const playMobSay = (mobName) => playMobSound(mobName, 'say');
-
-// ===== Mini-game sounds (moved from SkillCard, DEBT-G-11) =====
-
-// Axolotl color → note file, so each color always sounds the same in the Simon game.
-const AXOLOTL_NOTE_MAP = {
-    'Pink': 'c4',
-    'Cyan': 'd4',
-    'Gold': 'e4',
-    'Brown': 'f4',
-    'Blue': 'g4',
-    'Red': 'a4',
-    'Green': 'b4',
-    'Black': 'g5'
+    if (!folder) return;
+    
+    // Use standardized naming (all files renamed to hurt.wav)
+    const audio = new Audio(`assets/sounds/mob/${folder}/hurt.wav`);
+    audio.volume = sfxVolume;
+    audio.play().catch(() => {});
 };
 
 /**
- * Play the note of an axolotl color. Falls back to the click sound when the
- * color has no note or the note file cannot be played.
- * @param {string} color - Axolotl color (Pink, Cyan, ...)
+ * Play mob death sound
+ * @param {string} mobName - Display name of the mob
  */
-export const playAxolotlNote = (color) => {
-    const noteName = AXOLOTL_NOTE_MAP[color];
-    if (!noteName) {
-        playClick();
-        return;
-    }
-    audioService.play(`assets/sounds/axolotl/${noteName}.wav`, sfxVolume).then((played) => {
-        if (!played) playClick();
-    });
+export const playMobDeath = (mobName) => {
+    const folder = getMobFolder(mobName);
+    if (!folder) return;
+    
+    // Use standardized naming (all files renamed to death.wav)
+    const audio = new Audio(`assets/sounds/mob/${folder}/death.wav`);
+    audio.volume = sfxVolume;
+    audio.play().catch(() => {});
 };
 
 /**
- * Play the "pair found" / "sequence completed" sound.
- * Reuses the UI hit sound: the original match file never existed (DEBT-G-04).
+ * Play mob say sound (for friendly mobs)
+ * @param {string} mobName - Display name of the mob
  */
-export const playMatch = () => audioService.play(UI_SOUNDS.successful_hit, sfxVolume);
-
-/**
- * Play the "wrong answer" sound.
- * Reuses the UI fail sound: the original mismatch file never existed (DEBT-G-04).
- */
-export const playMismatch = () => audioService.play(UI_SOUNDS.fail, sfxVolume);
+export const playMobSay = (mobName) => {
+    const folder = getMobFolder(mobName);
+    if (!folder) return;
+    
+    // Use standardized naming (all files renamed to say.wav)
+    const audio = new Audio(`assets/sounds/mob/${folder}/say.wav`);
+    audio.volume = sfxVolume;
+    audio.play().catch(() => {});
+};
 
 // Export UI sound names for reference
 export const UI_SOUND_NAMES = Object.keys(UI_SOUNDS);

@@ -1,28 +1,26 @@
 import React from 'react';
 import { Trophy } from 'lucide-react';
-import { ACHIEVEMENTS, TIER_COLORS } from '../../constants/achievements';
-import { useI18n } from '../../i18n/i18nContext';
-import { getAchievementName, getTierName, getTierRank } from '../../utils/achievementUtils';
+import { ACHIEVEMENTS, TIER_COLORS, TIER_NAMES } from '../../constants/achievements';
 
 /**
  * AchievementToast Component
  * Displays a celebratory toast when an achievement is unlocked
  */
 const AchievementToast = ({ achievementId, tierIndex = null }) => {
-    const { t } = useI18n();
     const achievement = ACHIEVEMENTS[achievementId];
     
     if (!achievement) return null;
     
     // Determine display values
-    let displayName = getAchievementName(achievementId, t);
+    let displayName = achievement.name;
     let tierColor = null;
     let tierName = null;
     
     if (achievement.isTiered && tierIndex !== null && tierIndex >= 0) {
-        displayName = getTierName(achievementId, tierIndex, t);
+        const tier = achievement.tiers[tierIndex];
+        displayName = tier.tierName;
         tierColor = TIER_COLORS[tierIndex + 1];
-        tierName = getTierRank(tierIndex, t);
+        tierName = TIER_NAMES[tierIndex];
     }
     
     const Icon = achievement.icon;
@@ -55,14 +53,14 @@ const AchievementToast = ({ achievementId, tierIndex = null }) => {
                     {/* Text */}
                     <div className="text-left">
                         <h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1 uppercase tracking-wide">
-                            {t('menu.toast.unlocked')}
+                            ACHIEVEMENT UNLOCKED!
                         </h2>
                         <p className="text-white text-lg font-bold">
                             {displayName}
                         </p>
                         {tierName && (
                             <p className="text-stone-400 text-sm mt-1">
-                                {t('menu.toast.tier', { tier: tierName })}
+                                {tierName} Tier
                             </p>
                         )}
                     </div>

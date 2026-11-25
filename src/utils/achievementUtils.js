@@ -1,5 +1,4 @@
 import { ACHIEVEMENTS } from '../constants/achievements';
-import { translateEnglish } from '../i18n/locales.js';
 
 /**
  * Achievement Utilities
@@ -185,11 +184,10 @@ export const addUniqueToArray = (arr, value) => {
 /**
  * Record a login date (only once per day)
  * @param {array} loginDates - Array of date strings
- * @param {string} [today] - Today as YYYY-MM-DD; pass `clock.today()` (services/clock.js).
- *   The default reads the system date and is kept for older callers.
  * @returns {array} - Updated login dates
  */
-export const recordLoginDate = (loginDates, today = new Date().toISOString().split('T')[0]) => {
+export const recordLoginDate = (loginDates) => {
+    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
     if (!loginDates.includes(today)) {
         return [...loginDates, today];
     }
@@ -197,42 +195,23 @@ export const recordLoginDate = (loginDates, today = new Date().toISOString().spl
 };
 
 /**
- * Texts of an achievement, from the `achievements` namespace (ADR-0006).
- * `t` is the translator of `useI18n()`; English when left out (code outside React, tests).
- */
-export const getAchievementName = (achievementId, t = translateEnglish) =>
-    t(`achievements.${achievementId}.name`);
-
-export const getAchievementDescription = (achievementId, t = translateEnglish) =>
-    t(`achievements.${achievementId}.description`);
-
-/** Name of one tier of a tiered achievement, e.g. "Silver Ghost Buster". */
-export const getTierName = (achievementId, tierIndex, t = translateEnglish) =>
-    t(`achievements.${achievementId}.tiers.${ACHIEVEMENTS[achievementId].tiers[tierIndex].level}`);
-
-/** Rank shared by every tiered achievement: 0 → "Bronze", 7 → "Mythic". */
-export const getTierRank = (tierIndex, t = translateEnglish) =>
-    t(`achievements.tierNames.${tierIndex + 1}`);
-
-/**
  * Get achievement display name with tier
  * @param {string} achievementId - The achievement ID
  * @param {object} stats - Current player stats
  * @param {object} skills - Current player skills
- * @param {Function} [t] - translator, English by default
  * @returns {string} - Display name
  */
-export const getAchievementDisplayName = (achievementId, stats, skills, t = translateEnglish) => {
+export const getAchievementDisplayName = (achievementId, stats, skills) => {
     const achievement = ACHIEVEMENTS[achievementId];
     if (!achievement) return '';
     
     if (achievement.isTiered) {
         const tierIndex = getCurrentTier(achievementId, stats, skills);
         if (tierIndex >= 0) {
-            return getTierName(achievementId, tierIndex, t);
+            return achievement.tiers[tierIndex].tierName;
         }
-        return getAchievementName(achievementId, t); // Not yet at tier 1
+        return achievement.name; // Not yet at tier 1
     }
     
-    return getAchievementName(achievementId, t);
+    return achievement.name;
 };

@@ -1,4 +1,4 @@
-import { HOSTILE_MOBS, FRIENDLY_MOBS, CHEST_BLOCKS, SPECIAL_CHESTS, MINIBOSS_MOBS, BOSS_MOBS, READING_WORDS, FUNNY_LONG_WORDS, SPELLING_ITEMS, DIFFICULTY_CONTENT, BASE_ASSETS, WRITING_WORD_INDEX, WRITING_DIFFICULTY_POOLS, HOMOPHONES } from '../constants/gameData';
+import { HOSTILE_MOBS, FRIENDLY_MOBS, CHEST_BLOCKS, SPECIAL_CHESTS, MINIBOSS_MOBS, BOSS_MOBS, READING_WORDS, FUNNY_LONG_WORDS, SPELLING_ITEMS, DIFFICULTY_CONTENT, BASE_ASSETS, WRITING_WORD_INDEX, WRITING_DIFFICULTY_POOLS } from '../constants/gameData';
 
 export const getRandomMob = (exclude) => { 
     const pool = Object.keys(HOSTILE_MOBS).filter(m => m !== exclude); 
@@ -176,20 +176,6 @@ export const getReadingWord = (difficulty) => {
     const charLength = config.charLength || 3;
     const words = READING_WORDS[charLength] || READING_WORDS[3];
     return words[Math.floor(Math.random() * words.length)];
-};
-
-// Shorter transcripts are treated as noise, not as a wrong answer.
-export const MIN_SPOKEN_TEXT_LENGTH = 2;
-
-/**
- * Judge a spoken (already normalized) transcript against the reading answer.
- * Homophones count as correct ("SEA" for "SEE").
- * @returns {'correct' | 'wrong' | 'ignore'}
- */
-export const checkReadingAnswer = (spoken, answer) => {
-    if (!spoken || !answer) return 'ignore';
-    if (spoken === answer || HOMOPHONES[answer]?.includes(spoken)) return 'correct';
-    return spoken.length >= MIN_SPOKEN_TEXT_LENGTH ? 'wrong' : 'ignore';
 };
 
 // ===== Math Problem Generation =====
