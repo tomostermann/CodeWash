@@ -22,6 +22,8 @@ export const STORAGE_KEYS = Object.freeze({
     borderEffect: (profileId) => `borderEffect_p${profileId}`,
     /** Border color chosen by one profile (`#RRGGBB`). */
     borderColor: (profileId) => `borderColor_p${profileId}`,
+    /** Time of the last Phantom (milliseconds), shared by all profiles. */
+    PHANTOM_LAST_SPAWN: 'phantomEvent_lastSpawn_v1',
     /** Language chosen in the menu (`en`, `fr`…), shared by all profiles. */
     LANGUAGE: 'language_v1',
 });
