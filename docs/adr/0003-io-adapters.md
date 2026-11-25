@@ -43,6 +43,6 @@ Constraint: no behavior change. The 201 existing tests must pass without being e
 - `App.jsx` has no direct `localStorage`, `Date` or `Math.random` call left. `tests/unit/services/services-provider.test.jsx` renders `<App />` with a memory storage and a fake clock and checks that nothing reaches the real `localStorage`.
 - DEBT-P-19 is fixed: the login effect only calls `recordLoginDate` with the date from the clock; the duplicated « already recorded? » check is gone.
 - DEBT-P-12 is only started: key names are in one place, but the save is still parsed in four functions. The hooks split (`refactor/app-hooks`) will add a single load/save with a version field.
-- DEBT-G-12 (Jeu zone): `createRandom({ seed })` is ready for `gameUtils.js`; switching the game rules to it is Tom's call.
+- DEBT-G-12 (Jeu zone): the challenges (math, reading, writing) take the injected `random` since 25 Nov. The mobs and auras still call `Math.random`.
 - Still reading globals in the Plateforme zone: `window.location.reload` in the reset (not an adapter of the contract). In the Jeu zone: `PhantomEvent.jsx` (DEBT-G-15), `gameUtils.js`, `mobDisplayUtils.js`.
 - To undo: replace `useServices()` by direct calls; the save format did not change.

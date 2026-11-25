@@ -12,7 +12,9 @@
 //                      theme       active theme manifest (memory draws its card back from it)
 //                      speech      { spokenText, micStatus, isListening, onMicClick } (reading)
 //                    It knows nothing about levels, XP or achievements.
-//   createChallenge  (difficulty 1-7) => challenge object, synchronous
+//   createChallenge  (difficulty 1-7, random) => challenge object, synchronous. random is the
+//                    game's one ({ next }, src/services/random.js): draw from it, so that a
+//                    test gives the draws
 //   onFocus          optional, (difficulty) => void, called while the card is in front
 //   layout           optional, 'full': the panel takes the whole card, no mob nor HP bar
 import { cleaningGame } from './cleaning/game.js';

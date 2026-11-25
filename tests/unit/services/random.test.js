@@ -1,6 +1,12 @@
 // Tests unitaires de l'adapter hasard (src/services/random.js).
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createRandom, createSequenceRandom, mulberry32 } from '../../../src/services/random.js'
+import {
+  createRandom,
+  createSequenceRandom,
+  integerBetween,
+  mulberry32,
+  pickOne,
+} from '../../../src/services/random.js'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -47,6 +53,24 @@ describe('mulberry32', () => {
     // Si ces valeurs bougent, toutes les parties rejouées par graine changent : à ne pas casser.
     const next = mulberry32(42)
     expect([next(), next(), next()]).toMatchSnapshot()
+  })
+})
+
+describe('pickOne', () => {
+  it('couvre la liste du premier au dernier, un seul tirage à chaque fois', () => {
+    const random = createSequenceRandom([0, 0.5, 0.999])
+    expect([1, 2, 3].map(() => pickOne(['a', 'b', 'c'], random))).toEqual(['a', 'b', 'c'])
+  })
+
+  it('liste vide : undefined', () => {
+    expect(pickOne([], createSequenceRandom([0.5]))).toBeUndefined()
+  })
+})
+
+describe('integerBetween', () => {
+  it('bornes comprises, un seul tirage à chaque fois', () => {
+    const random = createSequenceRandom([0, 0.5, 0.999])
+    expect([1, 2, 3].map(() => integerBetween(1, 10, random))).toEqual([1, 6, 10])
   })
 })
 

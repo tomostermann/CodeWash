@@ -4,7 +4,7 @@
  * Code that draws a random value receives a `random` (through `useServices()` or a
  * parameter) and calls `random.next()`. With a seed, the sequence is the same on every
  * run, so a test (or a bug report) can replay exactly what the player saw.
- * The game rules in `gameUtils.js` can switch to it as well (DEBT-G-12, Jeu zone).
+ * The challenges of the mini-games draw from it (DEBT-G-12).
  */
 
 /**
@@ -33,6 +33,23 @@ export const createRandom = ({ seed } = {}) => ({
     // eslint-disable-next-line sonarjs/pseudo-random -- this adapter is the single place that wraps Math.random (ADR-0003)
     next: seed === undefined ? () => Math.random() : mulberry32(seed),
 });
+
+/**
+ * One item of a list, each with the same chance (one draw).
+ * @template T
+ * @param {T[]} list
+ * @param {{ next: () => number }} random
+ * @returns {T | undefined} undefined when the list is empty
+ */
+export const pickOne = (list, random) => list[Math.floor(random.next() * list.length)];
+
+/**
+ * A whole number from `min` to `max`, both included (one draw).
+ * @param {number} min
+ * @param {number} max
+ * @param {{ next: () => number }} random
+ */
+export const integerBetween = (min, max, random) => Math.floor(random.next() * (max - min + 1)) + min;
 
 /**
  * Random for tests: returns the given values in order, then starts again.
