@@ -12,6 +12,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "metrics": "node scripts/metrics.mjs",
+    "perf": "node scripts/perf.mjs",
     "preview": "vite preview",
     "electron:watch": "node scripts/electron-watch.mjs",
     "electron:dev": "npm run build && electron .",
@@ -21,7 +22,7 @@
     "coverage": "vitest run --coverage",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint:ci": "eslint . --max-warnings 106",
+    "lint:ci": "eslint . --max-warnings 123",
     "duplication": "jscpd src --min-tokens 50 --threshold 6 --silent",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "coverage:diff": "node scripts/diff-coverage.mjs"

@@ -39,7 +39,7 @@ export default defineConfig([
   },
   // Code nouveau (dossiers créés pendant le refactoring) et tests : SonarJS en erreur.
   {
-    files: ['src/{services,hooks,i18n,games,themes}/**/*.{js,jsx}', 'tests/**/*.{js,jsx}'],
+    files: ['src/{services,hooks,platform,i18n,games,themes}/**/*.{js,jsx}', 'tests/**/*.{js,jsx}'],
     extends: [sonarjs.configs.recommended],
   },
   // Règles SonarJS de pure forme, en conflit avec Prettier ou sans lien avec la dette : désactivées.

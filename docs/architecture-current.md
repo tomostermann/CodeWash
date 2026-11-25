@@ -2,7 +2,7 @@
 
 What the code looks like **now**, after the refactoring. The map of the code as it was received is [`architecture.md`](architecture.md) (tag `legacy-baseline`); keep it as the "before" picture. Update this file in the PR that changes the structure.
 
-Last update: 23 Nov 2026, `dev` at `24d1ba5` (metrics measured on `1db5015`).
+Last update: 23 Nov 2026, `dev` at `24d1ba5` (metrics measured on `1db5015`); startup section, 24 Nov.
 
 ## 1. Layers
 
@@ -15,11 +15,14 @@ graph TD
     Comp[components/<br/>SkillCard, drawers, modals]
   end
 
-  subgraph Hooks["src/hooks: platform state"]
+  subgraph Hooks["src/hooks: platform and interface state"]
     useProfiles
     usePersistence
     useAchievements
     useCarousel
+    useWasOpened
+    useStartup
+    useAutoClear
   end
 
   subgraph Domain["Rules (pure functions)"]
@@ -113,7 +116,34 @@ sequenceDiagram
   Note over App,UP: one render: the save effect writes profile 2's own data (DEBT-P-10 fixed)
 ```
 
-## 4. What is still in `App.jsx`
+## 4. Startup, step by step
+
+```mermaid
+sequenceDiagram
+  participant E as electron/main.cjs
+  participant H as index.html
+  participant M as main.jsx (4 kB)
+  participant G as start.jsx + App
+  E->>H: opens the window at once, in the color of the loading screen
+  H->>H: draws the loading screen, 0 %
+  H->>M: runs the entry point
+  M->>M: waits for one drawn frame
+  M->>G: loads React (5 %), then the game (40 %), one drawn frame after each
+  G->>G: draws the game behind the loading screen (95 %)
+  G->>G: waits for the fonts, the theme background and the images in the window (95 to 100 %)
+  G->>H: removes the loading screen
+```
+
+- The loading screen is in `index.html`, not in the bundle: it is there before any script. `src/services/loadingScreen.js` is the only code that touches it.
+- `src/main.jsx` imports neither React nor the game, or they would block the page before its first paint (checked by `tests/components/start.test.jsx`).
+- The percentage is made of finished steps, never of elapsed time. The weights of the steps come from measured durations (`src/services/startup.js`). The first drawing of the game is one block: the bar glides during it, the number does not move.
+- It is a progress by steps, not a forecast of the time left: on a slow processor the number stays at 40 % for most of the wait.
+- A missing file counts as finished, and once the game is drawn it opens after 8 s at worst (`src/hooks/useStartup.js`). Code that cannot be loaded, or a crash of the first drawing, shows a message in both languages (`fail` in `loadingScreen.js`). Code that never finishes loading is not covered.
+- The Electron window is shown at once, not at `ready-to-show`. Measured on 24 Nov (6 launches each, same session, processor slowed down 4 times, reports not kept): shown at once, window 325 ms and first paint 404 ms; `ready-to-show`, window 396 ms and first paint 376 ms. The player gets a sign about 70 ms earlier, and a window that never appears is not possible.
+- The game is `inert` while it is covered: no keyboard focus, no screen reader.
+- What the page shows is read once, after the first drawing: an image added later is not waited for.
+
+## 5. What is still in `App.jsx`
 
 | Part | Lines (approx.) | Plan |
 |---|---|---|
@@ -121,7 +151,7 @@ sequenceDiagram
 | Voice listener (uses the `speech` service) | ~100 | moves with `useBattle` |
 | Layout: drawers, modals, carousel markup | ~500 | stays: this is composition |
 
-## 5. Numbers
+## 6. Numbers
 
 From `npm run metrics` (`docs/metrics/`):
 

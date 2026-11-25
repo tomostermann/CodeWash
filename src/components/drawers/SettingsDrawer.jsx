@@ -3,9 +3,11 @@ import { Users, Music, Trash2, AlertTriangle } from 'lucide-react';
 import ProfileCard from '../profile/ProfileCard';
 import LanguagePicker from '../ui/LanguagePicker';
 import { useI18n } from '../../i18n/i18nContext';
+import { useWasOpened } from '../../hooks/useWasOpened';
 
 const SettingsDrawer = ({ isOpen, onReset, bgmVol, setBgmVol, sfxVol, setSfxVol, currentProfile, onSwitchProfile, profileNames, onRenameProfile, getProfileStats, parentStatus, onParentVerified, currentSkills }) => {
     const { t } = useI18n();
+    const showImages = useWasOpened(isOpen);
     return (
     <div 
         className={`fixed h-full w-[85%] md:w-[60%] bg-[#0f172a]/95 backdrop-blur-xl z-50 border-r-4 border-slate-700 shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
@@ -34,6 +36,7 @@ const SettingsDrawer = ({ isOpen, onReset, bgmVol, setBgmVol, sfxVol, setSfxVol,
                                     onRename={onRenameProfile} 
                                     isParent={parentStatus && parentStatus[id]} 
                                     onParentVerified={onParentVerified} 
+                                    showImages={showImages} 
                                 />
                             ))}
                         </div>

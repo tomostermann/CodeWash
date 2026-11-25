@@ -18,8 +18,8 @@ Constraints:
 ## Decision
 
 1. **Static analysis: ESLint + `eslint-plugin-sonarjs`**, run by `npm run lint:ci`.
-   - Legacy code (`src/`): SonarJS findings are warnings, capped at their current count with `--max-warnings 149`.
-   - New code (`src/services`, `src/hooks`, `src/i18n`, `src/games`, `src/themes`) and tests: SonarJS findings are errors.
+   - Legacy code (`src/`): SonarJS findings are warnings, capped at their current count with `--max-warnings` (149 at the time of the decision, lowered since: see the README).
+   - New code (`src/services`, `src/hooks`, `src/i18n`, `src/games`, `src/themes`, and `src/platform` since 24 Nov) and tests: SonarJS findings are errors.
    - Two style-only rules are disabled because they conflict with Prettier: `arrow-function-convention`, `file-header`.
 2. **Coverage, whole project: ratchet thresholds** in `vitest.config.js`, set to the measured level rounded down (23 / 23 / 16 / 17 %). They only go up.
 3. **Coverage, new code:** 80 % per folder created by the refactoring (`vitest.config.js`), and a **diff coverage** check on pull requests (`scripts/diff-coverage.mjs`): 100 % of the executable lines of a new file in `src/`, 80 % of the executable lines touched in an existing file.

@@ -26,11 +26,15 @@ afterEach(() => {
 })
 
 describe('langues livrées', () => {
+  // arrayContaining : une langue ajoutée (un dossier de plus) ne casse pas ce test,
+  // voir docs/add-a-language.md.
   it('anglais et français, chacun nommé dans sa propre langue', () => {
-    expect(LANGUAGES).toEqual([
-      { code: 'en', name: 'English' },
-      { code: 'fr', name: 'Français' },
-    ])
+    expect(LANGUAGES).toEqual(
+      expect.arrayContaining([
+        { code: 'en', name: 'English' },
+        { code: 'fr', name: 'Français' },
+      ]),
+    )
   })
 })
 
@@ -39,7 +43,9 @@ describe('LanguagePicker', () => {
     render(inLanguage(<LanguagePicker />))
     const group = screen.getByRole('group', { name: 'Language' })
     const buttons = within(group).getAllByRole('button')
-    expect(buttons.map((button) => button.textContent)).toEqual(['English', 'Français'])
+    expect(buttons.map((button) => button.textContent)).toEqual(
+      LANGUAGES.map((language) => language.name),
+    )
     expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Français' })).toHaveAttribute('lang', 'fr')
   })

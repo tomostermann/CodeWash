@@ -83,7 +83,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-10 | Switching profile overwrites the new profile's stats and cosmetics | bug | high | high | 9 | P1 | S | #39 | fixed |
 | DEBT-P-11 | `App.jsx` holds all the state and the battle logic | maintainability | high | high | 9 | P1 | L | #40 | open |
 | DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | #41 | fixed |
-| DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | open |
+| DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | fixed |
 | DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | open |
 | DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | open |
 | DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | open |
@@ -98,6 +98,10 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-25 | Difficulty 2 unlocks before the level 20 boss is beaten | bug | low | high | 3 | P2 | S | #53 | tested |
 | DEBT-P-26 | Parental check is a quiz any child can pass | security | medium | medium | 4 | P2 | M | #54 | tested |
 | DEBT-P-27 | Boss toast shows the boss level, not the level reached | bug | low | high | 3 | P2 | S | #55 | tested |
+| DEBT-P-28 | Dragging a card cancels itself when released on the card | bug | medium | high | 6 | P1 | S | none | fixed |
+| DEBT-P-29 | Every gesture of the menu draws the closed drawers again | performance | low | high | 3 | P2 | S | none | fixed |
+| DEBT-P-30 | The glow of the auras is drawn again at every frame | performance | medium | high | 6 | P1 | S | none | fixed |
+| DEBT-P-31 | Closed drawers keep their animations running | performance | low | high | 3 | P2 | S | none | open |
 
 ## Risk matrix
 
@@ -106,8 +110,8 @@ Impact (rows) × likelihood (columns). Top right = treat first.
 | Impact ↓ / Likelihood → | low | medium | high |
 |---|---|---|---|
 | **high** | | G-03, P-08 | **G-01, G-05, G-09, P-10, P-11** |
-| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, G-19, P-04, P-07, P-12, P-18 |
-| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27 |
+| **medium** | P-02 | G-10, G-16, G-17, P-09, P-22, P-26 | G-02, G-04, G-07, G-08, G-12, G-13, G-19, P-04, P-07, P-12, P-18, P-28, P-30 |
+| **low** | G-14, G-15, P-06, P-15, P-17 | G-11, G-18, P-03, P-05, P-13, P-20, P-23, P-24 | G-06, P-01, P-14, P-16, P-19, P-21, P-25, P-27, P-29, P-31 |
 
 Reading it:
 
@@ -179,6 +183,23 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 | DEBT-P-12, P-19, G-12 | [ADR-0003](adr/0003-io-adapters.md): clock, random and storage injected through `ServicesProvider` |
 | DEBT-P-10, P-11, P-12 | [ADR-0005](adr/0005-split-app-into-hooks.md): platform hooks out of `App.jsx`, save format kept (version field, same key) |
 | DEBT-G-13 (themes) | [ADR-0007](adr/0007-theme-manifests.md): one manifest per theme in `src/themes/`, checked when the game loads |
+| DEBT-P-28, P-29 | [ADR-0008](adr/0008-performance-budget.md): performance budget, checked by `npm run perf` |
+
+## Performance: before and after
+
+Received version (`legacy-baseline`) against `dev` (`d06006d`, 24 Nov), `npm run perf`: 9 launches each in turn, one Mac, processor slowed down 4 times, network on. Report: [`perf-latest.md`](metrics/perf-latest.md).
+
+| Metric | Received | Today | Verdict |
+|---|---:|---:|---|
+| First contentful paint (ms) | 764 | 384 | better |
+| Blank window (ms) | 463 | 80 | better |
+| Menu ready (ms) | 764 | 709 | not conclusive |
+| Files loaded at startup (MB) | 2.6 | 2.2 | better (15.6 in between, after #75) |
+| Requests to the Internet | 4 | 1 | better |
+| Images in the page | 199 | 8 | better |
+| Slow frames, carousel moving (%) | 2 | 2.8 | not conclusive |
+
+Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](metrics/perf-aura-glow.md), DEBT-P-30), time spent by React per gesture ([`menu-renders.md`](metrics/menu-renders.md), DEBT-P-29), drag released on a card 0/5 → 5/5 (DEBT-P-28), opening of the drawers ([`drawers-opening.md`](metrics/drawers-opening.md)). Not measured: Windows, load of the graphics card.
 
 ## Zone Jeu (Tom)
 
@@ -654,8 +675,9 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 - **Impact**: Loot box and achievement toast timers keep running after unmount or a new toast: a toast can disappear too early.
 - **Evidence**: Read the two `useEffect`: no cleanup function.
 - **Plan**: Return `clearTimeout` from the effects; test with fake timers.
+- **Fix**: 24 Nov, branch `fix/menu-timers`. One hook, `useAutoClear`, for the loot box and the achievement toast: the timer is cleared when the value changes or the component goes away. Test first: « un second toast reste affiché toute sa durée » failed before (the first timer removed the second toast). The other effects of the Plateforme zone were read: the fullscreen listener and `PhantomEvent` already clean up. Left: timers started by a click or a hit in `App.jsx` and the 200 ms click timer of `PhantomEvent` (they are not in effects, neither component unmounts) and the timers of `SkillCard` (Game zone).
 - **Issue**: #42
-- **Status**: open
+- **Status**: fixed
 
 ### DEBT-P-14: Volumes are not saved between launches
 - **Where**: `src/App.jsx:269-270`
@@ -852,6 +874,65 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 - **Plan**: Pass the new level, or reword the toast to « Boss defeated! » (with i18n), then flip the test.
 - **Issue**: #55
 - **Status**: tested
+
+### DEBT-P-28: Dragging a card cancels itself when released on the card
+- **Where**: `src/hooks/useCarousel.js` (`moveDrag`, `clickCard`)
+- **Category**: bug
+- **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
+- **Effort**: S
+- **Impact**: Drag the centre card by 140 px and release: the carousel moves one card, then the browser sends a `click` to the card just dragged, now a side card, and `clickCard` moves it back. The menu seems to ignore the gesture. Part of what makes it feel sluggish.
+- **Evidence**: 24 Nov, in Electron with real mouse events, 3 tries out of 3, on `legacy-baseline` and on `dev`: released on the card, the centre card never changes; after a 600 ms pause or released outside the card, it does.
+- **Plan**: In the Improve performance mission (menu): ignore the click that ends a drag, with a test first.
+- **Fix**: 24 Nov, branch `fix/carousel-drag`. `useCarousel` remembers that a drag moved the carousel and ignores the click that ends it; the next press forgets it. Tests first: 4 failed before the fix (`useCarousel.test.js`, `carouselDrag.test.jsx`). Electron, real mouse events, 24 Nov, centre card changed, `dev` → fix, same counts at full speed and slowed down 4 times: dragged left and released on the card 0/5 → 5/5, dragged right 0/5 → 5/5. Released outside the card, plain clicks and a click right after a drag: 5/5 on both. With a 600 ms pause: 5/5 on both, except one try of the fix at full speed (4/5), cause not found, not seen again in 50 more tries of the fix (25/25 on `dev`). Not covered: a drag that starts and ends on the fight button of the card may still press it (as before), and touch screens were not tested.
+- **Issue**: none
+- **Status**: fixed
+
+### DEBT-P-29: Every gesture of the menu draws the closed drawers again
+- **Where**: `src/components/drawers/MenuDrawer.jsx`, `CosmeticsDrawer.jsx`, `src/components/ui/GlobalStyles.jsx`
+- **Category**: performance
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: `App.jsx` holds all the state (DEBT-P-11), so each step of the carousel drew the three closed drawers and the 1,200-line style sheet again: more than half of the render time.
+- **Evidence**: React profiler in Electron, [`docs/metrics/menu-renders.md`](metrics/menu-renders.md).
+- **Plan**: `React.memo` where the profile justifies it, not everywhere.
+- **Fix**: 24 Nov, branch `perf/menu-renders`. `React.memo` on the three components whose props were already stable: 5 clicks 84 → 38 ms, 1 drag 14 → 7 ms. Test first: `menuRenders.test.jsx` (2 failed before). Left: `SettingsDrawer` (from 7 ms gained to 2 ms lost per series of gestures, for changes in the save hook) and the 7 skill cards (Game zone).
+- **Issue**: none
+- **Status**: fixed
+
+### DEBT-P-30: The glow of the auras is drawn again at every frame
+- **Where**: `src/components/ui/GlobalStyles.jsx`, `aura-*-cycle` keyframes on `.mob-with-aura-container::before`
+- **Category**: performance
+- **Severity**: medium
+- **Likelihood**: high
+- **Risk**: 6 (medium × high)
+- **Priority**: P1
+- **Effort**: S
+- **Impact**: the keyframes change `box-shadow` (up to 165 px of blur, on an element that also turns). The compositor cannot animate it, so each aura is painted again at every frame, menu at rest, received version included. The frame counter does not see it: 120 FPS on the Mac.
+- **Evidence**: A/B in the same launch, 4 launches, full speed, median: processor used to draw 103 → 46 % of a core and 1,355 → 31 ms of drawing in 5 s when only the rotation is kept. One-off probe, not kept.
+- **Plan**: fade two still shadows with `opacity`, which the compositor can animate. Re-measure with `npm run perf`.
+- **Fix**: 24 Nov, branch `perf/aura-glow`. First shadow still, second one faded over it with `opacity` (lava, gradient, nature); plasma and frost lose a cycle that their `clip-path` almost hid. Look, frozen at four moments, mob hidden ([before / after](metrics/aura-glow.jpg)): average gap 0 to 3.2 out of 255 for the three, 0.32 for frost, 0.08 for plasma, 0 for the auras that did not change. Fewer colors in between: accepted. Probe, 6 launches: processor used to draw 95 → 46.5 % of a core, lower in each launch. Test first: `auraAnimations.test.jsx` (8 of 9 failed before). `npm run perf`, 9 launches: 111 → 49 %, better, the ranges do not overlap. Report: [`perf-aura-glow`](metrics/perf-aura-glow.md). Not measured: memory of the second glow on the graphics card. Left: the `.aura-*` classes and their keyframes, that nothing uses (DEBT-P-16).
+- **Issue**: none
+- **Status**: fixed
+
+### DEBT-P-31: Closed drawers keep their animations running
+- **Where**: `src/components/drawers/CosmeticsDrawer.jsx` (13 animated borders), `SettingsDrawer.jsx` (profile cards: heart, 3 scrolling rows)
+- **Category**: performance
+- **Severity**: low
+- **Likelihood**: high
+- **Risk**: 3 (low × high)
+- **Priority**: P2
+- **Effort**: S
+- **Impact**: a closed drawer is only moved off-screen; its animations run all the time and are painted at each frame.
+- **Evidence**: `document.getAnimations()`, menu at rest. Same probe as P-30, auras already still: main thread 541 → 347 ms in 5 s, no painting left (605 → 0) when they are paused.
+- **Plan**: stop them while the drawer is closed.
+- **Issue**: none
+- **Status**: open
 
 ### Triage done (16 Nov)
 
