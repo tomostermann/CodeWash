@@ -81,7 +81,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-08 | Vulnerable Electron and build tooling | security | high | medium | 6 | P1 | M | #37 | open |
 | DEBT-P-09 | Merge on red CI is not technically blocked | tooling | medium | medium | 4 | P2 | S | #38 | accepted |
 | DEBT-P-10 | Switching profile overwrites the new profile's stats and cosmetics | bug | high | high | 9 | P1 | S | #39 | fixed |
-| DEBT-P-11 | `App.jsx` holds all the state and the battle logic | maintainability | high | high | 9 | P1 | L | #40 | open |
+| DEBT-P-11 | `App.jsx` holds all the state and the battle logic | maintainability | high | high | 9 | P1 | L | #40 | fixed |
 | DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | #41 | fixed |
 | DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | fixed |
 | DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | open |
@@ -646,7 +646,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Plan**: Characterization tests first (done for persistence), then extract hooks: profiles, persistence, achievements, carousel (Imran), battle (`useBattle`, Tom).
 - **Progress**: 20 Nov, profiles extracted to `src/hooks/useProfiles.js` (current profile, names, parental check and their save), tested alone with `renderHook`. Then `useCarousel` and `useAchievements` (branch `refactor/app-hooks-2`), each frozen first by characterization tests through `<App />` (`carousel-toast.test.jsx`). Measured with `npm run metrics` on 20 Nov, before (`a974cbf`) → after this branch: `App.jsx` 1,445 → 1,362 lines, `App` function 1,119 → 1,053 lines, `useState` calls 28 → 24, average complexity 2.69 → 2.70 (flat: the small extracted handlers were simple). Since the 16 Nov baseline: `App.jsx` 1,493 → 1,362. Then `usePersistence` (branch `refactor/use-persistence`): skills, theme, stats and cosmetics with their load and save, and `loadProfile` for the switch. The backward-compatibility block of `loadSkills` (cognitive complexity 33) became a rule table, `fillMissingFields`, tested per skill. `App.jsx` 1,362 → 1,187 lines, lint warnings 144 → 138. Remaining: the battle logic (`handleSuccessHit`, 268 lines), which is Tom's `useBattle`.
 - **Issue**: #40
-- **Status**: open
+- **Status**: fixed on 25 Nov with `useBattle` (Tom). The battle left `App.jsx`: the rules (hit, miss, death, XP split, level ups, bosses, badges, stats) are pure functions in `src/games/battle/rules.js`, tested without React (`tests/unit/battleRules.test.js`); `src/hooks/useBattle.js` keeps the battle state (fighting card, challenge, hearts, damage numbers, boss heal, death and level-restored messages) and plays the sounds (`tests/unit/hooks/useBattle.test.jsx`). `handleSuccessHit` (268 lines) is gone: `App.jsx` 1,164 → 753 lines, `useState` calls 19 → 11, lint warnings 123 → 95. The characterization tests through `<App />` did not change. Left in `App.jsx`: the microphone listener (it calls `answer` from an old render, so the hook keeps the hearts in an updater) and the menus' open/closed state.
 
 ### DEBT-P-12: Same save key parsed in 4 places, no schema version
 - **Where**: `src/App.jsx:56-200` (`loadSkills`, `loadTheme`, `loadStats`, `getProfileStats`)
