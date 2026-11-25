@@ -1,9 +1,10 @@
-# ADR-002: Speech recognition goes through one adapter
+# ADR-0004: Speech recognition goes through one adapter
 
 - **Status**: accepted (adapter done; App.jsx switch proposed to Imran)
 - **Date**: 2026-11-16
 - **Zone**: Jeu (Tom), with one change in App.jsx (Plateforme, Imran)
 - **Debt**: DEBT-G-03
+- **Number**: written as « ADR-002 », the same number as the audio ADR; renamed on 25 Nov, the decision did not change
 
 ## Context
 
