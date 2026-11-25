@@ -63,9 +63,10 @@ export default mergeConfig(
           //    fonctions 93,73 %, branches 88,34 %.
           //    25/11, traces de console retirées : lignes 95,25 %.
           //    25/11, hasard injecté (DEBT-G-12) : instructions 95,01 %, branches 89,13 %.
+          //    25/11, PhantomEvent testé (DEBT-G-15) : fonctions 94,13 %.
           lines: 95,
           statements: 95,
-          functions: 93,
+          functions: 94,
           branches: 89,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.

@@ -66,7 +66,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-12 | Randomness cannot be controlled in game rules | testability | medium | high | 6 | P1 | M | #17 | open |
 | DEBT-G-13 | `gameData.jsx` mixes content, assets and config | maintainability | medium | high | 6 | P1 | M | #18 | open |
 | DEBT-G-14 | Dead code in the Jeu zone | dead code | low | low | 1 | P3 | S | #19 | open |
-| DEBT-G-15 | `PhantomEvent` reads clock and storage directly | testability | low | low | 1 | P3 | S | #20 | open |
+| DEBT-G-15 | `PhantomEvent` reads clock and storage directly | testability | low | low | 1 | P3 | S | #20 | fixed |
 | DEBT-G-16 | Origin and license of game assets undocumented | legal | medium | medium | 4 | P2 | M | #21 | open |
 | DEBT-G-17 | Math subtraction can ask for a negative answer | bug | medium | medium | 4 | P2 | S | | tested |
 | DEBT-G-18 | Reading list "8 letters" holds a 9-letter word and a phrase | bug | low | medium | 2 | P3 | S | | tested |
@@ -362,7 +362,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: `docs/metrics/baseline.md`, side effects table. The damage/HP/XP formulas (`gameUtils.js:93-165`) are already pure and testable as is.
 - **Plan**: test the pure formulas now; pass a `random` function (default `Math.random`) to the generators, using the random adapter from Imran's task "Adapters horloge, aléatoire".
 - **Issue**: #17
-- **Progress**: 25 Nov, branch `refactor/challenge-random`. The challenges are drawn from the injected `random`: `useBattle` → `createChallenge(difficulty, random)` → `generateMathProblem`, `getReadingWord`, `getWordForDifficulty`. The place of the damage numbers is drawn before the React updater, so the order of the draws no longer depends on React. Same draws as the received code with the same seed (`tests/unit/gameUtils.random.test.js`). `Math.random` in `gameUtils.js` 23 → 6. Then, branch `refactor/mob-random`: the mobs and auras too (`resolveHit`, `fillMissingFields`, `usePersistence`, `getMobForSkill`), same draws with the same seed (`tests/unit/mobs.random.test.jsx`), 6 → 1 (the one left is in `getItemsForLength`, dead code, G-14). Left: `PhantomEvent` (G-15), music. Known limit: the mobs of a hit are still drawn inside a React updater (`useBattle`), which strict mode runs twice in development.
+- **Progress**: 25 Nov, branch `refactor/challenge-random`. The challenges are drawn from the injected `random`: `useBattle` → `createChallenge(difficulty, random)` → `generateMathProblem`, `getReadingWord`, `getWordForDifficulty`. The place of the damage numbers is drawn before the React updater, so the order of the draws no longer depends on React. Same draws as the received code with the same seed (`tests/unit/gameUtils.random.test.js`). `Math.random` in `gameUtils.js` 23 → 6. Then, branch `refactor/mob-random`: the mobs and auras too (`resolveHit`, `fillMissingFields`, `usePersistence`, `getMobForSkill`), same draws with the same seed (`tests/unit/mobs.random.test.jsx`), 6 → 1 (the one left is in `getItemsForLength`, dead code, G-14). `PhantomEvent` done with G-15: loading the game and one Reading battle give the same result with the same seed (`tests/unit/services/services-provider.test.jsx`). Left: music; Trivia, whose deck makes its own `random` without a seed (`src/games/trivia/index.js`). Known limits: the mobs of a hit are still drawn inside a React updater (`useBattle`), which strict mode runs twice in development; timers (`setTimeout`) are not injected, so a Phantom that flies takes draws at a real moment and shifts the next ones.
 - **Status**: open
 
 #### DEBT-G-13: `gameData.jsx` mixes content, assets and config
@@ -405,7 +405,7 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: `Date.now()` ×2, `localStorage` ×2, `Math.random()` ×3.
 - **Plan**: use the clock, storage and random adapters once Imran's task lands.
 - **Issue**: #20
-- **Status**: open
+- **Status**: fixed (25 Nov, branch `refactor/phantom-services`): storage, clock and random come from `useServices()`, the key is in `STORAGE_KEYS`. 10 scenarios (`tests/components/phantomEvent.test.jsx`) pass on the received code with the globals, and on the new code with the injected services.
 
 ### Weight and risk
 
