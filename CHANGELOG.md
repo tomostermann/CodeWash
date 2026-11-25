@@ -47,6 +47,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 
 ### Game rules
 - The challenges (math, reading, writing) are drawn from the injected `random`, no longer from `Math.random` (DEBT-G-12): a test gives the draws. Same draws as before with the same seed. `Math.random` in `gameUtils.js` 23 → 6, lint ratchet 93 → 76.
+- The mobs and auras (new profile, old save, next mob, card) are drawn from the injected `random` too (DEBT-G-12). Same draws as before with the same seed. `Math.random` in `gameUtils.js` 6 → 1 (dead code). Ratchets: lint 76 → 69, coverage 95 / 95 / 93 / 89.
 
 ### Quality gates
 - Unused `.aura-*` styles deleted from `GlobalStyles.jsx`; no rule in use changes (DEBT-P-16).

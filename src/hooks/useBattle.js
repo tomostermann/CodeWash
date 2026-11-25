@@ -29,7 +29,7 @@ const findSkill = (skillId) => SKILL_DATA.find((skill) => skill.id === skillId);
  * @param {Function} options.setSkills
  * @param {Function} options.setStats
  * @param {Function} options.checkAchievements - (prevStats, newStats, prevSkills, newSkills) => void
- * @param {{ next: () => number }} options.random - Draws the challenges, places the damage numbers
+ * @param {{ next: () => number }} options.random - Draws the challenges and the mobs, places the damage numbers
  * @param {(lootBox: object) => void} options.showLoot - Shows a badge won by beating a boss
  * @param {(challengeType: string) => void} [options.onNewChallenge] - After each new challenge
  */
@@ -116,7 +116,7 @@ export const useBattle = ({ skills, setSkills, setStats, checkAchievements, rand
         if (skillConfig.id !== 'memory') showDamage(skillId, skill, previewHit(skill, skillConfig.id));
 
         setSkills((prev) => {
-            const result = resolveHit(prev[skillId], skillConfig.id);
+            const result = resolveHit(prev[skillId], skillConfig.id, random);
             const nextSkills = { ...prev, [skillId]: result.skill };
             if (result.defeated) {
                 updateStats((stats) => statsAfterDefeat(stats, result.encounterType, prev[skillId]), prev, nextSkills);

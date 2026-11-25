@@ -1,25 +1,23 @@
 import { HOSTILE_MOBS, FRIENDLY_MOBS, CHEST_BLOCKS, SPECIAL_CHESTS, MINIBOSS_MOBS, BOSS_MOBS, READING_WORDS, FUNNY_LONG_WORDS, SPELLING_ITEMS, DIFFICULTY_CONTENT, BASE_ASSETS, WRITING_WORD_INDEX, WRITING_DIFFICULTY_POOLS, HOMOPHONES } from '../constants/gameData';
 import { createRandom, integerBetween, pickOne } from '../services/random.js';
 
-export const getRandomMob = (exclude) => { 
+// random: { next } from services/random.js; the hooks pass the game's one
+export const getRandomMob = (exclude, random = createRandom()) => { 
     const pool = Object.keys(HOSTILE_MOBS).filter(m => m !== exclude); 
-    return pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : 'Zombie';
+    return pickOne(pool, random) ?? 'Zombie';
 };
 
 // Get a random friendly mob key for the Memory skill
-export const getRandomFriendlyMob = () => {
-    const friendlyMobKeys = Object.keys(FRIENDLY_MOBS);
-    return friendlyMobKeys.length > 0 ? friendlyMobKeys[Math.floor(Math.random() * friendlyMobKeys.length)] : 'Allay';
+export const getRandomFriendlyMob = (random = createRandom()) => {
+    return pickOne(Object.keys(FRIENDLY_MOBS), random) ?? 'Allay';
 };
 
-export const getRandomMiniboss = () => {
-    const minibossKeys = Object.keys(MINIBOSS_MOBS);
-    return minibossKeys.length > 0 ? minibossKeys[Math.floor(Math.random() * minibossKeys.length)] : 'Wither Skeleton';
+export const getRandomMiniboss = (random = createRandom()) => {
+    return pickOne(Object.keys(MINIBOSS_MOBS), random) ?? 'Wither Skeleton';
 };
 
-export const getRandomBoss = () => {
-    const bossKeys = Object.keys(BOSS_MOBS);
-    return bossKeys.length > 0 ? bossKeys[Math.floor(Math.random() * bossKeys.length)] : 'Wither';
+export const getRandomBoss = (random = createRandom()) => {
+    return pickOne(Object.keys(BOSS_MOBS), random) ?? 'Wither';
 };
 
 // Determines encounter type based on level cycle pattern
@@ -31,7 +29,7 @@ export const getEncounterType = (level) => {
     return 'hostile';
 };
 
-export const getMobForSkill = (skillConfig, userSkill) => {
+export const getMobForSkill = (skillConfig, userSkill, random = createRandom()) => {
     // Cleaning skill is exempt from miniboss cycles - uses original logic
     if (skillConfig.id === 'cleaning') {
             if (userSkill.level % 20 === 0) return 'Ender Chest';
@@ -41,7 +39,7 @@ export const getMobForSkill = (skillConfig, userSkill) => {
     }
     // Memory skill: Return stored memoryMob to prevent random changes on re-render
     if (skillConfig.id === 'memory') {
-        return userSkill.memoryMob || getRandomFriendlyMob();
+        return userSkill.memoryMob || getRandomFriendlyMob(random);
     }
     
     // Determine encounter type based on level cycle
@@ -49,12 +47,12 @@ export const getMobForSkill = (skillConfig, userSkill) => {
     
     if (encounterType === 'boss') {
         // Return stored boss to prevent random changes on re-render
-        return userSkill.currentBoss || getRandomBoss();
+        return userSkill.currentBoss || getRandomBoss(random);
     }
     
     if (encounterType === 'miniboss') {
         // Return stored miniboss to prevent random changes on re-render
-        return userSkill.currentMiniboss || getRandomMiniboss();
+        return userSkill.currentMiniboss || getRandomMiniboss(random);
     }
     
     // Combat skills (reading, math, writing, patterns) at hostile mob levels:
@@ -67,14 +65,14 @@ export const getMobForSkill = (skillConfig, userSkill) => {
     };
     
     if (skillConfig.id in combatSkillMobs) {
-        return combatSkillMobs[skillConfig.id] || getRandomMob(null);
+        return combatSkillMobs[skillConfig.id] || getRandomMob(null, random);
     }
     
     // Fallback for any other skills
     // Normal hostile mob
     const hostileMobKeys = Object.keys(HOSTILE_MOBS);
     const currentMobIsValid = userSkill.currentMob && hostileMobKeys.includes(userSkill.currentMob);
-    return currentMobIsValid ? userSkill.currentMob : (hostileMobKeys.length > 0 ? hostileMobKeys[Math.floor(Math.random() * hostileMobKeys.length)] : 'Zombie');
+    return currentMobIsValid ? userSkill.currentMob : getRandomMob(null, random);
 };
 
 // ===== RPG Progression Utility Functions =====
