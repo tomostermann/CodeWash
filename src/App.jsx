@@ -662,7 +662,7 @@ const App = () => {
                         >
                             <SkillCard 
                                 config={item} data={skills[item.id]} themeData={currentThemeData} isCenter={item.offset === 0} isBattling={item.offset === 0 && battlingSkillId === item.id}
-                                mobName={getMobForSkill(item, skills[item.id])} 
+                                mobName={getMobForSkill(item, skills[item.id], random)} 
                                 mobAura={getAuraForSkill(item, skills[item.id])}
                                 challenge={challengeData} isListening={isListening} spokenText={spokenText} micStatus={micStatus} damageNumbers={damageNumbers.filter(d => d.skillId === item.id)}
                                 onStartBattle={() => startBattle(item.id)} onEndBattle={endBattle}

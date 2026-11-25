@@ -23,20 +23,20 @@ import { getRandomAura } from '../utils/mobDisplayUtils.js';
  * `only`: the skills that have the field; `except`: the skills that do not.
  */
 const LATE_FIELDS = [
-    { field: 'memoryMob', only: ['memory'], make: () => getRandomFriendlyMob() },
-    { field: 'patternMob', only: ['patterns'], make: () => getRandomMob(null) },
-    { field: 'readingMob', only: ['reading'], make: () => getRandomMob(null) },
-    { field: 'mathMob', only: ['math'], make: () => getRandomMob(null) },
-    { field: 'writingMob', only: ['writing'], make: () => getRandomMob(null) },
-    { field: 'readingMobAura', only: ['reading'], make: () => getRandomAura() },
-    { field: 'mathMobAura', only: ['math'], make: () => getRandomAura() },
-    { field: 'writingMobAura', only: ['writing'], make: () => getRandomAura() },
-    { field: 'patternMobAura', only: ['patterns'], make: () => getRandomAura() },
+    { field: 'memoryMob', only: ['memory'], make: (random) => getRandomFriendlyMob(random) },
+    { field: 'patternMob', only: ['patterns'], make: (random) => getRandomMob(null, random) },
+    { field: 'readingMob', only: ['reading'], make: (random) => getRandomMob(null, random) },
+    { field: 'mathMob', only: ['math'], make: (random) => getRandomMob(null, random) },
+    { field: 'writingMob', only: ['writing'], make: (random) => getRandomMob(null, random) },
+    { field: 'readingMobAura', only: ['reading'], make: (random) => getRandomAura(random) },
+    { field: 'mathMobAura', only: ['math'], make: (random) => getRandomAura(random) },
+    { field: 'writingMobAura', only: ['writing'], make: (random) => getRandomAura(random) },
+    { field: 'patternMobAura', only: ['patterns'], make: (random) => getRandomAura(random) },
     // Only skills that use encounter types (not cleaning or memory).
-    { field: 'currentMiniboss', except: ['cleaning', 'memory'], make: () => getRandomMiniboss() },
-    { field: 'currentBoss', except: ['cleaning', 'memory'], make: () => getRandomBoss() },
-    { field: 'currentMinibossAura', except: ['cleaning', 'memory'], make: () => getRandomAura() },
-    { field: 'currentBossAura', except: ['cleaning', 'memory'], make: () => getRandomAura() },
+    { field: 'currentMiniboss', except: ['cleaning', 'memory'], make: (random) => getRandomMiniboss(random) },
+    { field: 'currentBoss', except: ['cleaning', 'memory'], make: (random) => getRandomBoss(random) },
+    { field: 'currentMinibossAura', except: ['cleaning', 'memory'], make: (random) => getRandomAura(random) },
+    { field: 'currentBossAura', except: ['cleaning', 'memory'], make: (random) => getRandomAura(random) },
 ];
 
 const appliesTo = (rule, key) =>
@@ -46,8 +46,9 @@ const appliesTo = (rule, key) =>
  * Backward compatibility: complete one skill read from an old save, in place.
  * @param {string} key skill id
  * @param {object} skill saved values merged over the defaults
+ * @param {{ next: () => number }} [random] draws the missing mobs and auras
  */
-export const fillMissingFields = (key, skill) => {
+export const fillMissingFields = (key, skill, random) => {
     if (typeof skill.difficulty !== 'number') skill.difficulty = 1;
     if (!Array.isArray(skill.earnedBadges)) skill.earnedBadges = [];
     if (typeof skill.mobHealth !== 'number') {
@@ -58,7 +59,7 @@ export const fillMissingFields = (key, skill) => {
     if (typeof skill.lostLevel !== 'boolean') skill.lostLevel = false;
     if (skill.recoveryDifficulty === undefined) skill.recoveryDifficulty = null;
     for (const rule of LATE_FIELDS) {
-        if (appliesTo(rule, key) && !skill[rule.field]) skill[rule.field] = rule.make();
+        if (appliesTo(rule, key) && !skill[rule.field]) skill[rule.field] = rule.make(random);
     }
     return skill;
 };
@@ -67,7 +68,7 @@ export const fillMissingFields = (key, skill) => {
  * @param {number} currentProfile id of the open profile (from useProfiles)
  */
 export const usePersistence = (currentProfile) => {
-    const { storage, clock } = useServices();
+    const { storage, clock, random } = useServices();
 
     const loadSkills = (profileId) => {
         const initial = {};
@@ -78,27 +79,27 @@ export const usePersistence = (currentProfile) => {
             initial[skill.id] = { 
                 level: 1, 
                 xp: 0, 
-                currentMob: getRandomMob(null),
+                currentMob: getRandomMob(null, random),
                 difficulty: initialDifficulty,  // Per-skill difficulty (1-7)
                 earnedBadges: [], // Array of earned badge tier numbers (1-7)
                 mobHealth: calculateMobHealth(initialDifficulty), // Mob's current HP
                 mobMaxHealth: calculateMobHealth(initialDifficulty), // Mob's max HP
                 lostLevel: false, // True if player died and lost a level
                 recoveryDifficulty: null, // Difficulty to suggest for recovery
-                memoryMob: skill.id === 'memory' ? getRandomFriendlyMob() : null, // Stable mob for Memory card display
-                patternMob: skill.id === 'patterns' ? getRandomMob(null) : null, // Stable hostile mob for Patterns card display
-                currentMiniboss: getRandomMiniboss(), // Stable miniboss for miniboss encounters
-                currentBoss: getRandomBoss(), // Stable boss for boss encounters
-                readingMob: skill.id === 'reading' ? getRandomMob(null) : null, // Stable mob for Reading card display
-                mathMob: skill.id === 'math' ? getRandomMob(null) : null, // Stable mob for Math card display
-                writingMob: skill.id === 'writing' ? getRandomMob(null) : null, // Stable mob for Writing card display
+                memoryMob: skill.id === 'memory' ? getRandomFriendlyMob(random) : null, // Stable mob for Memory card display
+                patternMob: skill.id === 'patterns' ? getRandomMob(null, random) : null, // Stable hostile mob for Patterns card display
+                currentMiniboss: getRandomMiniboss(random), // Stable miniboss for miniboss encounters
+                currentBoss: getRandomBoss(random), // Stable boss for boss encounters
+                readingMob: skill.id === 'reading' ? getRandomMob(null, random) : null, // Stable mob for Reading card display
+                mathMob: skill.id === 'math' ? getRandomMob(null, random) : null, // Stable mob for Math card display
+                writingMob: skill.id === 'writing' ? getRandomMob(null, random) : null, // Stable mob for Writing card display
                 // Auras for each mob type
-                readingMobAura: skill.id === 'reading' ? getRandomAura() : null,
-                mathMobAura: skill.id === 'math' ? getRandomAura() : null,
-                writingMobAura: skill.id === 'writing' ? getRandomAura() : null,
-                patternMobAura: skill.id === 'patterns' ? getRandomAura() : null,
-                currentMinibossAura: getRandomAura(), // Aura for miniboss encounters
-                currentBossAura: getRandomAura() // Aura for boss encounters
+                readingMobAura: skill.id === 'reading' ? getRandomAura(random) : null,
+                mathMobAura: skill.id === 'math' ? getRandomAura(random) : null,
+                writingMobAura: skill.id === 'writing' ? getRandomAura(random) : null,
+                patternMobAura: skill.id === 'patterns' ? getRandomAura(random) : null,
+                currentMinibossAura: getRandomAura(random), // Aura for miniboss encounters
+                currentBossAura: getRandomAura(random) // Aura for boss encounters
             }; 
         });
         const save = readProfileSave(storage, profileId);
@@ -109,7 +110,7 @@ export const usePersistence = (currentProfile) => {
                     // Merge first, then complete in place, as before: if completing throws,
                     // the saved values already merged are kept (checked against the old code).
                     initial[key] = { ...initial[key], ...data[key] };
-                    fillMissingFields(key, initial[key]);
+                    fillMissingFields(key, initial[key], random);
                 }); 
                 return initial; 
             } 
