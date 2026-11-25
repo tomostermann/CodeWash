@@ -147,8 +147,8 @@ sequenceDiagram
 
 | Part | Lines (approx.) | Plan |
 |---|---|---|
-| Battle logic: `handleSuccessHit`, `startBattle`, `endBattle`, phantom event | ~400 | `useBattle` (Game zone, Tom), DEBT-P-11 / G-items |
-| Voice listener (uses the `speech` service) | ~100 | moves with `useBattle` |
+| Battle wiring: `startBattle` / `endBattle` add the click sound, the music and the microphone around `useBattle`; phantom event | ~40 | stays. The battle rules moved out on 25 Nov: `src/games/battle/rules.js` (pure) and `src/hooks/useBattle.js` (state, sounds), DEBT-P-11 fixed |
+| Voice listener (uses the `speech` service) | ~100 | stays for now: it answers through `useBattle`'s `answer` |
 | Layout: drawers, modals, carousel markup | ~500 | stays: this is composition |
 
 ## 6. Numbers

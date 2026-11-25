@@ -57,10 +57,12 @@ export default mergeConfig(
           //    branches 82,37 %.
           //    24/11, écran de chargement : lignes 90,69 %, instructions 90,14 %, fonctions 88,22 %,
           //    branches 82,79 %.
-          lines: 90,
-          statements: 90,
-          functions: 88,
-          branches: 82,
+          //    25/11, combat sorti d'App.jsx (useBattle) : lignes 93,77 %, instructions 93,29 %,
+          //    fonctions 91,77 %, branches 86,19 %.
+          lines: 93,
+          statements: 93,
+          functions: 91,
+          branches: 86,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/platform/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
