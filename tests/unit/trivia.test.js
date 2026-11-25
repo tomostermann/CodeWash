@@ -11,7 +11,7 @@ import {
   toApiDifficulty,
   toChallenge,
 } from '../../src/games/trivia/triviaDeck.js'
-import { createSequenceRandom } from '../../src/services/random.js'
+import { createRandom, createSequenceRandom } from '../../src/services/random.js'
 import { KID_CATEGORIES, TriviaError } from '../../src/services/trivia.js'
 
 const question = (n, difficulty = 'easy') => ({
@@ -166,6 +166,18 @@ describe('createTriviaDeck', () => {
     expect(deck.next(7).question).toBe('API question 1?')
   })
 
+  it('hasard donné à next : mêmes questions qu’avec le hasard du paquet, sans Math.random (DEBT-G-12)', () => {
+    const spy = vi.spyOn(Math, 'random')
+    const options = { service: offlineApi(), warn: () => {} }
+    const withDeckRandom = createTriviaDeck({ ...options, random: createRandom({ seed: 2028 }) })
+    const deck = createTriviaDeck(options)
+    const gameRandom = createRandom({ seed: 2028 })
+    for (const difficulty of [1, 1, 4, 7, 7, 2])
+      expect(deck.next(difficulty, gameRandom)).toEqual(withDeckRandom.next(difficulty))
+    expect(spy).not.toHaveBeenCalled()
+    spy.mockRestore()
+  })
+
   it('valeurs par défaut : vraie API, questions locales, console.warn (fetch remplacé, rien ne sort)', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('offline'))
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -184,8 +196,9 @@ describe('point d’entrée du jeu', () => {
   it('getTriviaChallenge passe par le paquet installé', () => {
     const deck = { next: vi.fn(() => ({ type: 'trivia' })) }
     setTriviaDeck(deck)
-    expect(getTriviaChallenge(4)).toEqual({ type: 'trivia' })
-    expect(deck.next).toHaveBeenCalledWith(4)
+    const gameRandom = random()
+    expect(getTriviaChallenge(4, gameRandom)).toEqual({ type: 'trivia' })
+    expect(deck.next).toHaveBeenCalledExactlyOnceWith(4, gameRandom)
   })
 
   it('crée un seul paquet à la première demande', () => {
