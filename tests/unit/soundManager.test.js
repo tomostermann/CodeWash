@@ -16,9 +16,10 @@ import {
   playAxolotlNote,
   playMatch,
   playMismatch,
-  getBGMManager,
+  createBGMManager,
   UI_SOUND_NAMES,
 } from '../../src/utils/soundManager.js'
+import { createRandom } from '../../src/services/random.js'
 import { BASE_ASSETS } from '../../src/constants/gameData.jsx'
 
 let played
@@ -157,8 +158,7 @@ describe('sons des mini-jeux', () => {
 
 describe('musique de fond', () => {
   it('crée une seule piste, au volume BGM, et la relance par l’adapter', () => {
-    const bgm = getBGMManager()
-    expect(getBGMManager()).toBe(bgm)
+    const bgm = createBGMManager()
     bgm.setVolume(0.2)
     bgm.play()
     expect(fakeService.createTrack).toHaveBeenCalledOnce()
@@ -172,8 +172,51 @@ describe('musique de fond', () => {
     expect(bgm.isPlaying).toBe(false)
   })
 
+  // Suite relevée sur le code d'avant l'injection, Math.random remplacé par la même graine.
+  it('graine donnée : même suite de pistes, sans toucher à Math.random (DEBT-G-12)', () => {
+    const spy = vi.spyOn(Math, 'random')
+    const bgm = createBGMManager({ random: createRandom({ seed: 2028 }) })
+    bgm.play()
+    const heard = [fakeService.createTrack.mock.calls[0][0]]
+    for (let i = 0; i < 7; i++) {
+      bgm.playNextTrack()
+      heard.push(bgm.audio.src)
+    }
+    expect(heard.map((src) => src.split('/').at(-1))).toEqual([
+      'calm1.wav',
+      'piano3.wav',
+      'calm2.wav',
+      'calm3.wav',
+      'calm2.wav',
+      'piano3.wav',
+      'calm1.wav',
+      'calm2.wav',
+    ])
+    expect(spy).not.toHaveBeenCalled()
+    spy.mockRestore()
+  })
+
+  it('deux lecteurs ne partagent rien (avant : une seule instance globale)', () => {
+    const [first, second] = [createBGMManager(), createBGMManager()]
+    first.setVolume(0.1)
+    first.play()
+    expect(second.volume).toBe(0.3)
+    expect(second.isPlaying).toBe(false)
+    expect(second.audio).toBeNull()
+  })
+
+  it('une seule piste : tirée une fois, puis rejouée sans tirage', () => {
+    const random = { next: vi.fn(() => 0) }
+    const bgm = createBGMManager({ random })
+    bgm.tracks = ['seule.wav']
+    bgm.play()
+    bgm.playNextTrack()
+    expect(bgm.audio.src).toBe('seule.wav')
+    expect(random.next).toHaveBeenCalledOnce()
+  })
+
   it('piste suivante : toujours différente de la précédente', () => {
-    const bgm = getBGMManager()
+    const bgm = createBGMManager()
     for (let i = 0; i < 20; i++) {
       const before = bgm.currentTrackIndex
       bgm.playNextTrack()

@@ -9,7 +9,6 @@ import { createFakeClock } from '../../../src/services/clock.js'
 import { createRandom, createSequenceRandom } from '../../../src/services/random.js'
 import { createServices, useServices } from '../../../src/services/servicesContext.js'
 import { createMemoryStorage } from '../../../src/services/storage.js'
-import { getBGMManager } from '../../../src/utils/soundManager.js'
 
 afterEach(() => {
   cleanup()
@@ -139,8 +138,6 @@ describe('<App /> avec des services injectés', () => {
 
   it('même graine : même chargement et même combat de lecture, sans aucun appel à Math.random (DEBT-G-12, G-15)', () => {
     const draws = vi.spyOn(Math, 'random')
-    // La musique tire encore ses morceaux dans Math.random : coupée ici, prochaine étape de G-12.
-    vi.spyOn(getBGMManager(), 'play').mockImplementation(() => {})
     const play = () => {
       // Une carte au monstre inconnu : App.jsx en tire un à l'affichage.
       const storage = createMemoryStorage({
