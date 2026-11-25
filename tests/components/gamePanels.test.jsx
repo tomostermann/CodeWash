@@ -166,6 +166,24 @@ describe('lecture', () => {
     expect(screen.getByText('Listening...')).toBeInTheDocument()
     expect(container.querySelector('.animate-pulse')).toBeInTheDocument()
   })
+
+  it.each([
+    ['denied', 'Mic permission denied'],
+    ['unavailable', 'Mic not available'],
+    ['off', 'Mic Off'],
+    ['listening', 'Listening...'],
+  ])('état du micro « %s » : affiché, jamais pris pour un mauvais mot', (micStatus, text) => {
+    const challenge = { question: 'SEE', answer: 'SEE' }
+    const { container } = render(
+      <ReadingPanel
+        challenge={challenge}
+        onAnswer={vi.fn()}
+        speech={{ spokenText: '', micStatus }}
+      />,
+    )
+    expect(screen.getByText(text)).not.toHaveClass('text-red-400')
+    expect(container.querySelector('.text-red-400')).toBeNull()
+  })
 })
 
 describe('rangement', () => {

@@ -46,7 +46,6 @@ const PARENT_PRIVILEGE_BADGES = [1, 2, 3, 4, 5, 6, 7, 8];
 
 // Voice recognition constants
 const MIN_SPOKEN_TEXT_LENGTH = 2;
-const MIC_OFF_TEXT = "Mic Off";
 
 // Loot box message duration (ms)
 const LOOT_BOX_DURATION = 4000;
@@ -71,6 +70,7 @@ const App = () => {
     const [isBugReportOpen, setIsBugReportOpen] = useState(false);
     const [isListening, setIsListening] = useState(false);
     const [spokenText, setSpokenText] = useState("");
+    const [micStatus, setMicStatus] = useState('off'); // off | listening | denied | unavailable
     // The battle itself (state, hits, misses, deaths) lives in useBattle (task 20)
     const {
         battlingSkillId, challengeData, playerHealth, damageNumbers, bossHealing, showDeathOverlay, showLevelRestored,
@@ -310,6 +310,12 @@ const App = () => {
         window.location.reload();
     };
 
+    // The state of the microphone is not a word: kept apart from what was heard, it replaces it.
+    const showMicStatus = (status) => {
+        setMicStatus(status);
+        setSpokenText('');
+    };
+
     // Helper function to stop and cleanup speech recognition
     // recognitionRef holds the handle returned by speech.listen(): { stop }.
     const stopVoiceRecognition = () => {
@@ -318,7 +324,7 @@ const App = () => {
             recognitionRef.current = null;
         }
         setIsListening(false);
-        setSpokenText(MIC_OFF_TEXT);
+        showMicStatus('off');
     };
 
     const startVoiceListener = (targetId) => {
@@ -335,7 +341,7 @@ const App = () => {
         recognitionRef.current = speech.listen({
             onStart: () => {
                 setIsListening(true);
-                setSpokenText("Listening...");
+                showMicStatus('listening');
             },
             onEnd: () => {
                 setIsListening(false);
@@ -352,14 +358,14 @@ const App = () => {
                         }
                     }, 100);
                 } else {
-                    setSpokenText(MIC_OFF_TEXT);
+                    showMicStatus('off');
                 }
             },
             onError: (code, kind) => {
                 if (code === 'no-speech') return; // A silence: listening goes on
                 console.error('[Speech Recognition] Error:', code, kind);
                 if (code === 'not-allowed') {
-                    setSpokenText("Mic permission denied");
+                    showMicStatus('denied');
                     setIsListening(false);
                 }
             },
@@ -384,7 +390,7 @@ const App = () => {
     const toggleMicListener = (targetId) => {
         if (!speech.isAvailable()) {
             console.warn('[Mic Toggle] Web Speech API not available');
-            setSpokenText("Mic not available");
+            showMicStatus('unavailable');
             return;
         }
         
@@ -658,7 +664,7 @@ const App = () => {
                                 config={item} data={skills[item.id]} themeData={currentThemeData} isCenter={item.offset === 0} isBattling={item.offset === 0 && battlingSkillId === item.id}
                                 mobName={getMobForSkill(item, skills[item.id])} 
                                 mobAura={getAuraForSkill(item, skills[item.id])}
-                                challenge={challengeData} isListening={isListening} spokenText={spokenText} damageNumbers={damageNumbers.filter(d => d.skillId === item.id)}
+                                challenge={challengeData} isListening={isListening} spokenText={spokenText} micStatus={micStatus} damageNumbers={damageNumbers.filter(d => d.skillId === item.id)}
                                 onStartBattle={() => startBattle(item.id)} onEndBattle={endBattle}
                                 onMathSubmit={(val) => handleSuccessHit(item.id, val)} onMicClick={() => toggleMicListener(item.id)}
                                 difficulty={skills[item.id].difficulty || 1} 

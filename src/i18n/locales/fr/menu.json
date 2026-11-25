@@ -99,5 +99,13 @@
     "wrong": "Mauvaise réponse. Réessaie !",
     "submit": "Valider",
     "answer": "DISQUETTE"
+  },
+  "mic": {
+    "off": "Micro coupé",
+    "listening": "J'écoute…",
+    "denied": "Micro refusé",
+    "unavailable": "Micro indisponible",
+    "tap": "Touche pour parler",
+    "skip": "Passer / Valider à la main"
   }
 }

@@ -79,6 +79,7 @@ export default defineConfig([
       'src/components/profile/*.jsx',
       'src/components/ui/*.jsx',
       'src/components/PhantomEvent.jsx',
+      'src/games/reading/*.jsx',
     ],
     rules: {
       'no-restricted-syntax': [

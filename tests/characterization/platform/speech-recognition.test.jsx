@@ -130,6 +130,8 @@ describe('erreurs et arrêt', () => {
     startReadingBattle()
     act(() => last().onerror({ error: 'not-allowed' }))
     expect(screen.getByText('Mic permission denied')).toBeInTheDocument()
+    // Ce message n'est pas un mot lu : pas de rouge « mauvaise réponse ».
+    expect(screen.getByText('Mic permission denied')).not.toHaveClass('text-red-400')
   })
 
   // Relu le 20/11 : le redémarrage automatique de onend lit `battlingSkillId` dans la

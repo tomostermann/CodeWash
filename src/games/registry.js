@@ -10,7 +10,7 @@
 //                                  miss; onAnswer('WIN', damage) for games that set their damage
 //                      difficulty  1-7, for games whose board depends on it (memory, patterns)
 //                      theme       active theme manifest (memory draws its card back from it)
-//                      speech      { spokenText, isListening, onMicClick } (reading)
+//                      speech      { spokenText, micStatus, isListening, onMicClick } (reading)
 //                    It knows nothing about levels, XP or achievements.
 //   createChallenge  (difficulty 1-7) => challenge object, synchronous
 //   onFocus          optional, (difficulty) => void, called while the card is in front
