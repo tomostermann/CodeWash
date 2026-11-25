@@ -1,0 +1,118 @@
+{
+  "tierNames": {
+    "1": "Bronze",
+    "2": "Silver",
+    "3": "Gold",
+    "4": "Platinum",
+    "5": "Emerald",
+    "6": "Diamond",
+    "7": "Legendary",
+    "8": "Mythic"
+  },
+  "phantom_hunter": {
+    "name": "Ghost Buster",
+    "description": "Catch Phantoms",
+    "tiers": {
+      "5": "Bronze Ghost Buster",
+      "10": "Silver Ghost Buster",
+      "15": "Gold Ghost Buster",
+      "20": "Platinum Ghost Buster",
+      "25": "Emerald Ghost Buster",
+      "50": "Diamond Ghost Buster",
+      "75": "Legendary Ghost Buster",
+      "100": "Mythic Ghost Buster"
+    }
+  },
+  "combined_levels": {
+    "name": "Power Overwhelming",
+    "description": "Reach high combined levels",
+    "tiers": {
+      "100": "Bronze Power",
+      "200": "Silver Power",
+      "300": "Gold Power",
+      "400": "Platinum Power",
+      "500": "Emerald Power",
+      "600": "Diamond Power",
+      "700": "Legendary Power",
+      "800": "Mythic Power"
+    }
+  },
+  "skill_mastery": {
+    "name": "Jack of All Trades",
+    "description": "Level all skills evenly",
+    "tiers": {
+      "20": "Bronze Apprentice",
+      "40": "Silver Journeyman",
+      "60": "Gold Adept",
+      "80": "Platinum Expert",
+      "100": "Emerald Master",
+      "120": "Diamond Grandmaster",
+      "140": "Legendary Sage",
+      "160": "Mythic Transcendent"
+    }
+  },
+  "first_steps": {
+    "name": "First Steps",
+    "description": "Defeat your first enemy"
+  },
+  "level_up": {
+    "name": "Level Up!",
+    "description": "Reach Level 2 in any skill"
+  },
+  "fashion_forward": {
+    "name": "Fashion Forward",
+    "description": "Change your theme for the first time"
+  },
+  "framed": {
+    "name": "Framed!",
+    "description": "Change your border effect for the first time"
+  },
+  "ouch": {
+    "name": "Ouch!",
+    "description": "Die for the first time"
+  },
+  "dragon_slayer": {
+    "name": "Dragon Slayer",
+    "description": "Defeat your first boss"
+  },
+  "mini_menace": {
+    "name": "Mini Menace",
+    "description": "Defeat your first mini-boss"
+  },
+  "mini_master": {
+    "name": "Mini Master",
+    "description": "Defeat all mini-bosses at least once"
+  },
+  "world_ender": {
+    "name": "World Ender",
+    "description": "Defeat all bosses at least once"
+  },
+  "monster_manual": {
+    "name": "Monster Manual",
+    "description": "Defeat all regular mobs at least once"
+  },
+  "perfectionist": {
+    "name": "Perfectionist",
+    "description": "Complete a memory game without any mismatches"
+  },
+  "speed_demon": {
+    "name": "Speed Demon",
+    "description": "Complete 10 battles in a single session"
+  },
+  "dedicated": {
+    "name": "Dedicated",
+    "description": "Play on 3 different days"
+  },
+  "high_roller": {
+    "name": "High Roller",
+    "description": "Reach difficulty 7 on any skill"
+  },
+  "badge_collector": {
+    "name": "Badge Collector",
+    "description": "Earn your first badge (any tier)"
+  },
+  "full_set": {
+    "name": "Full Set",
+    "description": "Earn all 8 badge tiers on a single skill"
+  }
+}

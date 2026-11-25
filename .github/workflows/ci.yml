@@ -1,0 +1,86 @@
+# CI : l'arbitre de chaque PR. Rien ne se merge sur rouge.
+# Lance build, lint, format, tests et couverture sur chaque PR vers dev ou main,
+# et sur chaque push sur ces branches.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+# Une nouvelle poussée sur la même PR annule le run précédent : on ne paie que le dernier.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build, lint, format, tests
+    # Les runners hébergés par GitHub sont désactivés sur l'organisation Epitech :
+    # la CI tourne sur les runners self-hosted fournis par Epitech (crédits de l'école).
+    # Voir la section « CI runners » du README.
+    runs-on: self-hosted
+    # Un run normal prend ~1 min : au-delà de 10 min, le runner est bloqué, autant échouer vite.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Historique complet : la couverture du diff compare la PR à sa branche de base.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          # Le binaire Electron (~100 Mo) ne sert pas aux tests ni au build web.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      # Quality gates : chaque étape ci-dessous fait échouer la CI (voir README « Quality gates »).
+      - name: Lint + static analysis (ESLint + SonarJS, warnings ratchet)
+        run: npm run lint:ci
+
+      - name: Duplication (jscpd, max 6 %)
+        run: npm run duplication
+
+      - name: Dependency audit (shipped dependencies, high and critical)
+        run: npm run audit:prod
+
+      - name: Format (Prettier)
+        run: npm run format:check
+
+      - name: Tests + coverage (thresholds in vitest.config.js)
+        run: npm run coverage
+
+      # Sujet : 100 % des lignes d'un fichier nouveau, 80 % des lignes modifiées (PR seulement).
+      - name: Diff coverage (new files 100 %, modified lines 80 %)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/diff-coverage.mjs "origin/$BASE_REF"
+
+      - name: Build (Vite)
+        run: npm run build
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node -e "const t=require('./coverage/coverage-summary.json').total;console.log('| Metric | % |\n|---|---:|');for(const k of ['lines','statements','functions','branches'])console.log('| '+k+' | '+t[k].pct+' |')" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: ignore

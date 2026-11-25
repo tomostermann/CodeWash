@@ -17,22 +17,30 @@ import PhantomEvent from './components/PhantomEvent';
 import AchievementToast from './components/ui/AchievementToast';
 
 // Utils & Constants
-import { getRandomMob, getRandomFriendlyMob, getRandomMiniboss, getRandomBoss, getMobForSkill, getEncounterType, generateMathProblem, getReadingWord, getWordForDifficulty, calculateDamage, calculateMobHealth, calculateXPReward, calculateXPToLevel } from './utils/gameUtils';
+import { getRandomMob, getRandomFriendlyMob, getRandomMiniboss, getRandomBoss, getMobForSkill, getEncounterType, calculateDamage, calculateMobHealth, calculateXPReward, calculateXPToLevel } from './utils/gameUtils';
 import { getRandomAura } from './utils/mobDisplayUtils';
+import { getGame } from './games/registry';
 import { 
     BASE_ASSETS, THEME_CONFIG, SKILL_DATA, 
-    HOMOPHONES, DIFFICULTY_CONTENT, HOSTILE_MOBS, BOSS_MOBS, MINIBOSS_MOBS
+    HOMOPHONES, HOSTILE_MOBS
 } from './constants/gameData';
 import { 
     getBGMManager, setSfxVolume, 
     playActionCardLeft, playActionCardRight, playClick, 
     playDeath, playFail, playLevelUp, playNotification, playSuccessfulHit,
-    playMobHurt, playMobDeath, playAchievement
+    playMobHurt, playMobDeath
 } from './utils/soundManager';
 import { 
-    getDefaultStats, getNewlyUnlockedAchievements, getNewTierAchievements,
-    addUniqueToArray, isAchievementUnlocked
+    addUniqueToArray, recordLoginDate
 } from './utils/achievementUtils';
+import { useServices } from './services/servicesContext';
+import { useI18n } from './i18n/i18nContext';
+import { STORAGE_KEYS } from './services/config';
+import { DEFAULT_PARENT_STATUS, defaultProfileName, defaultProfileNames, useProfiles } from './hooks/useProfiles';
+import { useCarousel } from './hooks/useCarousel';
+import { useAchievements } from './hooks/useAchievements';
+import { useAutoClear } from './hooks/useAutoClear';
+import { usePersistence } from './hooks/usePersistence';
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -46,203 +54,23 @@ const MIC_OFF_TEXT = "Mic Off";
 // Boss healing animation duration (ms)
 const BOSS_HEALING_ANIMATION_DURATION = 600;
 
+// Loot box message duration (ms)
+const LOOT_BOX_DURATION = 4000;
+
 const App = () => {
-    const [currentProfile, setCurrentProfile] = useState(() => localStorage.getItem('currentProfile_v1') ? parseInt(localStorage.getItem('currentProfile_v1')) : 1);
-    const [profileNames, setProfileNames] = useState(() => localStorage.getItem('heroProfileNames_v1') ? JSON.parse(localStorage.getItem('heroProfileNames_v1')) : { 1: "Player 1", 2: "Player 2", 3: "Player 3" });
-    const [parentStatus, setParentStatus] = useState(() => localStorage.getItem('heroParentStatus_v1') ? JSON.parse(localStorage.getItem('heroParentStatus_v1')) : { 1: false, 2: false, 3: false });
+    const { storage, clock, random, speech } = useServices();
+    const { t } = useI18n();
+    const {
+        currentProfile, setCurrentProfile, profileNames, renameProfile, parentStatus, setParentVerified,
+    } = useProfiles();
     const [playerHealth, setPlayerHealth] = useState(10);
     
-    const getStorageKey = (profileId) => `heroSkills_v23_p${profileId}`;
-    const loadSkills = (profileId) => {
-        const initial = {};
-        // Initialize each skill with level, xp, currentMob, difficulty (1-7), earnedBadges array,
-        // mobHealth for HP-based combat, and death/recovery state
-        SKILL_DATA.forEach(skill => { 
-            const initialDifficulty = 1;
-            initial[skill.id] = { 
-                level: 1, 
-                xp: 0, 
-                currentMob: getRandomMob(null),
-                difficulty: initialDifficulty,  // Per-skill difficulty (1-7)
-                earnedBadges: [], // Array of earned badge tier numbers (1-7)
-                mobHealth: calculateMobHealth(initialDifficulty), // Mob's current HP
-                mobMaxHealth: calculateMobHealth(initialDifficulty), // Mob's max HP
-                lostLevel: false, // True if player died and lost a level
-                recoveryDifficulty: null, // Difficulty to suggest for recovery
-                memoryMob: skill.id === 'memory' ? getRandomFriendlyMob() : null, // Stable mob for Memory card display
-                patternMob: skill.id === 'patterns' ? getRandomMob(null) : null, // Stable hostile mob for Patterns card display
-                currentMiniboss: getRandomMiniboss(), // Stable miniboss for miniboss encounters
-                currentBoss: getRandomBoss(), // Stable boss for boss encounters
-                readingMob: skill.id === 'reading' ? getRandomMob(null) : null, // Stable mob for Reading card display
-                mathMob: skill.id === 'math' ? getRandomMob(null) : null, // Stable mob for Math card display
-                writingMob: skill.id === 'writing' ? getRandomMob(null) : null, // Stable mob for Writing card display
-                // Auras for each mob type
-                readingMobAura: skill.id === 'reading' ? getRandomAura() : null,
-                mathMobAura: skill.id === 'math' ? getRandomAura() : null,
-                writingMobAura: skill.id === 'writing' ? getRandomAura() : null,
-                patternMobAura: skill.id === 'patterns' ? getRandomAura() : null,
-                currentMinibossAura: getRandomAura(), // Aura for miniboss encounters
-                currentBossAura: getRandomAura() // Aura for boss encounters
-            }; 
-        });
-        let saved = localStorage.getItem(getStorageKey(profileId));
-        if (!saved && profileId === 1) saved = localStorage.getItem('heroSkills_v23');
-        try { 
-            if (saved) { 
-                const parsed = JSON.parse(saved); 
-                const data = parsed.skills || parsed; 
-                Object.keys(data).forEach(key => { 
-                    initial[key] = { ...initial[key], ...data[key] };
-                    // Ensure difficulty exists (backward compatibility)
-                    if (typeof initial[key].difficulty !== 'number') {
-                        initial[key].difficulty = 1;
-                    }
-                    // Ensure earnedBadges array exists (backward compatibility)
-                    if (!Array.isArray(initial[key].earnedBadges)) {
-                        initial[key].earnedBadges = [];
-                    }
-                    // Ensure mobHealth exists (backward compatibility)
-                    if (typeof initial[key].mobHealth !== 'number') {
-                        const diff = initial[key].difficulty || 1;
-                        initial[key].mobHealth = calculateMobHealth(diff);
-                        initial[key].mobMaxHealth = calculateMobHealth(diff);
-                    }
-                    // Ensure death/recovery state exists
-                    if (typeof initial[key].lostLevel !== 'boolean') {
-                        initial[key].lostLevel = false;
-                    }
-                    if (initial[key].recoveryDifficulty === undefined) {
-                        initial[key].recoveryDifficulty = null;
-                    }
-                    // Ensure memoryMob exists for memory skill (backward compatibility)
-                    if (key === 'memory' && !initial[key].memoryMob) {
-                        initial[key].memoryMob = getRandomFriendlyMob();
-                    }
-                    // Ensure patternMob exists for patterns skill (backward compatibility)
-                    if (key === 'patterns' && !initial[key].patternMob) {
-                        initial[key].patternMob = getRandomMob(null);
-                    }
-                    // Ensure combat skill mobs exist (backward compatibility)
-                    if (key === 'reading' && !initial[key].readingMob) {
-                        initial[key].readingMob = getRandomMob(null);
-                    }
-                    if (key === 'math' && !initial[key].mathMob) {
-                        initial[key].mathMob = getRandomMob(null);
-                    }
-                    if (key === 'writing' && !initial[key].writingMob) {
-                        initial[key].writingMob = getRandomMob(null);
-                    }
-                    // Ensure auras exist for combat skill mobs (backward compatibility)
-                    if (key === 'reading' && !initial[key].readingMobAura) {
-                        initial[key].readingMobAura = getRandomAura();
-                    }
-                    if (key === 'math' && !initial[key].mathMobAura) {
-                        initial[key].mathMobAura = getRandomAura();
-                    }
-                    if (key === 'writing' && !initial[key].writingMobAura) {
-                        initial[key].writingMobAura = getRandomAura();
-                    }
-                    if (key === 'patterns' && !initial[key].patternMobAura) {
-                        initial[key].patternMobAura = getRandomAura();
-                    }
-                    // Ensure miniboss and boss mobs exist for combat skills (backward compatibility)
-                    // Only initialize for skills that use the encounter type system (not cleaning or memory)
-                    if (key !== 'cleaning' && key !== 'memory') {
-                        if (!initial[key].currentMiniboss) {
-                            initial[key].currentMiniboss = getRandomMiniboss();
-                        }
-                        if (!initial[key].currentBoss) {
-                            initial[key].currentBoss = getRandomBoss();
-                        }
-                        if (!initial[key].currentMinibossAura) {
-                            initial[key].currentMinibossAura = getRandomAura();
-                        }
-                        if (!initial[key].currentBossAura) {
-                            initial[key].currentBossAura = getRandomAura();
-                        }
-                    }
-                }); 
-                return initial; 
-            } 
-        } catch (e) {
-            console.warn('Failed to parse saved skills:', e);
-        }
-        return initial;
-    };
-    const loadTheme = (profileId) => {
-        let saved = localStorage.getItem(getStorageKey(profileId));
-        if (!saved && profileId === 1) {
-            saved = localStorage.getItem('heroSkills_v23');
-        }
-        try {
-            return JSON.parse(saved).theme || 'minecraft';
-        } catch (e) {
-            console.warn('Failed to parse theme:', e);
-        }
-        return 'minecraft';
-    };
-    
-    const loadStats = (profileId) => {
-        let saved = localStorage.getItem(getStorageKey(profileId));
-        if (!saved && profileId === 1) {
-            saved = localStorage.getItem('heroSkills_v23');
-        }
-        try {
-            const data = JSON.parse(saved);
-            if (data.stats) {
-                // Merge with default stats to ensure all fields exist
-                return { ...getDefaultStats(), ...data.stats };
-            }
-        } catch (e) {
-            console.warn('Failed to parse stats:', e);
-        }
-        return getDefaultStats();
-    };
-    
-    const getProfileStats = (id, liveSkills = null) => {
-        const initial = {};
-        SKILL_DATA.forEach(skill => { initial[skill.id] = { level: 1 }; });
-        
-        // Use live skills if provided (for current profile with pending state changes)
-        if (liveSkills) {
-            let totalLevel = 0;
-            let highestLevel = 0;
-            Object.values(liveSkills).forEach(s => {
-                if (s && typeof s.level === 'number') {
-                    totalLevel += s.level;
-                    if (s.level > highestLevel) highestLevel = s.level;
-                }
-            });
-            return { totalLevel, highestLevel, skills: liveSkills, theme: activeTheme };
-        }
-        
-        const key = getStorageKey(id);
-        let saved = localStorage.getItem(key);
-        if (!saved && id === 1) saved = localStorage.getItem('heroSkills_v23');
-        if (!saved) return null;
-        try {
-            const data = JSON.parse(saved);
-            const skillsData = data.skills || data;
-            const theme = data.theme || 'minecraft';
-            let totalLevel = 0;
-            let highestLevel = 0;
-            Object.values(skillsData).forEach(s => {
-                if (s && typeof s.level === 'number') {
-                    totalLevel += s.level;
-                    if (s.level > highestLevel) highestLevel = s.level;
-                }
-            });
-            return { totalLevel, highestLevel, skills: skillsData, theme };
-        } catch (e) {
-            console.warn('Failed to parse profile stats:', e);
-            return null;
-        }
-    };
-
-    const [skills, setSkills] = useState(() => loadSkills(currentProfile));
-    const [activeTheme, setActiveTheme] = useState(() => loadTheme(currentProfile));
-    const [stats, setStats] = useState(() => loadStats(currentProfile));
-    const [achievementToast, setAchievementToast] = useState(null);
+    const {
+        skills, setSkills, activeTheme, setActiveTheme, stats, setStats,
+        selectedBorder, setSelectedBorder, borderColor, setBorderColor,
+        loadProfile, getProfileStats,
+    } = usePersistence(currentProfile);
+    const { achievementToast, unlockedAchievements, checkAchievements } = useAchievements({ stats, skills });
     const [battlingSkillId, setBattlingSkillId] = useState(null);
     const [battleDifficulty, setBattleDifficulty] = useState(null); // Track battle's starting difficulty for consistent challenge generation
     const [challengeData, setChallengeData] = useState(null);
@@ -255,9 +83,13 @@ const App = () => {
     const [isListening, setIsListening] = useState(false);
     const [spokenText, setSpokenText] = useState("");
     const [damageNumbers, setDamageNumbers] = useState([]);
-    const [selectedIndex, setSelectedIndex] = useState(0);
-    const [isDragging, setIsDragging] = useState(false);
-    const [dragStartX, setDragStartX] = useState(0);
+    const {
+        isDragging, visibleItems, step, startDrag, moveDrag, endDrag, clickCard,
+    } = useCarousel({
+        items: SKILL_DATA,
+        locked: Boolean(battlingSkillId),
+        onStep: (direction) => (direction > 0 ? playActionCardRight() : playActionCardLeft()),
+    });
     const [showDeathOverlay, setShowDeathOverlay] = useState(false);
     const [showLevelRestored, setShowLevelRestored] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
@@ -270,29 +102,6 @@ const App = () => {
     const [sfxVol, setSfxVolState] = useState(0.5);
     const bgmManager = useRef(getBGMManager());
     
-    // Cosmetics state
-    const [selectedBorder, setSelectedBorder] = useState(() => {
-        const saved = localStorage.getItem(`borderEffect_p${currentProfile}`);
-        return saved || 'solid';
-    });
-    const [borderColor, setBorderColor] = useState(() => {
-        const saved = localStorage.getItem(`borderColor_p${currentProfile}`);
-        return saved || '#FFD700';
-    });
-
-    useEffect(() => { 
-        const dataToSave = { skills: skills, theme: activeTheme, stats: stats };
-        localStorage.setItem(getStorageKey(currentProfile), JSON.stringify(dataToSave)); 
-        localStorage.setItem('currentProfile_v1', currentProfile);
-        localStorage.setItem('heroProfileNames_v1', JSON.stringify(profileNames));
-        localStorage.setItem('heroParentStatus_v1', JSON.stringify(parentStatus));
-    }, [skills, currentProfile, activeTheme, profileNames, parentStatus, stats]);
-    
-    // Save cosmetics preferences
-    useEffect(() => {
-        localStorage.setItem(`borderEffect_p${currentProfile}`, selectedBorder);
-        localStorage.setItem(`borderColor_p${currentProfile}`, borderColor);
-    }, [selectedBorder, borderColor, currentProfile]);
     
     // Calculate unlocked borders based on earned badges (memoized)
     const unlockedBorders = React.useMemo(() => {
@@ -317,20 +126,6 @@ const App = () => {
         return Array.from(unlockedBadges);
     }, [skills]);
     
-    // Calculate unlocked achievements (memoized)
-    const unlockedAchievements = React.useMemo(() => {
-        const unlocked = [];
-        const achievementIds = ['speed_demon', 'world_ender', 'monster_manual', 'perfectionist', 'full_set'];
-        
-        achievementIds.forEach(id => {
-            if (isAchievementUnlocked(id, stats, skills)) {
-                unlocked.push(id);
-            }
-        });
-        
-        return unlocked;
-    }, [stats, skills]);
-
     // Update BGM volume
     useEffect(() => { 
         bgmManager.current.setVolume(bgmVol); 
@@ -380,66 +175,13 @@ const App = () => {
         playClick();
     };
 
-    const generateChallenge = (type, diff) => {
-        // Math: Use difficulty-based problem generation
-        if (type === 'math') {
-            return generateMathProblem(diff);
-        }
-        // Patterns: Simon Says - no challenge data needed, handled in SkillCard
-        if (type === 'patterns') {
-            return { type: 'patterns', question: "Simon Says!", answer: "WIN" };
-        }
-        // Reading: Use difficulty-based word selection
-        if (type === 'reading') {
-            const word = getReadingWord(diff);
-            return { type, question: word, answer: word };
-        }
-        // Writing: Use difficulty-based word selection from comprehensive index
-        if (type === 'writing') {
-            const wordData = getWordForDifficulty(diff);
-            // Use displayName in uppercase for the answer (handles multi-word items with spaces)
-            const answer = wordData.displayName.toUpperCase();
-            return { 
-                type, 
-                question: "Spell it!", 
-                answer, 
-                images: [wordData.image],
-                displayName: wordData.displayName
-            };
-        }
-        // Memory: No specific challenge data, handled in SkillCard
-        if (type === 'memory') return { type: 'memory', question: "Find Pairs!", answer: "WIN" };
-        // Cleaning: Manual task
-        return { type: 'manual', question: "Task Complete?", answer: "yes" };
-    };
+    // Every mini-game creates its own challenge (src/games/registry.js)
+    const generateChallenge = (type, diff) => getGame(type).createChallenge(diff);
 
     // Regenerate challenge when difficulty or level changes during active battle
     // This fixes the issue where challenges use stale difficulty after leveling up
     // Removed problematic useEffect that was causing infinite loop
     // The startBattle function already sets battleDifficulty correctly
-
-    // Check for achievement unlocks
-    const checkAchievements = useCallback((oldStats, newStats, oldSkills, newSkills) => {
-        // Check for newly unlocked one-time achievements
-        const newlyUnlocked = getNewlyUnlockedAchievements(oldStats, newStats, oldSkills, newSkills);
-        
-        // Check for tiered achievement progress
-        const newTiers = getNewTierAchievements(oldStats, newStats, oldSkills, newSkills);
-        
-        // Show toast for the first achievement/tier unlocked
-        if (newlyUnlocked.length > 0) {
-            // Show first newly unlocked achievement
-            setAchievementToast({ achievementId: newlyUnlocked[0], tierIndex: null });
-            playAchievement();
-        } else if (newTiers.length > 0) {
-            // Show first new tier
-            setAchievementToast({ 
-                achievementId: newTiers[0].achievementId, 
-                tierIndex: newTiers[0].tierIndex 
-            });
-            playAchievement();
-        }
-    }, []);
 
     const handleSuccessHit = (skillId, isWrong) => {
         // Handle wrong answer
@@ -552,7 +294,7 @@ const App = () => {
         // Show damage numbers and play sounds
         if (skillConfig.id !== 'memory') {
             const id = ++damageIdRef.current;
-            setDamageNumbers(prev => [...prev, { id, skillId, val: actualDamage, x: Math.random() * 100 - 50, y: Math.random() * 50 - 25 }]);
+            setDamageNumbers(prev => [...prev, { id, skillId, val: actualDamage, x: random.next() * 100 - 50, y: random.next() * 50 - 25 }]);
             setTimeout(() => setDamageNumbers(prev => prev.filter(n => n.id !== id)), 800);
             
             // Play mob hurt or death sound based on if mob is defeated
@@ -732,7 +474,7 @@ const App = () => {
                                 if (!newBadges.includes(newTier) && newTier <= 7) {
                                     newBadges.push(newTier);
                                     // Show badge notification for defeating the boss
-                                    setLootBox({ level: lvl, skillName: skillConfig.fantasyName, item: "New Rank!", img: BASE_ASSETS.badges.Wood });
+                                    setLootBox({ level: lvl, skillName: skillConfig.fantasyName, itemKey: 'newRank', img: BASE_ASSETS.badges.Wood });
                                     playNotification();
                                 }
                             }
@@ -884,7 +626,7 @@ const App = () => {
             setLootBox({ 
                 level: skills[skillId].level + 1, 
                 skillName: skillConfig.fantasyName, 
-                item: "Phantom Bonus!", 
+                itemKey: 'phantomBonus', 
                 img: HOSTILE_MOBS['Phantom']
             });
             playNotification();
@@ -910,7 +652,7 @@ const App = () => {
         setChallengeData(generateChallenge(skill.challengeType, challengeDiff));
         playClick();
         startBGM(); // Start BGM on first battle (user interaction)
-        if (skill.challengeType === 'reading' && window.webkitSpeechRecognition) startVoiceListener(id);
+        if (skill.challengeType === 'reading' && speech.isAvailable()) startVoiceListener(id);
     };
 
     const endBattle = () => {
@@ -925,17 +667,16 @@ const App = () => {
     const handleSwitchProfile = (newId) => {
         if (newId === currentProfile) return;
         playClick();
-        const newSkills = loadSkills(newId);
-        const newTheme = loadTheme(newId);
-        setSkills(newSkills);
-        setActiveTheme(newTheme);
+        // Same render as the profile change, or the save effects write the old
+        // profile's values into the new one (DEBT-P-10).
+        loadProfile(newId);
         setCurrentProfile(newId);
     };
     const handleRenameProfile = (id, newName) => {
-        setProfileNames(prev => ({ ...prev, [id]: newName }));
+        renameProfile(id, newName);
     };
     const handleParentVerified = (profileId, verified) => {
-        setParentStatus(prev => ({ ...prev, [profileId]: verified }));
+        setParentVerified(profileId, verified);
         
         if (verified && profileId === currentProfile) {
             // When parent verification passes, apply parent privileges to all skills
@@ -963,33 +704,30 @@ const App = () => {
     };
     const handleReset = () => {
         // Remove skills data for current profile
-        localStorage.removeItem(getStorageKey(currentProfile));
-        if (currentProfile === 1) localStorage.removeItem('heroSkills_v23');
+        storage.remove(STORAGE_KEYS.skills(currentProfile));
+        if (currentProfile === 1) storage.remove(STORAGE_KEYS.LEGACY_SKILLS);
         
-        // Update parent status in localStorage directly
-        const currentParentStatus = localStorage.getItem('heroParentStatus_v1');
-        const parentStatusObj = currentParentStatus ? JSON.parse(currentParentStatus) : { 1: false, 2: false, 3: false };
+        // Update parent status in storage directly
+        const currentParentStatus = storage.get(STORAGE_KEYS.PARENT_STATUS);
+        const parentStatusObj = currentParentStatus ? JSON.parse(currentParentStatus) : { ...DEFAULT_PARENT_STATUS };
         parentStatusObj[currentProfile] = false;
-        localStorage.setItem('heroParentStatus_v1', JSON.stringify(parentStatusObj));
+        storage.set(STORAGE_KEYS.PARENT_STATUS, JSON.stringify(parentStatusObj));
         
-        // Update profile name in localStorage directly
-        const currentProfileNames = localStorage.getItem('heroProfileNames_v1');
-        const profileNamesObj = currentProfileNames ? JSON.parse(currentProfileNames) : { 1: "Player 1", 2: "Player 2", 3: "Player 3" };
-        profileNamesObj[currentProfile] = `Player ${currentProfile}`;
-        localStorage.setItem('heroProfileNames_v1', JSON.stringify(profileNamesObj));
+        // Update profile name in storage directly
+        const currentProfileNames = storage.get(STORAGE_KEYS.PROFILE_NAMES);
+        const profileNamesObj = currentProfileNames ? JSON.parse(currentProfileNames) : defaultProfileNames(t);
+        profileNamesObj[currentProfile] = defaultProfileName(currentProfile, t);
+        storage.set(STORAGE_KEYS.PROFILE_NAMES, JSON.stringify(profileNamesObj));
         
         window.location.reload();
     };
 
     // Helper function to stop and cleanup speech recognition
+    // recognitionRef holds the handle returned by speech.listen(): { stop }.
     const stopVoiceRecognition = () => {
         if (recognitionRef.current) {
-            try {
-                recognitionRef.current.stop();
-                console.log('[Speech Recognition] Stopped');
-            } catch (error) {
-                console.warn('[Speech Recognition] Error stopping:', error);
-            }
+            recognitionRef.current.stop();
+            console.log('[Speech Recognition] Stopped');
             recognitionRef.current = null;
         }
         setIsListening(false);
@@ -997,7 +735,7 @@ const App = () => {
     };
 
     const startVoiceListener = (targetId) => {
-        if (!window.webkitSpeechRecognition) {
+        if (!speech.isAvailable()) {
             console.warn('[Speech Recognition] Web Speech API not available');
             return;
         }
@@ -1009,81 +747,70 @@ const App = () => {
         }
         
         console.log('[Speech Recognition] Initializing for skill:', targetId);
-        recognitionRef.current = new window.webkitSpeechRecognition();
-        recognitionRef.current.lang = 'en-US';
-        recognitionRef.current.continuous = true;
-        
-        recognitionRef.current.onstart = () => { 
-            console.log('[Speech Recognition] Started listening');
-            setIsListening(true); 
-            setSpokenText("Listening..."); 
-        };
-        
-        recognitionRef.current.onend = () => {
-            console.log('[Speech Recognition] Ended');
-            setIsListening(false);
-            // Auto-restart if still in Reading challenge
-            // Note: battlingSkillId is intentionally checked from closure - if battle has ended
-            // by the time this timeout fires, we don't want to restart (which is the desired behavior)
-            if (battlingSkillId === 'reading' || targetId === 'reading') {
-                // Small delay before restarting to avoid rapid restarts
-                setTimeout(() => {
-                    // Double-check that we're still in reading challenge
-                    if (battlingSkillId === 'reading') {
-                        console.log('[Speech Recognition] Auto-restarting');
-                        recognitionRef.current = null; // Clear ref to allow restart
-                        startVoiceListener(targetId);
-                    }
-                }, 100);
-            } else {
-                setSpokenText(MIC_OFF_TEXT);
-            }
-        };
-        
-        recognitionRef.current.onerror = (event) => {
-            console.error('[Speech Recognition] Error:', event.error);
-            if (event.error === 'no-speech') {
-                console.log('[Speech Recognition] No speech detected, continuing...');
-            } else if (event.error === 'not-allowed') {
-                console.error('[Speech Recognition] Microphone permission denied');
-                setSpokenText("Mic permission denied");
+        recognitionRef.current = speech.listen({
+            onStart: () => {
+                console.log('[Speech Recognition] Started listening');
+                setIsListening(true);
+                setSpokenText("Listening...");
+            },
+            onEnd: () => {
+                console.log('[Speech Recognition] Ended');
                 setIsListening(false);
-            } else {
-                console.error('[Speech Recognition] Error type:', event.error);
-            }
-        };
-        
-        recognitionRef.current.onresult = (e) => { 
-            const t = e.results[e.results.length - 1][0].transcript.toUpperCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, ""); 
-            console.log('[Speech Recognition] Recognized text:', t);
-            setSpokenText(t); 
-            // Use the ref to get the CURRENT challenge data
-            const currentChallenge = challengeDataRef.current;
-            if (currentChallenge && currentChallenge.type === 'reading') {
-                if (t === currentChallenge.answer || HOMOPHONES[currentChallenge.answer]?.includes(t)) {
-                    console.log('[Speech Recognition] Correct answer!');
-                    handleSuccessHit(targetId || battlingSkillId);
-                } else if (t && t.length >= MIN_SPOKEN_TEXT_LENGTH) {
-                    // Wrong answer - trigger error feedback
-                    console.log('[Speech Recognition] Wrong answer');
-                    handleSuccessHit(targetId || battlingSkillId, 'WRONG');
+                // Auto-restart if still in Reading challenge
+                // Note: battlingSkillId is intentionally checked from closure - if battle has ended
+                // by the time this timeout fires, we don't want to restart (which is the desired behavior)
+                if (battlingSkillId === 'reading' || targetId === 'reading') {
+                    // Small delay before restarting to avoid rapid restarts
+                    setTimeout(() => {
+                        // Double-check that we're still in reading challenge
+                        if (battlingSkillId === 'reading') {
+                            console.log('[Speech Recognition] Auto-restarting');
+                            recognitionRef.current = null; // Clear ref to allow restart
+                            startVoiceListener(targetId);
+                        }
+                    }, 100);
+                } else {
+                    setSpokenText(MIC_OFF_TEXT);
                 }
-            }
-        };
-        
-        try {
-            recognitionRef.current.start();
-            console.log('[Speech Recognition] Start command issued');
-        } catch (error) {
-            console.error('[Speech Recognition] Failed to start:', error);
-        }
+            },
+            onError: (code, kind) => {
+                console.error('[Speech Recognition] Error:', code);
+                if (code === 'no-speech') {
+                    console.log('[Speech Recognition] No speech detected, continuing...');
+                } else if (code === 'not-allowed') {
+                    console.error('[Speech Recognition] Microphone permission denied');
+                    setSpokenText("Mic permission denied");
+                    setIsListening(false);
+                } else {
+                    console.error('[Speech Recognition] Error type:', code, kind);
+                }
+            },
+            // t is already upper-cased and stripped of punctuation by the adapter.
+            onResult: (t) => {
+                console.log('[Speech Recognition] Recognized text:', t);
+                setSpokenText(t);
+                // Use the ref to get the CURRENT challenge data
+                const currentChallenge = challengeDataRef.current;
+                if (currentChallenge && currentChallenge.type === 'reading') {
+                    if (t === currentChallenge.answer || HOMOPHONES[currentChallenge.answer]?.includes(t)) {
+                        console.log('[Speech Recognition] Correct answer!');
+                        handleSuccessHit(targetId || battlingSkillId);
+                    } else if (t && t.length >= MIN_SPOKEN_TEXT_LENGTH) {
+                        // Wrong answer - trigger error feedback
+                        console.log('[Speech Recognition] Wrong answer');
+                        handleSuccessHit(targetId || battlingSkillId, 'WRONG');
+                    }
+                }
+            },
+        });
+        console.log('[Speech Recognition] Start command issued');
     };
 
     // Toggle mic on/off when mic button is clicked
     const toggleMicListener = (targetId) => {
         console.log('[Mic Toggle] isListening:', isListening);
         
-        if (!window.webkitSpeechRecognition) {
+        if (!speech.isAvailable()) {
             console.warn('[Mic Toggle] Web Speech API not available');
             setSpokenText("Mic not available");
             return;
@@ -1100,78 +827,23 @@ const App = () => {
         }
     };
 
-    useEffect(() => { if(lootBox) setTimeout(() => setLootBox(null), 4000); }, [lootBox]);
-    
-    // Achievement toast auto-dismiss
-    useEffect(() => { 
-        if(achievementToast) {
-            setTimeout(() => setAchievementToast(null), 6000); 
-        }
-    }, [achievementToast]);
+    useAutoClear(lootBox, setLootBox, LOOT_BOX_DURATION);
     
     // Track login date (once per day)
     useEffect(() => {
         if (loginTrackedRef.current) return; // Skip if already tracked
         loginTrackedRef.current = true;
         
-        const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
-        const currentDates = stats.loginDates || [];
-        // Only set if today's date is not already recorded
-        if (!currentDates.includes(today)) {
-            setStats(prev => ({
-                ...prev,
-                loginDates: [...(prev.loginDates || []), today]
-            }));
-        }
+        // recordLoginDate adds today only once; returning prev skips the re-render.
+        setStats(prev => {
+            const loginDates = recordLoginDate(prev.loginDates || [], clock.today());
+            return loginDates === prev.loginDates ? prev : { ...prev, loginDates };
+        });
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []); // Run once on mount, guarded by loginTrackedRef
     
-    const getVisibleItems = () => {
-        const items = [];
-        // Generate 7 items: 5 visible cards (offsets -2 to +2) + 2 hidden positions (±3) for smooth entry/exit animation
-        for (let i = -3; i <= 3; i++) {
-            let idx = selectedIndex + i;
-            let dataIndex = idx % SKILL_DATA.length;
-            if (dataIndex < 0) dataIndex += SKILL_DATA.length;
-            items.push({ ...SKILL_DATA[dataIndex], offset: i, key: idx });
-        }
-        return items;
-    };
     const currentThemeData = THEME_CONFIG[activeTheme] || THEME_CONFIG.minecraft;
     const containerStyle = { ...currentThemeData.style, fontFamily: '"VT323", monospace' };
-
-    // Drag handlers for carousel navigation
-    const handleDragStart = (clientX) => {
-        if (battlingSkillId) return;
-        setIsDragging(true);
-        setDragStartX(clientX);
-    };
-    const handleDragMove = (clientX) => {
-        if (!isDragging || battlingSkillId) return;
-        const diff = dragStartX - clientX;
-        if (Math.abs(diff) >= 100) {
-            if (diff > 0) {
-                setSelectedIndex(p => p + 1);
-                playActionCardRight();
-            } else {
-                setSelectedIndex(p => p - 1);
-                playActionCardLeft();
-            }
-            setIsDragging(false);
-        }
-    };
-    const handleDragEnd = () => {
-        setIsDragging(false);
-    };
-    const handleCardClick = (offset) => {
-        if (battlingSkillId || offset === 0) return;
-        setSelectedIndex(p => p + offset);
-        if (offset > 0) {
-            playActionCardRight();
-        } else {
-            playActionCardLeft();
-        }
-    };
 
     // Helper to get the aura for the current mob encounter
     const getAuraForSkill = (skillConfig, userSkill) => {
@@ -1277,8 +949,8 @@ const App = () => {
                 onClick={toggleFullscreen} 
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-all shadow-lg" 
                 style={{ top: '24px', right: 'calc(24px + 76px + 12px)' }} 
-                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} 
-                title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                aria-label={isFullscreen ? t('menu.fullscreen.exit') : t('menu.fullscreen.enter')} 
+                title={isFullscreen ? t('menu.fullscreen.exit') : t('menu.fullscreen.enter')}
             >
                 {isFullscreen ? <Minimize size={48} /> : <Maximize size={48} />}
             </button>
@@ -1317,12 +989,12 @@ const App = () => {
                 />
             )}
             <main className="flex-1 relative flex flex-col items-center justify-center w-full">
-                <div className="z-10 relative mb-[-30px] md:mb-[-50px] pointer-events-none opacity-90"><SafeImage src={currentThemeData.assets.logo} fallbackSrc="https://placehold.co/800x300/333/FFD700?text=LOGO+PLACEHOLDER&font=monsterrat" alt="Game Logo" className="w-[480px] md:w-[720px] lg:w-[960px] object-contain drop-shadow-2xl" /></div>
-                <h1 className="text-9xl text-yellow-400 tracking-widest uppercase mt-[-20px] mb-[95px] z-20 relative drop-shadow-[4px_4px_0_#000]" style={{ textShadow: '6px 6px 0 #000' }}>Level Up!</h1>
+                <div className="z-10 relative mb-[-30px] md:mb-[-50px] pointer-events-none opacity-90"><SafeImage src={currentThemeData.assets.logo} fallbackSrc="https://placehold.co/800x300/333/FFD700?text=LOGO+PLACEHOLDER&font=monsterrat" alt={t('menu.home.logoAlt')} className="w-[480px] md:w-[720px] lg:w-[960px] h-[105px] md:h-[158px] lg:h-[210px] object-contain drop-shadow-2xl" /></div>
+                <h1 className="text-9xl text-yellow-400 tracking-widest uppercase mt-[-20px] mb-[95px] z-20 relative drop-shadow-[4px_4px_0_#000]" style={{ textShadow: '6px 6px 0 #000' }}>{t('menu.home.title')}</h1>
                 
                 {/* Left Chevron - Parenthesis style with gradient fade */}
                 <button 
-                    onClick={() => {setSelectedIndex(p => p - 1); playActionCardLeft();}} 
+                    onClick={() => step(-1)} 
                     className="flex absolute left-0 z-30 items-center justify-center h-full"
                     style={{ 
                         background: 'linear-gradient(to right, rgba(100, 100, 100, 0.6), transparent)',
@@ -1349,7 +1021,7 @@ const App = () => {
                 
                 {/* Right Chevron - Parenthesis style with gradient fade */}
                 <button 
-                    onClick={() => {setSelectedIndex(p => p + 1); playActionCardRight();}} 
+                    onClick={() => step(1)} 
                     className="flex absolute right-0 z-30 items-center justify-center h-full"
                     style={{ 
                         background: 'linear-gradient(to left, rgba(100, 100, 100, 0.6), transparent)',
@@ -1376,15 +1048,15 @@ const App = () => {
                 <div 
                     className={`relative w-full flex items-center justify-center perspective-1000 h-[650px] mb-12 ${battlingSkillId ? 'z-50' : ''}`}
                     style={{ cursor: battlingSkillId ? 'default' : (isDragging ? 'grabbing' : 'grab') }}
-                    onMouseDown={(e) => handleDragStart(e.clientX)}
-                    onMouseMove={(e) => handleDragMove(e.clientX)}
-                    onMouseUp={handleDragEnd}
-                    onMouseLeave={handleDragEnd}
-                    onTouchStart={(e) => handleDragStart(e.touches[0].clientX)}
-                    onTouchMove={(e) => { e.preventDefault(); handleDragMove(e.touches[0].clientX); }}
-                    onTouchEnd={handleDragEnd}
+                    onMouseDown={(e) => startDrag(e.clientX)}
+                    onMouseMove={(e) => moveDrag(e.clientX)}
+                    onMouseUp={endDrag}
+                    onMouseLeave={endDrag}
+                    onTouchStart={(e) => startDrag(e.touches[0].clientX)}
+                    onTouchMove={(e) => { e.preventDefault(); moveDrag(e.touches[0].clientX); }}
+                    onTouchEnd={endDrag}
                 >
-                    {getVisibleItems().map((item) => {
+                    {visibleItems.map((item) => {
                         const isItemBattling = item.offset === 0 && battlingSkillId === item.id;
                         // Calculate curved positioning based on offset
                         const getVerticalOffset = (offset) => {
@@ -1410,7 +1082,7 @@ const App = () => {
                                 // Smooth entry/exit transitions along the parabola
                                 transitionTimingFunction: 'cubic-bezier(0.4, 0.0, 0.2, 1)'
                             }} 
-                            onClick={() => handleCardClick(item.offset)}
+                            onClick={() => clickCard(item.offset)}
                         >
                             <SkillCard 
                                 config={item} data={skills[item.id]} themeData={currentThemeData} isCenter={item.offset === 0} isBattling={item.offset === 0 && battlingSkillId === item.id}
@@ -1431,7 +1103,7 @@ const App = () => {
                     })}
                 </div>
             </main>
-            {lootBox && <div className="fixed bottom-8 left-1/2 z-50 animate-toast w-full max-w-2xl pointer-events-none transform -translate-x-1/2"><div className="bg-black/80 border-4 border-yellow-500 rounded-full p-4 px-12 flex items-center justify-between shadow-[0_0_30px_rgba(255,215,0,0.6)] backdrop-blur-md mx-4"><div className="flex items-center gap-4"><div className="bg-yellow-500/20 p-3 rounded-full border-2 border-yellow-400"><Gift size={32} className="text-yellow-300 animate-bounce" /></div><div className="text-left"><h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1">LEVEL {lootBox.level} REACHED!</h2><p className="text-stone-300 text-sm">{lootBox.skillName}</p></div></div><div className="text-right pl-8 border-l-2 border-stone-600 flex items-center gap-4"><SafeImage src={lootBox.img} alt="Badge" className="w-12 h-12 object-contain" /><div><p className="text-stone-400 text-xs uppercase tracking-wider">Unlocked</p><p className="text-2xl text-green-400 font-bold">{lootBox.item}</p></div></div></div></div>}
+            {lootBox && <div className="fixed bottom-8 left-1/2 z-50 animate-toast w-full max-w-2xl pointer-events-none transform -translate-x-1/2"><div className="bg-black/80 border-4 border-yellow-500 rounded-full p-4 px-12 flex items-center justify-between shadow-[0_0_30px_rgba(255,215,0,0.6)] backdrop-blur-md mx-4"><div className="flex items-center gap-4"><div className="bg-yellow-500/20 p-3 rounded-full border-2 border-yellow-400"><Gift size={32} className="text-yellow-300 animate-bounce" /></div><div className="text-left"><h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1">{t('menu.lootBox.levelReached', { level: lootBox.level })}</h2><p className="text-stone-300 text-sm">{lootBox.skillName}</p></div></div><div className="text-right pl-8 border-l-2 border-stone-600 flex items-center gap-4"><SafeImage src={lootBox.img} alt={t('menu.lootBox.badgeAlt')} className="w-12 h-12 object-contain" /><div><p className="text-stone-400 text-xs uppercase tracking-wider">{t('menu.lootBox.unlocked')}</p><p className="text-2xl text-green-400 font-bold">{t(`menu.lootBox.${lootBox.itemKey}`)}</p></div></div></div></div>}
             
             {/* Achievement Toast */}
             {achievementToast && (
@@ -1446,10 +1118,10 @@ const App = () => {
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-red-900/60 animate-pulse pointer-events-none">
                     <div className="text-center">
                         <h1 className="text-8xl font-bold text-red-500 drop-shadow-[0_0_20px_rgba(255,0,0,0.8)]" style={{ textShadow: '4px 4px 0 #000, -2px -2px 0 #000' }}>
-                            YOU DIED
+                            {t('menu.death.title')}
                         </h1>
-                        <p className="text-2xl text-red-300 mt-4">Level -1</p>
-                        <p className="text-lg text-stone-400 mt-2">Take a moment to rest...</p>
+                        <p className="text-2xl text-red-300 mt-4">{t('menu.death.levelLost')}</p>
+                        <p className="text-lg text-stone-400 mt-2">{t('menu.death.rest')}</p>
                     </div>
                 </div>
             )}
@@ -1459,9 +1131,9 @@ const App = () => {
                 <div className="fixed inset-0 z-[100] flex items-center justify-center pointer-events-none">
                     <div className="text-center animate-bounce">
                         <h1 className="text-6xl font-bold text-green-400 drop-shadow-[0_0_20px_rgba(0,255,0,0.8)]" style={{ textShadow: '4px 4px 0 #000' }}>
-                            LEVEL RESTORED!
+                            {t('menu.restored.title')}
                         </h1>
-                        <p className="text-2xl text-yellow-400 mt-4">Welcome back, hero!</p>
+                        <p className="text-2xl text-yellow-400 mt-4">{t('menu.restored.welcome')}</p>
                     </div>
                 </div>
             )}

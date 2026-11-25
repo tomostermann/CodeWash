@@ -3,27 +3,30 @@ import { Sparkles, Flame, Snowflake, Zap, Skull, Star, Activity, Atom, Droplet, 
 import SafeImage from '../ui/SafeImage';
 import { THEMES_LIST } from '../../constants/gameData';
 import { ACHIEVEMENTS } from '../../constants/achievements';
+import { getAchievementDescription, getAchievementName } from '../../utils/achievementUtils';
+import { useI18n } from '../../i18n/i18nContext';
+import { useWasOpened } from '../../hooks/useWasOpened';
 
 const BORDER_EFFECTS = [
-    { id: 'solid', name: 'Default', badge: null, description: 'Eternal golden radiance', icon: Star },
-    { id: 'solid-picker', name: 'Default', badge: 'Wood', description: 'Customizable eternal glow', icon: Star },
-    { id: 'gradient', name: 'Copper', badge: 'Stone', description: 'Mesmerizing arcane rotation', icon: Atom },
-    { id: 'sparkle', name: 'Cloudy', badge: 'Gold', description: 'Celestial stardust shimmer', icon: Sparkles },
-    { id: 'electric', name: 'Lightning Rod', badge: 'Iron', description: 'Thunderous plasma surge', icon: Zap },
-    { id: 'lifestream', name: 'Lifestream', badge: 'Emerald', description: 'Flowing ethereal energy', icon: Activity },
-    { id: 'frost', name: 'Frost', badge: 'Diamond', description: 'Glacial crystal majesty', icon: Snowflake },
-    { id: 'fire', name: 'Lava', badge: 'Netherite', description: 'Infernal blazing fury', icon: Flame },
-    { id: 'shadow', name: 'Nether Portal', badge: 'Obsidian', description: 'Abyssal void whispers', icon: Skull },
-    { id: 'rainbow', name: 'Legendary!', badge: 'Star', description: 'Prismatic legendary aura', icon: Gem }
+    { id: 'solid', badge: null, icon: Star },
+    { id: 'solid-picker', badge: 'Wood', icon: Star },
+    { id: 'gradient', badge: 'Stone', icon: Atom },
+    { id: 'sparkle', badge: 'Gold', icon: Sparkles },
+    { id: 'electric', badge: 'Iron', icon: Zap },
+    { id: 'lifestream', badge: 'Emerald', icon: Activity },
+    { id: 'frost', badge: 'Diamond', icon: Snowflake },
+    { id: 'fire', badge: 'Netherite', icon: Flame },
+    { id: 'shadow', badge: 'Obsidian', icon: Skull },
+    { id: 'rainbow', badge: 'Star', icon: Gem }
 ];
 
 // Achievement-unlocked border effects
 const ACHIEVEMENT_EFFECTS = [
-    { id: 'livewire', name: 'Live Wire', achievement: 'speed_demon', description: 'Volatile electric arcs', icon: Zap },
-    { id: 'void', name: 'Cosmic Void', achievement: 'world_ender', description: 'Infinite starlit expanse', icon: Atom },
-    { id: 'toxic', name: 'Toxin', achievement: 'monster_manual', description: 'Caustic acid drip', icon: Droplet },
-    { id: 'holo', name: 'Hologram', achievement: 'perfectionist', description: 'Digital reality glitch', icon: Grid3x3 },
-    { id: 'crystal', name: 'Crystalline', achievement: 'full_set', description: 'Prismatic shard array', icon: Gem }
+    { id: 'livewire', achievement: 'speed_demon', icon: Zap },
+    { id: 'void', achievement: 'world_ender', icon: Atom },
+    { id: 'toxic', achievement: 'monster_manual', icon: Droplet },
+    { id: 'holo', achievement: 'perfectionist', icon: Grid3x3 },
+    { id: 'crystal', achievement: 'full_set', icon: Gem }
 ];
 
 const CosmeticsDrawer = ({ 
@@ -37,6 +40,8 @@ const CosmeticsDrawer = ({
     unlockedBorders,
     unlockedAchievements = [] // New prop for unlocked achievements
 }) => {
+    const { t } = useI18n();
+    const showImages = useWasOpened(isOpen);
     const [showColorPicker, setShowColorPicker] = useState(false);
     
     const isBorderUnlocked = (badge) => {
@@ -58,14 +63,14 @@ const CosmeticsDrawer = ({
             <div className="p-6 h-full flex flex-col justify-start gap-6 overflow-y-auto scrollbar-hide text-slate-200 font-sans">
                 <div className="flex justify-between items-center border-b-2 border-slate-700 pb-4 shrink-0">
                     <h2 className="text-4xl text-yellow-400 font-bold uppercase tracking-widest drop-shadow-md" style={{ fontFamily: '"VT323", monospace' }}>
-                        Themes & Cosmetics
+                        {t('menu.cosmetics.title')}
                     </h2>
                 </div>
                 
                 {/* Theme Selection */}
                 <div>
                     <h3 className="text-xl text-blue-300 mb-5 font-bold flex items-center gap-3 uppercase tracking-wider">
-                        <Sparkles size={20} /> Theme Select
+                        <Sparkles size={20} /> {t('menu.cosmetics.themeSelect')}
                     </h3>
                     <div className="grid grid-cols-2 gap-4">
                         {THEMES_LIST.map(theme => (
@@ -79,11 +84,11 @@ const CosmeticsDrawer = ({
                                         : 'border-slate-600 hover:scale-105 hover:border-white opacity-60 hover:opacity-100'
                                 }`}
                             >
-                                <SafeImage 
+                                {showImages && <SafeImage 
                                     src={theme.img} 
                                     alt={theme.name} 
                                     className={`w-full h-full object-cover ${activeTheme === theme.id ? 'grayscale-0' : 'grayscale'}`} 
-                                />
+                                />}
                                 <div className={`absolute inset-0 bg-black/60 flex items-center justify-center transition-opacity ${
                                     activeTheme === theme.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                                 }`}>
@@ -101,7 +106,7 @@ const CosmeticsDrawer = ({
                 {/* Border Effect Selection - Optimized Grid Layout */}
                 <div>
                     <h3 className="text-xl text-blue-300 mb-4 font-bold flex items-center gap-3 uppercase tracking-wider">
-                        <Sparkles size={20} /> Border Effects
+                        <Sparkles size={20} /> {t('menu.cosmetics.borderEffects')}
                     </h3>
                     <div className="grid grid-cols-3 gap-3">
                         {/* All border effects (badge-unlocked and achievement-unlocked) */}
@@ -163,15 +168,15 @@ const CosmeticsDrawer = ({
                                             {/* Name and Description - Center Aligned */}
                                             <div className="text-center">
                                                 <div className={`text-sm font-bold ${!unlocked ? 'text-slate-500' : 'text-yellow-400'}`}>
-                                                    {effect.name}
+                                                    {t(`cosmetics.effects.${effect.id}.name`)}
                                                 </div>
                                                 <div className={`text-xs ${!unlocked ? 'text-slate-600' : 'text-slate-400'}`}>
-                                                    {effect.description}
+                                                    {t(`cosmetics.effects.${effect.id}.description`)}
                                                 </div>
                                             </div>
                                             {isSelected && (
                                                 <div className="absolute top-1 right-1 bg-yellow-400 text-black text-[9px] font-bold px-1.5 py-0.5 rounded">
-                                                    ACTIVE
+                                                    {t('menu.cosmetics.active')}
                                                 </div>
                                             )}
                                             
@@ -187,7 +192,7 @@ const CosmeticsDrawer = ({
                                                             onClick={(e) => e.stopPropagation()}
                                                         />
                                                         <div className="flex-1">
-                                                            <div className="text-[9px] text-slate-400 mb-0.5">Color</div>
+                                                            <div className="text-[9px] text-slate-400 mb-0.5">{t('menu.cosmetics.color')}</div>
                                                             <div className="text-[11px] font-mono text-white">{borderColor.toUpperCase()}</div>
                                                         </div>
                                                     </div>
@@ -207,15 +212,15 @@ const CosmeticsDrawer = ({
                                                 </div>
                                                 <div className="flex-1">
                                                     <h4 className="text-sm font-bold text-slate-300">
-                                                        {effect.badge} Badge Required
+                                                        {t('menu.cosmetics.badgeRequired', { badge: t(`cosmetics.badges.${effect.badge}`) })}
                                                     </h4>
                                                     <p className="text-xs text-slate-400 mt-0.5">
-                                                        Earn the {effect.badge} badge to unlock this effect
+                                                        {t('menu.cosmetics.earnBadge', { badge: t(`cosmetics.badges.${effect.badge}`) })}
                                                     </p>
                                                 </div>
                                             </div>
                                             <div className="text-xs px-2 py-1 rounded bg-red-900/30 text-red-400">
-                                                ✗ Locked
+                                                {t('menu.cosmetics.locked')}
                                             </div>
                                         </div>
                                     )}
@@ -270,15 +275,15 @@ const CosmeticsDrawer = ({
                                             {/* Name and Description - Center Aligned */}
                                             <div className="text-center">
                                                 <div className={`text-sm font-bold ${!unlocked ? 'text-slate-500' : 'text-yellow-400'}`}>
-                                                    {effect.name}
+                                                    {t(`cosmetics.effects.${effect.id}.name`)}
                                                 </div>
                                                 <div className={`text-xs ${!unlocked ? 'text-slate-600' : 'text-slate-400'}`}>
-                                                    {effect.description}
+                                                    {t(`cosmetics.effects.${effect.id}.description`)}
                                                 </div>
                                             </div>
                                             {isSelected && (
                                                 <div className="absolute top-1 right-1 bg-yellow-400 text-black text-[9px] font-bold px-1.5 py-0.5 rounded">
-                                                    ACTIVE
+                                                    {t('menu.cosmetics.active')}
                                                 </div>
                                             )}
                                         </div>
@@ -296,17 +301,17 @@ const CosmeticsDrawer = ({
                                                     </div>
                                                     <div className="flex-1">
                                                         <h4 className={`text-sm font-bold ${unlocked ? 'text-yellow-400' : 'text-slate-300'}`}>
-                                                            {achievement.name}
+                                                            {getAchievementName(effect.achievement, t)}
                                                         </h4>
                                                         <p className="text-xs text-slate-400 mt-0.5">
-                                                            {achievement.description}
+                                                            {getAchievementDescription(effect.achievement, t)}
                                                         </p>
                                                     </div>
                                                 </>
                                             )}
                                         </div>
                                         <div className={`text-xs px-2 py-1 rounded ${unlocked ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`}>
-                                            {unlocked ? '✓ Unlocked' : '✗ Locked'}
+                                            {unlocked ? t('menu.cosmetics.unlocked') : t('menu.cosmetics.locked')}
                                         </div>
                                     </div>
                                 </div>
@@ -319,4 +324,6 @@ const CosmeticsDrawer = ({
     );
 };
 
-export default CosmeticsDrawer;
+// Its props change only with the game, not with the carousel: without memo, the closed drawer was
+// drawn again at every step.
+export default React.memo(CosmeticsDrawer);

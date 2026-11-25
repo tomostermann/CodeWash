@@ -10,7 +10,9 @@ The Reading Skill Card in Level-Up RPG uses the Web Speech API to enable voice-b
 In the browser build, the game uses the standard `webkitSpeechRecognition` API available in Chromium-based browsers (Chrome, Edge, Opera, etc.).
 
 ### Portable .exe (Electron) Build
-The portable .exe build uses Electron, which includes a Chromium engine. The Web Speech API is available in this environment and works the same way as in the browser.
+> **Does not work (checked 2026-11-16, DEBT-G-03).** `webkitSpeechRecognition` exists in Electron, but it sends audio to Google's online speech service, and Electron builds do not ship the keys Chrome uses. Recognition starts, then always ends with `onerror = network`. Reproduce with `npx electron scripts/check-electron-speech.cjs`. Until a fallback lands, the Reading skill can only be passed with "Skip / Manual Success" in the desktop app.
+
+The portable .exe build uses Electron, which includes a Chromium engine.
 
 ## User Experience
 
@@ -141,7 +143,10 @@ The main Electron process (`electron/main.cjs`) uses:
 These security settings do not interfere with the Web Speech API, which is a standard browser API.
 
 ### Build Configuration
-No special build configuration is needed for microphone support. The feature works out-of-the-box in Electron apps using Chromium's built-in speech recognition.
+Microphone capture works, but recognition does not: see the warning at the top of this file (DEBT-G-03).
+
+### Code
+All speech calls go through `src/services/speech.js` (see `docs/adr/ADR-002-speech-adapter.md`). The answer rule (exact word, homophone, too short) is `checkReadingAnswer` in `src/utils/gameUtils.js`.
 
 ## Manual Testing Checklist
 

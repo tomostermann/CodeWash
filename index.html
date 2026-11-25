@@ -5,9 +5,27 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>eliott-rpg-game</title>
+    <!-- Loading screen: in the page, not in the bundle, so that it is there before any script. -->
+    <style>
+      body { margin: 0; background: #1c1917; }
+      #loading-screen { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #1c1917; color: #facc15; font: 48px 'VT323', monospace; }
+      #loading-screen .track { width: min(480px, 70vw); height: 24px; border: 4px solid #57534e; background: #292524; overflow: hidden; }
+      #loading-screen .bar { height: 100%; background: #facc15; transform: scaleX(0); transform-origin: left; transition: transform 300ms ease-out; }
+      #loading-screen .error { max-width: 80vw; font-size: 28px; text-align: center; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- inert: no keyboard focus nor screen reader in the game while it is covered. -->
+    <div id="root" inert></div>
+    <div id="loading-screen" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div data-percent>0 %</div>
+      <div class="track"><div class="bar" data-bar></div></div>
+      <!-- Both languages: the translations are in the code that could not be loaded. -->
+      <div class="error" data-error role="alert" hidden>
+        <p lang="en">The game could not start. Close it and open it again.</p>
+        <p lang="fr">Le jeu n'a pas pu démarrer. Ferme-le et relance-le.</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
