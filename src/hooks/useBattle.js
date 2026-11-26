@@ -106,7 +106,7 @@ export const useBattle = ({ skills, setSkills, setStats, checkAchievements, rand
             playNotification();
         }
         for (const level of result.badgeLevels) {
-            showLoot({ level, skillName: skillConfig.fantasyName, itemKey: 'newRank', img: BASE_ASSETS.badges.Wood });
+            showLoot({ level, skillId: skillConfig.id, itemKey: 'newRank', img: BASE_ASSETS.badges.Wood });
             playNotification();
         }
         if (result.leveledUp) playLevelUp();
