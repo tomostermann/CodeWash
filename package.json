@@ -25,7 +25,9 @@
     "lint:ci": "eslint . --max-warnings 63",
     "duplication": "jscpd src --min-tokens 50 --threshold 2 --silent",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
-    "coverage:diff": "node scripts/diff-coverage.mjs"
+    "coverage:diff": "node scripts/diff-coverage.mjs",
+    "theme:check": "node scripts/theme-check.mjs",
+    "theme:new": "node scripts/theme-new.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.555.0",
