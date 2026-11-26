@@ -43,6 +43,9 @@ const renderInPseudo = (ui) =>
     </I18nProvider>,
   )
 
+// Le coffre de butin (toast en bas de l'écran) : on y lit le nom de la matière.
+const lootToast = () => document.querySelector('.animate-toast')
+
 beforeEach(() => {
   localStorage.clear()
   vi.spyOn(Math, 'random').mockReturnValue(0)
@@ -185,6 +188,7 @@ describe('pseudo-langue : derniers textes de App.jsx', () => {
     fireEvent.click(screen.getByText('⟪Enchant!⟫'))
     fireEvent.click(screen.getByText('⟪Skip / Manual Success⟫'))
     expect(screen.getByText('⟪New Rank!⟫')).toBeInTheDocument()
+    expect(lootToast().textContent).toContain('⟪Enchanting Table⟫')
   })
 
   it('Phantom attrapé en combat : image, « +1 Level! » et coffre « Phantom Bonus! »', () => {
@@ -198,6 +202,7 @@ describe('pseudo-langue : derniers textes de App.jsx', () => {
       fireEvent.click(screen.getByAltText('⟪Phantom⟫'))
       expect(screen.getByText('⟪+1 Level!⟫')).toBeInTheDocument()
       expect(screen.getByText('⟪Phantom Bonus!⟫')).toBeInTheDocument()
+      expect(lootToast().textContent).toContain('⟪Enchanting Table⟫')
     } finally {
       vi.useRealTimers()
     }
