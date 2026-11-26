@@ -46,6 +46,9 @@ Add a line in the same PR as the change, under **Unreleased**.
 ### Saves
 - **(player)** **Fixed:** a save that cannot be read is kept under `<key>_broken` instead of being lost under the default values (DEBT-P-01). Key names and save format do not change.
 
+### Microphone
+- **(player)** **Fixed:** when the microphone fails, the Reading card says it, stops listening, and the mic button tries again (DEBT-G-03). In the desktop app it showed « Listening... » for ever with a dead button; after switching it off and on, it restarted without end, and it could start again after the battle. After a death the microphone stayed open and the next Reading battle did not listen: it is now turned off at death. Coverage ratchet 96 / 96 / 95 / 91.
+
 ### Game rules
 - The challenges (math, reading, writing) are drawn from the injected `random`, no longer from `Math.random` (DEBT-G-12): a test gives the draws. Same draws as before with the same seed. `Math.random` in `gameUtils.js` 23 → 6, lint ratchet 93 → 76.
 - The mobs and auras (new profile, old save, next mob, card) are drawn from the injected `random` too (DEBT-G-12). Same draws as before with the same seed. `Math.random` in `gameUtils.js` 6 → 1 (dead code). Ratchets: lint 76 → 69, coverage 95 / 95 / 93 / 89.

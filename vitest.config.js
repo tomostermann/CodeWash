@@ -68,8 +68,9 @@ export default mergeConfig(
           //    instructions 96,12 %, branches 90,58 %.
           lines: 96,
           statements: 96,
-          functions: 94,
-          branches: 90,
+          //    25/11, pannes du micro testées (DEBT-G-03) : fonctions 95,26 %, branches 91,1 %.
+          functions: 95,
+          branches: 91,
           // 2) Code nouveau : le sujet exige une couverture complète de tout code ajouté.
           //    Les dossiers créés pendant le refactoring doivent tenir 80 % chacun.
           'src/platform/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
