@@ -95,7 +95,7 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
                         {isEditing ? (
                             <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
                                 <input type="text" value={tempName} onChange={e => setTempName(e.target.value)} className="bg-black text-white w-full text-2xl font-bold p-0.5 rounded border border-yellow-500 outline-none uppercase" autoFocus />
-                                <button onClick={(e) => { e.stopPropagation(); onRename(id, tempName); setIsEditing(false); }} className="text-green-400 hover:text-green-300"><Check size={24} /></button>
+                                <button onClick={(e) => { e.stopPropagation(); onRename(id, tempName); setIsEditing(false); }} aria-label={t('menu.buttons.confirmName')} className="text-green-400 hover:text-green-300"><Check size={24} /></button>
                             </div>
                         ) : (
                             <div className="bg-black/50 rounded-lg px-5 py-3 border border-white/10 backdrop-blur-sm">
