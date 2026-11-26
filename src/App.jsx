@@ -353,24 +353,13 @@ const App = () => {
                 setIsListening(true);
                 showMicStatus('listening');
             },
+            // A silence, or another tab took the microphone: never restarted on its own, the card
+            // says « Mic Off » and the mic button starts it again.
             onEnd: () => {
                 if (!isCurrent()) return;
+                recognitionRef.current = null;
                 setIsListening(false);
-                // Auto-restart if still in Reading challenge
-                // Note: battlingSkillId is intentionally checked from closure - if battle has ended
-                // by the time this timeout fires, we don't want to restart (which is the desired behavior)
-                if (battlingSkillId === 'reading' || targetId === 'reading') {
-                    // Small delay before restarting to avoid rapid restarts
-                    setTimeout(() => {
-                        // Double-check that we're still in reading challenge
-                        if (battlingSkillId === 'reading' && isCurrent()) {
-                            recognitionRef.current = null; // Clear ref to allow restart
-                            startVoiceListener(targetId);
-                        }
-                    }, 100);
-                } else {
-                    showMicStatus('off');
-                }
+                showMicStatus('off');
             },
             onError: (code, kind) => {
                 if (code === 'no-speech') return; // A silence: listening goes on

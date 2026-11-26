@@ -47,6 +47,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 - **(player)** **Fixed:** a save that cannot be read is kept under `<key>_broken` instead of being lost under the default values (DEBT-P-01). Key names and save format do not change.
 
 ### Microphone
+- **(player)** **Fixed:** after a silence (or when another tab takes the microphone), the Reading card showed « Listening... » with a dead mic button. It now says « Mic Off » and the button starts listening again. The microphone no longer restarts on its own: it did only after being started by hand, and then without end.
 - **(player)** **Fixed:** when the microphone fails, the Reading card says it, stops listening, and the mic button tries again (DEBT-G-03). In the desktop app it showed « Listening... » for ever with a dead button; after switching it off and on, it restarted without end, and it could start again after the battle. After a death the microphone stayed open and the next Reading battle did not listen: it is now turned off at death. Coverage ratchet 96 / 96 / 95 / 91.
 
 ### Game rules

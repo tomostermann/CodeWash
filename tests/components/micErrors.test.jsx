@@ -228,3 +228,40 @@ describe('erreur ou fin tardive d’une ancienne écoute', () => {
     expect(screen.queryByText('Listening...')).toBeNull()
   })
 })
+
+// Fin normale de l'écoute : un silence, ou un autre onglet qui prend le micro (aborted).
+// Le micro ne redémarre jamais seul : la carte le dit et l'enfant touche le bouton.
+describe('fin normale de l’écoute', () => {
+  const stopButton = () => document.querySelector('button svg[class*="mic"]').closest('button')
+  const settle = () => act(() => vi.advanceTimersByTime(1000))
+
+  it('après un silence : « Mic Off », et le bouton relance', () => {
+    startReading()
+    act(() => last().onend())
+    settle()
+    expect(screen.getByText('Mic Off')).toBeInTheDocument()
+    expect(screen.queryByText('Listening...')).toBeNull()
+    fireEvent.click(micButton())
+    expect(instances).toHaveLength(2)
+  })
+
+  it('micro relancé à la main puis silence : ne repart pas seul', () => {
+    startReading()
+    fireEvent.click(stopButton())
+    fireEvent.click(micButton())
+    act(() => last().onstart())
+    act(() => last().onend())
+    settle()
+    expect(instances).toHaveLength(2)
+    expect(screen.getByText('Mic Off')).toBeInTheDocument()
+  })
+
+  it('micro pris par un autre onglet (aborted) : « Mic Off », le bouton relance', () => {
+    startReading()
+    act(() => last().onerror({ error: 'aborted' }))
+    act(() => last().onend())
+    expect(screen.getByText('Mic Off')).toBeInTheDocument()
+    fireEvent.click(micButton())
+    expect(instances).toHaveLength(2)
+  })
+})
