@@ -100,8 +100,8 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
                         ) : (
                             <div className="bg-black/50 rounded-lg px-5 py-3 border border-white/10 backdrop-blur-sm">
                                 <div className="group/name flex items-center justify-center gap-2 flex-wrap">
-                                    <span className="text-slate-300 text-lg font-bold">P{id},</span>
-                                    <h3 className={`text-2xl font-bold uppercase truncate leading-none ${isCurrent ? 'text-yellow-100 drop-shadow-md' : 'text-white'}`} style={{ fontFamily: 'sans-serif', textShadow: '2px 2px 0 #000' }}>{name},</h3>
+                                    <span className="text-slate-300 text-lg font-bold">P{id}</span>
+                                    <h3 className={`text-2xl font-bold uppercase truncate leading-none ${isCurrent ? 'text-yellow-100 drop-shadow-md' : 'text-white'}`} style={{ fontFamily: 'sans-serif', textShadow: '2px 2px 0 #000' }}>{name}</h3>
                                     <Heart className={`fill-red-600 text-red-800 ${isCurrent ? 'animate-pulse' : ''}`} size={24} />
                                     <span className="text-lg text-slate-400 uppercase tracking-wider">{t('menu.profile.level')}</span>
                                     <span className="text-2xl font-bold text-white leading-none">{stats ? stats.totalLevel : 0}</span>

@@ -46,7 +46,7 @@ describe('renommage du profil courant', () => {
     const { container } = render(<App />)
     rename(container, 'Lina')
     expect(readJson('heroProfileNames_v1')).toEqual({ 1: 'Lina', 2: 'Player 2', 3: 'Player 3' })
-    expect(screen.getByText('Lina,')).toBeInTheDocument()
+    expect(screen.getByText('Lina')).toBeInTheDocument()
   })
 
   it('aucune validation : un nom vide ou fait d’espaces est accepté', () => {

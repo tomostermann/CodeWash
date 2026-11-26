@@ -257,9 +257,10 @@ describe('changement de profil depuis les réglages', () => {
 
   const switchToProfile2 = () => {
     render(<App />)
-    // Le tiroir des réglages est toujours rendu (caché hors écran). Le nom du profil y est
-    // affiché suivi d'une virgule (« Player 2, ») : défaut visible, noté au registre.
-    fireEvent.click(screen.getByText('Player 2,'))
+    // Le tiroir des réglages est toujours rendu (caché hors écran). Le numéro et le nom du
+    // profil y sont affichés sans virgule derrière (DEBT-P-21).
+    expect(screen.getByText('P2')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Player 2'))
   }
 
   it('charge les compétences et le thème du profil choisi, et le mémorise comme courant', () => {
