@@ -91,7 +91,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | #47 | fixed |
 | DEBT-P-19 | Login date logic copied instead of calling `recordLoginDate` | testability | low | high | 3 | P2 | S | | fixed |
 | DEBT-P-20 | Misleading comment on badge tiers | docs | low | medium | 2 | P3 | S | #48 | fixed |
-| DEBT-P-21 | Stray comma on profile cards | bug | low | high | 3 | P2 | S | #49 | open |
+| DEBT-P-21 | Stray comma on profile cards | bug | low | high | 3 | P2 | S | #49 | fixed |
 | DEBT-P-22 | Icon-only buttons have no accessible name | bug | medium | medium | 4 | P2 | S | #50 | open |
 | DEBT-P-23 | Bug report window is empty | bug | low | medium | 2 | P3 | S | #51 | open |
 | DEBT-P-24 | Reset keeps the profile's cosmetics | bug | low | medium | 2 | P3 | S | #52 | tested |
@@ -863,8 +863,9 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Impact**: The player sees « P2, Player 2, ».
 - **Evidence**: Open settings; tests have to look for the text `Player 2,`.
 - **Plan**: Remove the comma, update the test selector.
+- **Fix**: 26 Nov, branch `fix/profile-comma`. Both commas removed (`P{id},` and `{name},`): the card now reads « P2 Player 2 ♥ LEVEL 12 ». Tests changed first: `persistence.test.jsx` now looks for `P2` and `Player 2` (3 tests failed before the fix); `profile-actions.test.jsx` looked for `Lina,` and now for `Lina`.
 - **Issue**: #49
-- **Status**: open
+- **Status**: fixed
 
 ### DEBT-P-22: Icon-only buttons have no accessible name
 - **Where**: `src/App.jsx:1211-1290`

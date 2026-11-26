@@ -46,6 +46,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 
 ### Saves
 - **(player)** **Fixed:** a save that cannot be read is kept under `<key>_broken` instead of being lost under the default values (DEBT-P-01). Key names and save format do not change.
+- **(player)** **Fixed:** the profile cards in Settings showed a stray comma after the number and the name (« P2, Player 2, »). They now read « P2 Player 2 » (DEBT-P-21).
 
 ### Microphone
 - **(player)** **Fixed:** after a silence (or when another tab takes the microphone), the Reading card showed « Listening... » with a dead mic button. It now says « Mic Off » and the button starts listening again. The microphone no longer restarts on its own: it did only after being started by hand, and then without end.
