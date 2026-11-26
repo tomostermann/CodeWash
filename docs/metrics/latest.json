@@ -1,7 +1,7 @@
 {
   "label": "latest",
-  "date": "2026-11-25",
-  "commit": "6024bb5",
+  "date": "2026-11-26",
+  "commit": "07bc983",
   "tag": null,
   "thresholds": {
     "complexity": 10,
@@ -10,8 +10,8 @@
   },
   "size": {
     "files": 83,
-    "lines": 8184,
-    "codeLines": 7396,
+    "lines": 8186,
+    "codeLines": 7398,
     "filesOverLimit": 7,
     "largest": [
       {
@@ -67,7 +67,7 @@
     ]
   },
   "complexity": {
-    "functions": 616,
+    "functions": 617,
     "average": 2.4,
     "max": 76,
     "overLimit": 13,
@@ -196,10 +196,10 @@
       },
       {
         "file": "src/hooks/useBattle.js",
-        "line": 36,
+        "line": 37,
         "name": "useBattle",
         "complexity": 1,
-        "lines": 111
+        "lines": 112
       },
       {
         "file": "src/hooks/usePersistence.js",
@@ -335,9 +335,9 @@
       "byFile": {}
     },
     "setTimeout/setInterval": {
-      "total": 29,
+      "total": 28,
       "byFile": {
-        "src/App.jsx": 5,
+        "src/App.jsx": 4,
         "src/components/PhantomEvent.jsx": 3,
         "src/games/memory/MemoryPanel.jsx": 3,
         "src/games/patterns/PatternsPanel.jsx": 5,
@@ -384,7 +384,7 @@
     }
   },
   "bundle": {
-    "buildSeconds": 0.7,
+    "buildSeconds": 1,
     "jsKb": 379,
     "jsGzipKb": 114,
     "cssKb": 62,
@@ -427,12 +427,12 @@
     ]
   },
   "tests": {
-    "testFiles": 60,
+    "testFiles": 61,
     "coverage": {
-      "lines": 96.55,
-      "statements": 96.14,
-      "functions": 94.81,
-      "branches": 90.6
+      "lines": 96.9,
+      "statements": 96.58,
+      "functions": 95.46,
+      "branches": 91.38
     }
   }
 }

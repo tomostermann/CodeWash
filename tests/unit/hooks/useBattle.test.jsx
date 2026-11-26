@@ -168,7 +168,7 @@ describe('bonne réponse', () => {
     run((b) => b.answer('math', 'x'))
     run((b) => b.answer('math', 'x'))
     expect(showLoot).toHaveBeenCalledWith(
-      expect.objectContaining({ level: 20, itemKey: 'newRank' }),
+      expect.objectContaining({ level: 20, skillId: 'math', itemKey: 'newRank' }),
     )
     expect(sounds.playLevelUp).toHaveBeenCalled()
   })

@@ -76,13 +76,18 @@ The app is created in `release/mac-arm64/Level Up RPG.app` (unsigned, about 530 
 
 ```txt
 src/
-├── App.jsx            # Composition + battle logic (1 188 lines, was 1 493, `npm run metrics`)
-├── main.jsx           # Entry point: loading screen first, then start.jsx (the game, see docs/architecture-current.md)
-├── components/        # Skill cards (mini-games), drawers, modals, UI
-├── hooks/             # Platform state: useProfiles, usePersistence, useAchievements, useCarousel; drawers: useWasOpened; startup: useStartup; messages: useAutoClear
+├── main.jsx           # Entry point: loading screen first, then start.jsx (see docs/architecture-current.md)
+├── start.jsx          # Mounts the game inside I18nProvider
+├── Game.jsx           # The game and the loading screen that covers it until it is ready
+├── App.jsx            # Composition: profiles, carousel, drawers, music, microphone (744 lines, was 1 493, `npm run metrics`)
+├── components/        # Skill card, drawers, modals, profile card, UI, Phantom fly-by
+├── games/             # One folder per mini-game, listed in registry.js; battle/rules.js: hit, defeat, death (pure)
+├── hooks/             # Platform state: useProfiles, usePersistence, useAchievements, useCarousel, useBattle; drawers: useWasOpened; startup: useStartup; messages: useAutoClear
+├── i18n/              # t(), language files in locales/<code>/ (en, fr), chosen language (I18nProvider)
 ├── platform/          # Save format (profileSave.js, versioned)
-├── services/          # I/O adapters, injected: storage, clock, random, speech, audio; startup: startup, preloader, loadingScreen
-├── constants/         # Game data, themes, achievements, asset paths
+├── services/          # I/O adapters, injected: storage, clock, random, speech, audio, trivia; startup: startup, preloader, loadingScreen
+├── themes/            # One manifest per theme (minecraft, kpop, pokemon, spy), checked by validateTheme.js
+├── constants/         # Game data, achievements, asset paths
 └── utils/             # Game rules, sounds, achievements
 tests/
 ├── characterization/  # Freeze the behavior of critical flows through <App />
@@ -125,10 +130,10 @@ Each gate fails the CI. **Team rule: every change goes through a pull request, m
 | Gate | Command | Rule |
 |---|---|---|
 | Tests | `npm run coverage` | Every test passes |
-| Coverage, whole project | `npm run coverage` | Never below the measured level (ratchet in `vitest.config.js`, history in its comments: 23 % lines on 16 Nov, 86 % lines, 85 % statements, 82 % functions, 78 % branches on 20 Nov) |
+| Coverage, whole project | `npm run coverage` | Never below the measured level (ratchet in `vitest.config.js`, history in its comments: 23 % lines on 16 Nov, 86 % lines, 85 % statements, 82 % functions, 78 % branches on 20 Nov; 96 % lines, 96 % statements, 95 % functions, 91 % branches on 25 Nov) |
 | Coverage, new code | `npm run coverage` | 80 % in every folder created by the refactoring: `src/services`, `src/hooks`, `src/platform`, `src/i18n`, `src/games`, `src/themes` |
 | Diff coverage (pull requests) | `npm run coverage && npm run coverage:diff` | 100 % of the executable lines of a new file in `src/`, 80 % of the lines changed in an existing file, compared with `origin/dev` |
-| Static analysis | `npm run lint:ci` | ESLint + **SonarJS** (the SonarQube rules, run in the CI as an ESLint plugin): cognitive complexity, duplicated branches, uncontrolled randomness, unused code… 0 errors. Legacy findings are warnings, capped at their current count (`--max-warnings 95` on 25 Nov after the battle left `App.jsx`, was 123 on 24 Nov, 138 on 20 Nov and 147 before, lowered in every PR that removes some). New code (`src/services`, `src/hooks`, `src/platform`, `src/i18n`, `src/games`, `src/themes`): SonarJS findings are errors |
+| Static analysis | `npm run lint:ci` | ESLint + **SonarJS** (the SonarQube rules, run in the CI as an ESLint plugin): cognitive complexity, duplicated branches, uncontrolled randomness, unused code… 0 errors. Legacy findings are warnings, capped at their current count (`--max-warnings 63` on 25 Nov once the randomness was injected, 95 that morning after the battle left `App.jsx`, 123 on 24 Nov, 138 on 20 Nov and 147 before, lowered in every PR that removes some). New code (`src/services`, `src/hooks`, `src/platform`, `src/i18n`, `src/games`, `src/themes`): SonarJS findings are errors |
 | Duplication | `npm run duplication` | jscpd, at most 2 % duplicated lines in `src/` (limit 6 % until 25 Nov; 5.95 % on 12 Nov, 5.29 % on 23 Nov, 0.99 % on 25 Nov) |
 | Dependencies | `npm run audit:prod` | No high or critical vulnerability in the dependencies shipped with the game |
 | Format | `npm run format:check` | Prettier (see DEBT-P-06 for the excluded legacy files) |
@@ -149,7 +154,7 @@ The Windows build (`build-exe.yml`) still targets `windows-latest` and cannot ru
 
 Every known problem is in the [debt register](docs/DEBT.md), with a GitHub issue for most of them. What is left, why, and where to start: [Residual debt](docs/DEBT.md#residual-debt-for-the-next-team). What a player or the next team meets first:
 
-- **Voice does not work in the desktop app** (DEBT-G-03). Electron has no access to Google's speech service, which Chrome uses. In the app, use « Skip / Manual Success ».
+- **Voice does not work in the desktop app** (DEBT-G-03). Electron has no access to Google's speech service, which Chrome uses. The card says « Mic not available »; use « Skip / Manual Success ».
 - **No `.exe` from the CI** (DEBT-P-07): it needs a Windows runner. Build it by hand on Windows with `npm run electron:build`.
 - **Electron is outdated** (DEBT-P-08): upgrading it means checking the desktop app by hand.
 - **Heavy music** (DEBT-G-02): 6 `.wav` tracks, 190 MB, slow to clone and to package. Not loaded at startup.

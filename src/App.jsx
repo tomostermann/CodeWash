@@ -79,6 +79,7 @@ const App = () => {
         skills, setSkills, setStats, checkAchievements, random, showLoot: setLootBox,
         // A new reading word must not be judged on what was heard for the previous one
         onNewChallenge: (challengeType) => { if (challengeType === 'reading') setSpokenText(''); },
+        onDeath: () => stopVoiceRecognition(),
     });
     const {
         isDragging, visibleItems, step, startDrag, moveDrag, endDrag, clickCard,
@@ -233,8 +234,8 @@ const App = () => {
         const skillConfig = SKILL_DATA.find(s => s.id === skillId);
         if (skillConfig) {
             setLootBox({ 
+                skillId, 
                 level: skills[skillId].level + 1, 
-                skillName: skillConfig.fantasyName, 
                 itemKey: 'phantomBonus', 
                 img: HOSTILE_MOBS['Phantom']
             });
@@ -341,36 +342,34 @@ const App = () => {
             return;
         }
         
-        recognitionRef.current = speech.listen({
+        // Only the current listening counts: an old one, stopped or failed, may still send an event.
+        // (null === null while listen() runs: start() can fail before it returns.)
+        let recognition = null;
+        let failed = false;
+        const isCurrent = () => recognitionRef.current === recognition;
+        recognition = speech.listen({
             onStart: () => {
+                if (!isCurrent()) return;
                 setIsListening(true);
                 showMicStatus('listening');
             },
+            // A silence, or another tab took the microphone: never restarted on its own, the card
+            // says « Mic Off » and the mic button starts it again.
             onEnd: () => {
+                if (!isCurrent()) return;
+                recognitionRef.current = null;
                 setIsListening(false);
-                // Auto-restart if still in Reading challenge
-                // Note: battlingSkillId is intentionally checked from closure - if battle has ended
-                // by the time this timeout fires, we don't want to restart (which is the desired behavior)
-                if (battlingSkillId === 'reading' || targetId === 'reading') {
-                    // Small delay before restarting to avoid rapid restarts
-                    setTimeout(() => {
-                        // Double-check that we're still in reading challenge
-                        if (battlingSkillId === 'reading') {
-                            recognitionRef.current = null; // Clear ref to allow restart
-                            startVoiceListener(targetId);
-                        }
-                    }, 100);
-                } else {
-                    showMicStatus('off');
-                }
+                showMicStatus('off');
             },
             onError: (code, kind) => {
                 if (code === 'no-speech') return; // A silence: listening goes on
                 console.error('[Speech Recognition] Error:', code, kind);
-                if (code === 'not-allowed') {
-                    showMicStatus('denied');
-                    setIsListening(false);
-                }
+                if (kind === 'ignore' || !isCurrent()) return;
+                // Not restarted: the card says it, the mic button tries again (DEBT-G-03)
+                failed = true;
+                recognitionRef.current = null;
+                setIsListening(false);
+                showMicStatus(kind === 'permission' ? 'denied' : 'unavailable');
             },
             // t is already upper-cased and stripped of punctuation by the adapter.
             onResult: (t) => {
@@ -387,6 +386,7 @@ const App = () => {
                 }
             },
         });
+        recognitionRef.current = failed ? null : recognition;
     };
 
     // Toggle mic on/off when mic button is clicked
@@ -682,7 +682,7 @@ const App = () => {
                     })}
                 </div>
             </main>
-            {lootBox && <div className="fixed bottom-8 left-1/2 z-50 animate-toast w-full max-w-2xl pointer-events-none transform -translate-x-1/2"><div className="bg-black/80 border-4 border-yellow-500 rounded-full p-4 px-12 flex items-center justify-between shadow-[0_0_30px_rgba(255,215,0,0.6)] backdrop-blur-md mx-4"><div className="flex items-center gap-4"><div className="bg-yellow-500/20 p-3 rounded-full border-2 border-yellow-400"><Gift size={32} className="text-yellow-300 animate-bounce" /></div><div className="text-left"><h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1">{t('menu.lootBox.levelReached', { level: lootBox.level })}</h2><p className="text-stone-300 text-sm">{lootBox.skillName}</p></div></div><div className="text-right pl-8 border-l-2 border-stone-600 flex items-center gap-4"><SafeImage src={lootBox.img} alt={t('menu.lootBox.badgeAlt')} className="w-12 h-12 object-contain" /><div><p className="text-stone-400 text-xs uppercase tracking-wider">{t('menu.lootBox.unlocked')}</p><p className="text-2xl text-green-400 font-bold">{t(`menu.lootBox.${lootBox.itemKey}`)}</p></div></div></div></div>}
+            {lootBox && <div className="fixed bottom-8 left-1/2 z-50 animate-toast w-full max-w-2xl pointer-events-none transform -translate-x-1/2"><div className="bg-black/80 border-4 border-yellow-500 rounded-full p-4 px-12 flex items-center justify-between shadow-[0_0_30px_rgba(255,215,0,0.6)] backdrop-blur-md mx-4"><div className="flex items-center gap-4"><div className="bg-yellow-500/20 p-3 rounded-full border-2 border-yellow-400"><Gift size={32} className="text-yellow-300 animate-bounce" /></div><div className="text-left"><h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1">{t('menu.lootBox.levelReached', { level: lootBox.level })}</h2><p className="text-stone-300 text-sm">{t(`games.skills.${lootBox.skillId}.fantasyName`)}</p></div></div><div className="text-right pl-8 border-l-2 border-stone-600 flex items-center gap-4"><SafeImage src={lootBox.img} alt={t('menu.lootBox.badgeAlt')} className="w-12 h-12 object-contain" /><div><p className="text-stone-400 text-xs uppercase tracking-wider">{t('menu.lootBox.unlocked')}</p><p className="text-2xl text-green-400 font-bold">{t(`menu.lootBox.${lootBox.itemKey}`)}</p></div></div></div></div>}
             
             {/* Achievement Toast */}
             {achievementToast && (
