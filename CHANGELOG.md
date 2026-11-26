@@ -61,6 +61,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 - Trivia draws its offline question and the order of the answers from the game's `random` (DEBT-G-12), no longer from one made by the deck. Offline, a seeded game asks the same questions with the answers in the same order; the questions of the API come from the network, so they cannot be replayed. The draws after a Trivia question shift, with no effect for the player (the game has no seed).
 
 ### Quality gates
+- `electron/` is linted too (DEBT-P-03): CommonJS, Node globals, ESLint and SonarJS recommended rules as errors. `electron/main.cjs` had nothing to fix.
 - ESLint refuses `Math.random` outside `src/services/random.js` (DEBT-G-12, fixed). The last other call was in `getItemsForLength`, dead code, deleted (49 lines, DEBT-G-14). Ratchets: lint 65 → 63, coverage 96 / 96 / 94 / 90.
 - Unused `.aura-*` styles deleted from `GlobalStyles.jsx`; no rule in use changes (DEBT-P-16).
 - No more `console.log` in the game, one of them wrote what the child said to the microphone (DEBT-P-15); ESLint refuses new ones.

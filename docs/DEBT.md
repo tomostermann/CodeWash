@@ -73,7 +73,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-19 | Spy theme shows the Minecraft background | bug | medium | high | 6 | P2 | S | | fixed |
 | DEBT-P-01 | Errors swallowed on first launch | bug | low | high | 3 | P2 | S | #2 | fixed |
 | DEBT-P-02 | No Content-Security-Policy in Electron | security | medium | low | 2 | P3 | S | #4 | open |
-| DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | open |
+| DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | fixed |
 | DEBT-P-04 | Public release on every push to `main` | tooling | medium | high | 6 | P1 | S | #6 | fixed |
 | DEBT-P-05 | CI on Node 20, project on Node 24 | tooling | low | medium | 2 | P3 | S | #8 | fixed |
 | DEBT-P-06 | Legacy code not covered by the format check | tooling | low | low | 1 | P3 | S | #35 | open |
@@ -190,10 +190,9 @@ Three reasons come back:
 | G-17 | `0 - 1 = -1` from difficulty 3 | Order: kept by the refactorings, which change no behavior | Draw `b` in `[0, a]`, flip the test |
 | G-18 | A 9-letter word and a phrase in the 8-letter list | Decision (client: personal message?) | Ask, then move them |
 | P-02 | No Content-Security-Policy | Order | See the entry: host two patterns first |
-| P-03 | `electron/` is not linted | Order | Remove it from the ignore list |
 | P-06 | Legacy code not formatted | Risk: conflicts with open branches | One commit when no branch is open |
 | P-14 | Volumes are not saved | Order | Save them with the storage adapter |
-| P-20, P-21, P-22, P-27 | Wrong comment, stray comma, buttons without a name, wrong level in a message | Order: small and visible, no risk | One PR each, a test freezes P-27 |
+| P-22, P-27 | The − and + difficulty buttons of the skill cards have no name (Game zone; the Platform ones are done); wrong level in the boss message | Order: small and visible, no risk | `aria-label` in `SkillCard.jsx`; flip the test that freezes P-27 |
 | P-23 | Bug report window is empty | Decision: Bug reporting is not one of our missions | Link a form, or remove the menu entry |
 | P-24, P-25 | Reset keeps the cosmetics; difficulty 2 opens before the boss | Decision (rule of the game) | Choose the rule, flip the test |
 | P-26 | The parental check is a quiz with a fixed answer | Decision (client) | A PIN, and a way out of parent mode |
@@ -603,7 +602,8 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: `globalIgnores([… 'electron' …])` in `eslint.config.js`; the only file is `electron/main.cjs`.
 - **Plan**: remove it from the ignore list, add a block for `electron/*.cjs` (Node globals, CommonJS), fix what it reports.
 - **Issue**: #5
-- **Status**: open
+- **Fix**: 26 Nov, branch `fix/lint-electron`. `electron` leaves the ignore list; a block for `electron/**/*.cjs` (CommonJS, Node globals, ESLint recommended + SonarJS recommended as errors). `electron/main.cjs` (63 lines) reports nothing. Checked that the folder is really linted: a throwaway file with an unused variable and an unknown function gave 3 errors. Not covered: `electron/` is still outside the format check (DEBT-P-06).
+- **Status**: fixed
 
 ### DEBT-P-04: Public release on every push to `main`
 - **Where**: `.github/workflows/build-exe.yml`

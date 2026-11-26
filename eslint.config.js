@@ -6,7 +6,17 @@ import sonarjs from 'eslint-plugin-sonarjs'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'release', 'electron', 'coverage']),
+  globalIgnores(['dist', 'release', 'coverage']),
+  // Processus principal d'Electron : Node, CommonJS (DEBT-P-03).
+  {
+    files: ['electron/**/*.cjs'],
+    extends: [js.configs.recommended, sonarjs.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'commonjs',
+      globals: globals.node,
+    },
+  },
   {
     files: ['**/*.{js,jsx}'],
     extends: [
