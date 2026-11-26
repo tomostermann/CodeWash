@@ -46,7 +46,7 @@ Initializes and starts the speech recognition engine:
 - Creates a new `webkitSpeechRecognition` instance
 - Configures continuous listening mode
 - Sets up event handlers for results, errors, and lifecycle events
-- Implements auto-restart logic to maintain continuous listening during battle
+- Only the current listening counts (`isCurrent()`): an old one, stopped or failed, cannot change the card or open the mic again
 
 #### `toggleMicListener(targetId)`
 Handles mic button clicks:
@@ -71,8 +71,7 @@ Fired when speech recognition starts:
 #### `onend`
 Fired when speech recognition ends:
 - Sets `isListening` state to `false`
-- Auto-restarts if still in Reading battle (continuous mode)
-- Updates spoken text to "Mic Off" if not auto-restarting
+- Shows "Mic Off": never restarted on its own (since 26 Nov, PR #110); the mic button starts it again
 
 #### `onerror`
 Handles speech recognition errors:
@@ -99,10 +98,10 @@ Only real problems are written, once: `[Speech Recognition] Error: <code> <kind>
 **Cause**: Recognition ref exists but listener isn't active
 **Fix**: The new `toggleMicListener` function properly handles this by checking both the ref and the listening state
 
-#### Auto-restart loop
-**Symptoms**: Speech recognition restarts continuously even after battle ends
-**Cause**: `battlingSkillId` check in `onend` handler failing
-**Fix**: Ensure `endBattle()` properly clears the `recognitionRef` before the auto-restart check
+#### "Mic Off" after a silence
+**Symptoms**: The child stops speaking for a few seconds and the card says "Mic Off"
+**Cause**: The browser ends listening after a silence. The automatic restart was removed (PR #110): it only happened when the mic had been started by hand, from a value frozen at that moment
+**Fix**: Tap the mic button. Restarting 2 or 3 times in a row during a Reading battle is written as residual debt in `docs/DEBT.md` (G-03)
 
 #### "Mic permission denied" error
 **Symptoms**: Error message appears, mic doesn't work
@@ -148,6 +147,7 @@ All speech calls go through `src/services/speech.js` (see `docs/adr/0004-speech-
 - [ ] Speak an incorrect word - should show error animation
 - [ ] Click mic button while listening - should turn off
 - [ ] Click mic button while off - should turn on
+- [ ] Stay silent for about 10 s - card says "Mic Off", the mic button starts it again
 - [ ] Close battle card - mic should stop cleanly
 - [ ] Check console for any errors
 
