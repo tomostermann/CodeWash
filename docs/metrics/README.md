@@ -56,16 +56,16 @@ Measured on the `legacy-baseline` code (`src/` identical to tag `legacy-baseline
 
 ## Targets for the end of the project
 
-To be agreed with Imran; first proposal:
+Set on 12 Nov, measured on 25 Nov ([`latest.md`](latest.md)). Why the missed ones are missed: [`DEBT.md`](../DEBT.md#code-health-before-and-after).
 
-| Metric | Target |
-|---|---|
-| Max complexity | ≤ 20 |
-| Functions > 50 lines | ≤ 10 |
-| Duplication | < 3 % |
-| Orphan modules | 0 |
-| Line coverage on game rules (`utils/`, `games/`) | ≥ 80 % |
-| `dist/` | < 50 MB |
+| Metric | Target | 25 Nov |
+|---|---|---|
+| Max complexity | ≤ 20 | 76, missed |
+| Functions > 50 lines | ≤ 10 | 20, missed |
+| Duplication | < 3 % | 0.99 %, met |
+| Orphan modules | 0 | 2, missed |
+| Line coverage on game rules (`utils/`, `games/`) | ≥ 80 % | 98.3 % / 100 %, met |
+| `dist/` | < 50 MB | 241 MB, missed |
 
 ## Performance
 
