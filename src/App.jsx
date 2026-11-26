@@ -38,6 +38,7 @@ import { useAchievements } from './hooks/useAchievements';
 import { useAutoClear } from './hooks/useAutoClear';
 import { usePersistence } from './hooks/usePersistence';
 import { useBattle } from './hooks/useBattle';
+import { useSavedVolume } from './hooks/useSavedVolume';
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -92,8 +93,8 @@ const App = () => {
     const recognitionRef = useRef(null);
     const challengeDataRef = useRef(null);
     const loginTrackedRef = useRef(false); // Track if we've already recorded today's login
-    const [bgmVol, setBgmVol] = useState(0.3);
-    const [sfxVol, setSfxVolState] = useState(0.5);
+    const [bgmVol, setBgmVol] = useSavedVolume(storage, STORAGE_KEYS.BGM_VOLUME, 0.3);
+    const [sfxVol, setSfxVolState] = useSavedVolume(storage, STORAGE_KEYS.SFX_VOLUME, 0.5);
     const [bgmManager] = useState(() => createBGMManager({ random }));
     
     

@@ -26,6 +26,10 @@ export const STORAGE_KEYS = Object.freeze({
     PHANTOM_LAST_SPAWN: 'phantomEvent_lastSpawn_v1',
     /** Language chosen in the menu (`en`, `fr`…), shared by all profiles. */
     LANGUAGE: 'language_v1',
+    /** Music volume (0 to 1), shared by all profiles. */
+    BGM_VOLUME: 'bgmVolume_v1',
+    /** Sound effects volume (0 to 1), shared by all profiles. */
+    SFX_VOLUME: 'sfxVolume_v1',
 });
 
 /** True in `npm run dev`, false in a production build. */
