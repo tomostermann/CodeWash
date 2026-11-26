@@ -105,7 +105,7 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
                                     <Heart className={`fill-red-600 text-red-800 ${isCurrent ? 'animate-pulse' : ''}`} size={24} />
                                     <span className="text-lg text-slate-400 uppercase tracking-wider">{t('menu.profile.level')}</span>
                                     <span className="text-2xl font-bold text-white leading-none">{stats ? stats.totalLevel : 0}</span>
-                                    {isCurrent && <Pencil size={18} className="text-slate-400 group-hover/name:text-yellow-400 transition-colors ml-1" onClick={(e) => { e.stopPropagation(); setIsEditing(true); }} />}
+                                    {isCurrent && <button type="button" aria-label={t('menu.buttons.rename')} className="ml-1 cursor-pointer" onClick={(e) => { e.stopPropagation(); setIsEditing(true); }}><Pencil size={18} className="text-slate-400 group-hover/name:text-yellow-400 transition-colors" /></button>}
                                 </div>
                             </div>
                         )}

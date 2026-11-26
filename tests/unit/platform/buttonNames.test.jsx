@@ -49,3 +49,10 @@ it('le bouton des réglages se trouve par son rôle et son nom (la preuve de la 
   render(<App />)
   expect(screen.getByRole('button', { name: /settings/i })).toBeInTheDocument()
 })
+
+it('le crayon de renommage est un vrai bouton, avec un nom, qui ouvre la saisie du nom', () => {
+  render(<App />)
+  const rename = screen.getByRole('button', { name: /rename profile/i, hidden: true })
+  fireEvent.click(rename)
+  expect(screen.getByDisplayValue(/^Player 1$/)).toBeInTheDocument()
+})

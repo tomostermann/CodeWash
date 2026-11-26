@@ -30,7 +30,8 @@
     "previous": "Compétence précédente",
     "next": "Compétence suivante",
     "close": "Fermer",
-    "confirmName": "Valider le nom"
+    "confirmName": "Valider le nom",
+    "rename": "Renommer le profil"
   },
   "death": {
     "title": "TU ES MORT",
