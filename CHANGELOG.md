@@ -45,6 +45,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 - Runbook: what to do when the Trivia API does not answer, checked in Electron with the API blocked.
 
 ### Saves
+- **(player)** **Fixed:** music and sound volumes are kept between launches (DEBT-P-14), for all profiles (`bgmVolume_v1`, `sfxVolume_v1`). A missing or unreadable value, or a blocked storage, gives the old defaults, 30 % and 50 %.
 - **(player)** **Fixed:** a save that cannot be read is kept under `<key>_broken` instead of being lost under the default values (DEBT-P-01). Key names and save format do not change.
 - **(player)** **Fixed:** the profile cards in Settings showed a stray comma after the number and the name (« P2, Player 2, »). They now read « P2 Player 2 » (DEBT-P-21).
 - **(player)** **Fixed:** nine icon-only buttons of the Platform zone had no name for screen readers: settings, cosmetics, achievements, bug report, the two arrows of the carousel, the check that saves a profile name and the close cross of the reset and parental windows (DEBT-P-22). They now have a translated `aria-label` (`menu.buttons.*`, English and French), checked by a test (menu at start, name being edited, reset and parental windows). Left: the − and + difficulty buttons of the skill cards (Game zone). The rename pencil of the profile card is now a real button, named and usable with the keyboard.

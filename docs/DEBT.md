@@ -84,7 +84,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-11 | `App.jsx` holds all the state and the battle logic | maintainability | high | high | 9 | P1 | L | #40 | fixed |
 | DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | #41 | fixed |
 | DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | fixed |
-| DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | open |
+| DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | fixed |
 | DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | fixed |
 | DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | fixed |
 | DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | #46 | accepted |
@@ -191,7 +191,6 @@ Three reasons come back:
 | G-18 | A 9-letter word and a phrase in the 8-letter list | Decision (client: personal message?) | Ask, then move them |
 | P-02 | No Content-Security-Policy | Order | See the entry: host two patterns first |
 | P-06 | Legacy code not formatted | Risk: conflicts with open branches | One commit when no branch is open |
-| P-14 | Volumes are not saved | Order | Save them with the storage adapter |
 | P-22, P-27 | The − and + difficulty buttons of the skill cards have no name (Game zone; the Platform ones are done); wrong level in the boss message | Order: small and visible, no risk | `aria-label` in `SkillCard.jsx`; flip the test that freezes P-27 |
 | P-23 | Bug report window is empty | Decision: Bug reporting is not one of our missions | Link a form, or remove the menu entry |
 | P-24, P-25 | Reset keeps the cosmetics; difficulty 2 opens before the boss | Decision (rule of the game) | Choose the rule, flip the test |
@@ -762,8 +761,9 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Impact**: The player sets music and sound volume every time the game starts.
 - **Evidence**: Change the volume, restart: back to 0.3 / 0.5. No `localStorage` key for volume.
 - **Plan**: Save volumes through the storage adapter.
+- **Fix**: 26 Nov, branch `fix/save-volumes`. New hook `src/hooks/useSavedVolume.js`: reads the volume once through the storage adapter, keeps the default (0.3 music, 0.5 sounds) when the value is missing, unreadable or outside 0 to 1, and saves a change made by the player (nothing is written at startup: a first launch still writes the same 6 keys, as `persistence.test.jsx` checks). Keys `bgmVolume_v1` and `sfxVolume_v1` (`STORAGE_KEYS`), shared by all profiles like the language. A blocked storage (private mode, quota full) gives the default and a change of volume still works, without being kept, as the language does. Tests first: `useSavedVolume.test.jsx`, 9 tests of the hook (one with a storage that throws, failed before the `try/catch`) and 1 through `<App />` (saved volumes shown on the sliders, a change saved); on the old `App.jsx` the app test fails (slider at 0.3 instead of 0.8). Not tried in the desktop app.
 - **Issue**: #43
-- **Status**: open
+- **Status**: fixed
 
 ### DEBT-P-15: 28 `console.*` calls in `App.jsx`
 - **Where**: `src/App.jsx`
