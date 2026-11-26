@@ -30,7 +30,8 @@
     "previous": "Previous skill",
     "next": "Next skill",
     "close": "Close",
-    "confirmName": "Save name"
+    "confirmName": "Save name",
+    "rename": "Rename profile"
   },
   "death": {
     "title": "YOU DIED",
