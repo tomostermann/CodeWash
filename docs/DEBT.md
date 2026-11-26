@@ -215,6 +215,7 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 | DEBT-P-10, P-11, P-12 | [ADR-0005](adr/0005-split-app-into-hooks.md): platform hooks out of `App.jsx`, save format kept (version field, same key) |
 | DEBT-G-13 (themes) | [ADR-0007](adr/0007-theme-manifests.md): one manifest per theme in `src/themes/`, checked when the game loads |
 | DEBT-P-28, P-29 | [ADR-0008](adr/0008-performance-budget.md): performance budget, checked by `npm run perf` |
+| DEBT-G-09 | [ADR-0009](adr/0009-mini-game-registry.md): one folder per mini-game, listed in a checked registry (`src/games/registry.js`) |
 
 ## Code health: before and after
 

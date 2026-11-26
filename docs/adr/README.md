@@ -5,7 +5,7 @@ An ADR records **one** design decision: the context, what we chose, what we reje
 ## Rules
 
 - One file per decision: `NNNN-short-title.md`, numbered in order, never renumbered (one exception: 0004 had the number of 0002).
-- An accepted ADR is not rewritten. If the decision changes, write a new ADR and mark the old one `Superseded by ADR-NNNN`.
+- An accepted ADR is not rewritten: only its status line, and a dated note saying a planned step was done, may follow progress. If the decision changes, write a new ADR and mark the old one `Superseded by ADR-NNNN`.
 - Link the ADR from the pull request that applies it, and from `docs/DEBT.md` when it creates or settles a debt item.
 
 ## Template
@@ -50,3 +50,4 @@ Each ADR settles or frames debt items of [`docs/DEBT.md`](../DEBT.md); the regis
 | [0006](0006-in-house-i18n.md) | A small in-house i18n, languages found from their folder | Mission Translation | Accepted |
 | [0007](0007-theme-manifests.md) | One manifest per theme, checked when the game loads | DEBT-G-13 (themes part) | Accepted |
 | [0008](0008-performance-budget.md) | A performance budget, checked by `npm run perf` | Mission Improve performance | Accepted |
+| [0009](0009-mini-game-registry.md) | Mini-games live in a registry, one folder per game | DEBT-G-09, mission New game | Accepted |

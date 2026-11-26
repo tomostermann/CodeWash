@@ -41,6 +41,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 - **(player)** **#65** **Fixed:** the Spy theme shows its own background (DEBT-G-19, Game zone).
 
 ### Documentation
+- ADR-0009: the mini-game registry (decision of 23 Nov, written down afterwards). ADR-0004 status updated: `App.jsx` uses the speech adapter.
 - README « Not done, and why » (the old « Known issues » listed fixed bugs) and the residual debt in [`docs/DEBT.md`](docs/DEBT.md#residual-debt-for-the-next-team): the 24 entries left, why, and where to start. Plans and evidence of P-01, P-02 and P-03 written (they said « TODO »), old line numbers corrected.
 - Runbook: what to do when the Trivia API does not answer, checked in Electron with the API blocked.
 

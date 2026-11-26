@@ -1,6 +1,6 @@
 # ADR-0004: Speech recognition goes through one adapter
 
-- **Status**: accepted (adapter done; App.jsx switch proposed to Imran)
+- **Status**: accepted (adapter done; `App.jsx` uses it through `useServices().speech` since the switch by Imran)
 - **Date**: 2026-11-16
 - **Zone**: Jeu (Tom), with one change in App.jsx (Plateforme, Imran)
 - **Debt**: DEBT-G-03
@@ -18,7 +18,7 @@ We also checked the desktop app (`scripts/check-electron-speech.cjs`): in Electr
    - `isAvailable()`: is there a recognition class at all.
    - `listen({ onStart, onResult, onError, onEnd })` starts continuous listening and returns `{ stop() }`, or `null` when speech is not available. `onResult` gets the last transcript, normalized (upper case, no punctuation). `stop()` never throws.
    - `onError(code, kind)` gets the raw code and a kind the game can act on: `ignore`, `permission`, `no-microphone`, `service-unavailable`, `start-failed`, `unknown`.
-2. The answer rule moves to `checkReadingAnswer(spoken, answer)` in `gameUtils.js`: `'correct'` (word or homophone), `'wrong'` (2+ characters), `'ignore'` (noise). `SkillCard` uses it now; `App.jsx` will use it when it switches to the adapter.
+2. The answer rule moves to `checkReadingAnswer(spoken, answer)` in `gameUtils.js`: `'correct'` (word or homophone), `'wrong'` (2+ characters), `'ignore'` (noise). `SkillCard` uses it now; `App.jsx` will use it when it switches to the adapter (done on 20 Nov, `823874a`).
 3. Battle logic (auto-restart, `handleSuccessHit`, React state) stays in the caller. The adapter knows nothing about the game.
 4. Only `webkitSpeechRecognition` is looked up, like the original code, so behavior does not change.
 
@@ -27,7 +27,7 @@ We also checked the desktop app (`scripts/check-electron-speech.cjs`): in Electr
 - Speech handling is tested with a fake recognition class (`tests/unit/speech.test.js`), no `window` stubbing in game code.
 - The "right word" rule exists once instead of twice.
 - The `network` failure in Electron now has a name (`service-unavailable`), which is what the Reading fallback will react to.
-- Until Imran applies the App.jsx change, `App.jsx` still calls the API directly: the adapter is ready but only half used.
+- Until Imran applies the App.jsx change, `App.jsx` still calls the API directly: the adapter is ready but only half used. (Applied on 20 Nov, `823874a`: `App.jsx` gets `speech` from `useServices()`.)
 
 ## Alternatives considered
 
