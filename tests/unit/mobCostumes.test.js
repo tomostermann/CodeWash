@@ -31,8 +31,8 @@ describe('table des costumes', () => {
 })
 
 describe('costumes par thème', () => {
-  it('K-pop, Pokémon et Spy ont des costumes, pas Minecraft', () => {
-    expect(costumedThemes.map(([id]) => id)).toEqual(['kpop', 'pokemon', 'spy'])
+  it('tous les thèmes ont des costumes sauf Minecraft', () => {
+    expect(costumedThemes.map(([id]) => id)).toEqual(['kpop', 'pokemon', 'spy', 'scifi', 'fantasy'])
   })
 
   it.each(costumedThemes)(

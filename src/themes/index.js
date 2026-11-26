@@ -4,10 +4,12 @@ import minecraft from './minecraft.js';
 import kpop from './kpop.js';
 import pokemon from './pokemon.js';
 import spy from './spy.js';
+import scifi from './scifi.js';
+import fantasy from './fantasy.js';
 import { validateTheme } from './validateTheme.js';
 
 export const DEFAULT_THEME_ID = 'minecraft';
-export const THEME_MANIFESTS = [minecraft, kpop, pokemon, spy];
+export const THEME_MANIFESTS = [minecraft, kpop, pokemon, spy, scifi, fantasy];
 
 /**
  * Keep the valid manifests, report the others. The default theme is the fallback of

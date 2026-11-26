@@ -50,6 +50,27 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
+  /* Visible scrollbar in the game's colors: the theme list scrolls once it has more than 2 rows */
+  .scrollbar-game {
+    scrollbar-width: thin;
+    scrollbar-color: #facc15 #1e293b;
+  }
+
+  .scrollbar-game::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  .scrollbar-game::-webkit-scrollbar-track {
+    background: #1e293b;
+    border-radius: 9999px;
+  }
+
+  .scrollbar-game::-webkit-scrollbar-thumb {
+    background: #facc15;
+    border: 2px solid #1e293b;
+    border-radius: 9999px;
+  }
 }
 
 /* Phantom fly-by event animations */

@@ -11,6 +11,8 @@ import {
 import { validateTheme, THEME_SKILL_IDS } from '../../src/themes/validateTheme.js'
 import kpop from '../../src/themes/kpop.js'
 import minecraft from '../../src/themes/minecraft.js'
+import { COSTUME_SLOTS } from '../../src/themes/costumes.js'
+import englishThemes from '../../src/i18n/locales/en/themes.json'
 
 // Copie modifiable d'un manifeste valide, pour fabriquer des thèmes cassés.
 const brokenKpop = (change) => {
@@ -90,4 +92,18 @@ describe('loadThemes : chargement', () => {
   it(`refuse de charger sans thème par défaut valide (${DEFAULT_THEME_ID})`, () => {
     expect(() => loadThemes([kpop], vi.fn())).toThrow('default theme')
   })
+})
+
+describe('traductions des thèmes', () => {
+  // Sans traduction, la carte garde le nom du manifeste (themeText.js) : rien ne casse, mais
+  // un joueur francophone verrait de l'anglais. Les autres langues sont comparées à l'anglais
+  // par tests/unit/i18n/locales.test.js.
+  it.each(THEME_MANIFESTS.map((manifest) => [manifest.id, manifest]))(
+    'le thème %s a ses noms de cartes et de costumes dans themes.json',
+    (id, manifest) => {
+      const texts = englishThemes[id]
+      expect(Object.keys(texts.skills)).toEqual(THEME_SKILL_IDS)
+      if (manifest.costumes) expect(Object.keys(texts.costumes)).toEqual(COSTUME_SLOTS)
+    },
+  )
 })
