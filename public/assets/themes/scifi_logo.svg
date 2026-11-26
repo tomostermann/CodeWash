@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300">
+  <text x="400" y="190" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-size="140" font-weight="bold" letter-spacing="16" fill="#0f172a" stroke="#38bdf8" stroke-width="6" paint-order="stroke">SCI-FI</text>
+  <ellipse cx="400" cy="232" rx="230" ry="14" fill="none" stroke="#a78bfa" stroke-width="8"/>
+  <circle cx="150" cy="70" r="8" fill="#facc15"/>
+  <circle cx="660" cy="60" r="6" fill="#facc15"/>
+  <circle cx="700" cy="110" r="4" fill="#facc15"/>
+</svg>

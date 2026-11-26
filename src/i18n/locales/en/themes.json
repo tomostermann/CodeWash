@@ -72,5 +72,47 @@
       "boss": "Dr. Monocle",
       "overlord": "The Mastermind"
     }
+  },
+  "scifi": {
+    "skills": {
+      "reading": "Signal Decoding",
+      "math": "Navigation",
+      "writing": "Ship Log",
+      "cleaning": "Cargo Bay",
+      "memory": "Star Charts",
+      "patterns": "Hyperdrive",
+      "trivia": "Galactic Archive"
+    },
+    "costumes": {
+      "grunt": "Alien Trooper",
+      "brute": "Asteroid Brute",
+      "critter": "Space Blob",
+      "caster": "Psychic Alien",
+      "flyer": "UFO",
+      "miniboss": "Mech Walker",
+      "boss": "Space Kraken",
+      "overlord": "Star Emperor"
+    }
+  },
+  "fantasy": {
+    "skills": {
+      "reading": "Spellbook",
+      "math": "Alchemy",
+      "writing": "Runes",
+      "cleaning": "Treasure Hoard",
+      "memory": "Enchanted Cards",
+      "patterns": "Ancient Puzzles",
+      "trivia": "Oracle"
+    },
+    "costumes": {
+      "grunt": "Goblin",
+      "brute": "Troll",
+      "critter": "Mushroom Sprite",
+      "caster": "Dark Wizard",
+      "flyer": "Giant Bat",
+      "miniboss": "Stone Golem",
+      "boss": "Dragon",
+      "overlord": "Shadow King"
+    }
   }
 }

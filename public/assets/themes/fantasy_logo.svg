@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300">
+  <text x="400" y="190" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="140" font-weight="bold" font-style="italic" letter-spacing="10" fill="#3b0764" stroke="#fbcfe8" stroke-width="6" paint-order="stroke">Fantasy</text>
+  <path d="M170 238 Q285 210 400 238 T630 238" fill="none" stroke="#86efac" stroke-width="8" stroke-linecap="round"/>
+  <path d="M400 30 L410 56 L436 60 L410 66 L400 92 L390 66 L364 60 L390 56 Z" fill="#facc15"/>
+</svg>

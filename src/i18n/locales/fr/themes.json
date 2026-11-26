@@ -72,5 +72,47 @@
       "boss": "Dr Monocle",
       "overlord": "Le Cerveau"
     }
+  },
+  "scifi": {
+    "skills": {
+      "reading": "Décodage de signaux",
+      "math": "Navigation",
+      "writing": "Journal de bord",
+      "cleaning": "Soute",
+      "memory": "Cartes stellaires",
+      "patterns": "Hyperpropulsion",
+      "trivia": "Archives galactiques"
+    },
+    "costumes": {
+      "grunt": "Soldat alien",
+      "brute": "Brute d'astéroïde",
+      "critter": "Blob spatial",
+      "caster": "Alien psychique",
+      "flyer": "OVNI",
+      "miniboss": "Robot marcheur",
+      "boss": "Kraken de l'espace",
+      "overlord": "Empereur des étoiles"
+    }
+  },
+  "fantasy": {
+    "skills": {
+      "reading": "Grimoire",
+      "math": "Alchimie",
+      "writing": "Runes",
+      "cleaning": "Trésor",
+      "memory": "Cartes enchantées",
+      "patterns": "Énigmes anciennes",
+      "trivia": "Oracle"
+    },
+    "costumes": {
+      "grunt": "Gobelin",
+      "brute": "Troll",
+      "critter": "Lutin champignon",
+      "caster": "Sorcier noir",
+      "flyer": "Chauve-souris géante",
+      "miniboss": "Golem de pierre",
+      "boss": "Dragon",
+      "overlord": "Roi des ombres"
+    }
   }
 }
