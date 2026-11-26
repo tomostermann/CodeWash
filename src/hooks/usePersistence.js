@@ -81,7 +81,7 @@ export const usePersistence = (currentProfile) => {
                 xp: 0, 
                 currentMob: getRandomMob(null, random),
                 difficulty: initialDifficulty,  // Per-skill difficulty (1-7)
-                earnedBadges: [], // Array of earned badge tier numbers (1-7)
+                earnedBadges: [], // Badge tiers won in play: 1-7 (boss level / 20, capped at MAX_DIFFICULTY in battle/rules.js). BADGE_TIERS has 8: tier 8 only comes from Parent Privilege
                 mobHealth: calculateMobHealth(initialDifficulty), // Mob's current HP
                 mobMaxHealth: calculateMobHealth(initialDifficulty), // Mob's max HP
                 lostLevel: false, // True if player died and lost a level

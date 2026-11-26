@@ -90,7 +90,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | #46 | accepted |
 | DEBT-P-18 | `generateChallenge` repeats the game type chain of `SkillCard` | maintainability | medium | high | 6 | P1 | M | #47 | fixed |
 | DEBT-P-19 | Login date logic copied instead of calling `recordLoginDate` | testability | low | high | 3 | P2 | S | | fixed |
-| DEBT-P-20 | Misleading comment on badge tiers | docs | low | medium | 2 | P3 | S | #48 | open |
+| DEBT-P-20 | Misleading comment on badge tiers | docs | low | medium | 2 | P3 | S | #48 | fixed |
 | DEBT-P-21 | Stray comma on profile cards | bug | low | high | 3 | P2 | S | #49 | open |
 | DEBT-P-22 | Icon-only buttons have no accessible name | bug | medium | medium | 4 | P2 | S | #50 | open |
 | DEBT-P-23 | Bug report window is empty | bug | low | medium | 2 | P3 | S | #51 | open |
@@ -812,8 +812,9 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Impact**: The comment says tiers 1-7; `BADGE_TIERS` has 8 and `full_set` needs 8. It already misled us when writing tests.
 - **Evidence**: Read the comment and `BADGE_TIERS`.
 - **Plan**: Fix the comment.
+- **Fix**: 26 Nov, branch `docs/badge-tiers`. Reading `battle/rules.js` showed the old comment was half right: in play a skill only earns tiers 1-7 (`tier <= MAX_DIFFICULTY`, already in the received code: `newTier <= 7`), and `battleRules.test.js` checks that level 160 gives no badge. Only Parent Privilege gives all 8 tiers. The comment now says both. Not changed: `full_set` (8 badges) can therefore only unlock through Parent Privilege; whether tier 8 should be won in play is a game decision, left open.
 - **Issue**: #48
-- **Status**: open
+- **Status**: fixed
 
 ### DEBT-P-21: Stray comma on profile cards
 - **Where**: `src/components/profile/ProfileCard.jsx`, `P{id},`
