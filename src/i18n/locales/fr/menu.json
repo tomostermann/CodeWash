@@ -22,6 +22,16 @@
     "enter": "Plein écran",
     "exit": "Quitter le plein écran"
   },
+  "buttons": {
+    "settings": "Réglages",
+    "cosmetics": "Cosmétiques",
+    "achievements": "Succès",
+    "bugReport": "Signaler un bug",
+    "previous": "Compétence précédente",
+    "next": "Compétence suivante",
+    "close": "Fermer",
+    "confirmName": "Valider le nom"
+  },
   "death": {
     "title": "TU ES MORT",
     "levelLost": "Niveau -1",
