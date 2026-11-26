@@ -2,7 +2,7 @@
 
 What the code looks like **now**, after the refactoring. The map of the code as it was received is [`architecture.md`](architecture.md) (tag `legacy-baseline`); keep it as the "before" picture. Update this file in the PR that changes the structure.
 
-Last update: 23 Nov 2026, `dev` at `24d1ba5` (metrics measured on `1db5015`); startup section, 24 Nov.
+Last update: 26 Nov 2026, `dev` at `07bc983` (metrics measured on the same commit).
 
 ## 1. Layers
 
@@ -11,15 +11,25 @@ The rule: **React code never touches a browser API directly**. It asks a service
 ```mermaid
 graph TD
   subgraph UI["UI (React components)"]
-    App[App.jsx<br/>composition + battle logic]
+    App[App.jsx<br/>composition, music, microphone]
     Comp[components/<br/>SkillCard, drawers, modals]
+    I18n[i18n/<br/>t, language files en, fr]
   end
+
+  subgraph Games["src/games: mini-games"]
+    registry[registry.js<br/>one entry per game]
+    rules[battle/rules.js<br/>hit, defeat, death]
+    triviaDeck[trivia/triviaDeck.js]
+  end
+
+  Themes[themes/<br/>one manifest per theme]
 
   subgraph Hooks["src/hooks: platform and interface state"]
     useProfiles
     usePersistence
     useAchievements
     useCarousel
+    useBattle
     useWasOpened
     useStartup
     useAutoClear
@@ -38,6 +48,8 @@ graph TD
     speech
   end
 
+  trivia[services/trivia.js<br/>default, can be passed in]
+
   soundManager[utils/soundManager.js] --> audio[services/audio.js<br/>imported directly, not injected]
 
   subgraph Browser["Browser / Electron"]
@@ -46,12 +58,23 @@ graph TD
     MathR[Math.random]
     WebSpeech[webkitSpeechRecognition]
     HTMLAudio[HTMLAudioElement]
+    Fetch[fetch: opentdb.com]
   end
 
   App --> Comp
   App --> Hooks
+  App --> I18n
   App --> gameUtils
-  App --> soundManager
+  App -->|createBGMManager random| soundManager
+  Comp --> registry
+  Comp --> Themes
+  Comp --> I18n
+  useBattle --> rules
+  useBattle --> registry
+  rules --> gameUtils
+  registry --> triviaDeck
+  triviaDeck --> trivia
+  trivia --> Fetch
   usePersistence --> profileSave
   usePersistence --> achievementUtils
   useAchievements --> achievementUtils
@@ -71,7 +94,9 @@ graph TD
 |---|---|---|---|
 | UI | `App.jsx`, `components/` | hooks, services, rules | characterization tests through `<App />` (`tests/characterization/`, `tests/components/`) |
 | Platform state | `src/hooks/` | services, rules | `renderHook` + fake services (`tests/unit/hooks/`), 100 % lines |
-| Rules | `src/platform/`, `src/utils/` | nothing from React | plain unit tests (`tests/unit/`) |
+| Mini-games | `src/games/` | rules, services (passed in) | one folder per game, listed in `registry.js` ([`ADD_A_GAME.md`](ADD_A_GAME.md)); `tests/components/gamePanels.test.jsx`, `tests/unit/gamesRegistry.test.js` |
+| Rules | `src/platform/`, `src/utils/`, `src/games/battle/rules.js` | nothing from React | plain unit tests (`tests/unit/`) |
+| Translation | `src/i18n/` | the storage service (chosen language) | `tests/unit/i18n/`, including a pseudo-language that shows any text not going through `t()` ([ADR-0006](adr/0006-in-house-i18n.md)) |
 | I/O adapters | `src/services/` | one browser API each | unit tests with an injected fake backend (`tests/unit/services/`) |
 | Themes | `src/themes/` | nothing (data + checks) | one manifest per theme, checked when the game loads ([ADR-0007](adr/0007-theme-manifests.md)); `tests/unit/themes.test.js` |
 
@@ -89,7 +114,7 @@ graph LR
 
 - In the app there is no provider: `useServices()` returns the real adapters.
 - In a test, `<ServicesProvider services={{ storage, clock }}>` replaces only what the test needs; the rest stays real.
-- `random` is a seeded generator (mulberry32): with a seed, a test gets the same mobs every run.
+- `random` is a seeded generator (mulberry32): with a seed, a test gets the same mobs every run. Since 25 Nov `Math.random` is refused by ESLint everywhere in `src/` except `services/random.js` (tests may still use it) ([ADR-0003](adr/0003-io-adapters.md)); the music manager gets `random` from `App` (`createBGMManager({ random })`) instead of being a global instance.
 
 ## 3. One save, step by step
 
@@ -147,18 +172,20 @@ sequenceDiagram
 
 | Part | Lines (approx.) | Plan |
 |---|---|---|
-| Battle wiring: `startBattle` / `endBattle` add the click sound, the music and the microphone around `useBattle`; phantom event | ~40 | stays. The battle rules moved out on 25 Nov: `src/games/battle/rules.js` (pure) and `src/hooks/useBattle.js` (state, sounds), DEBT-P-11 fixed |
-| Voice listener (uses the `speech` service) | ~100 | stays for now: it answers through `useBattle`'s `answer` |
-| Layout: drawers, modals, carousel markup | ~500 | stays: this is composition |
+| Battle wiring: `startBattle` / `endBattle` add the click sound, the music and the microphone around `useBattle`; phantom event | ~90 | stays. The battle rules moved out on 25 Nov: `src/games/battle/rules.js` (pure) and `src/hooks/useBattle.js` (state, sounds), DEBT-P-11 fixed |
+| Voice listener (uses the `speech` service) | ~75 | stays for now: it answers through `useBattle`'s `answer`. Only the current listening counts (`isCurrent()`); after a silence the card says « Mic Off » and the button starts it again, no automatic restart (G-03) |
+| Layout: drawers, modals, carousel markup | ~290 | stays: this is composition |
 
 ## 6. Numbers
 
 From `npm run metrics` (`docs/metrics/`):
 
-| | Received (12 Nov) | Now (20 Nov) |
-|---|---|---|
-| `App.jsx` lines (`npm run metrics`) | 1,493 | 1,188 |
-| `useState(` calls in `App.jsx` (`grep -c`) | 31 | 19 |
-| Source files | 24 | 37 |
-| Test files | 0 | 24 |
-| Line coverage | n/a | 87 % |
+| | Received (12 Nov) | 20 Nov | Now (26 Nov) |
+|---|---|---|---|
+| `App.jsx` lines (`npm run metrics`) | 1,493 | 1,188 | 744 |
+| `useState(` calls in `App.jsx` (`grep -c`) | 31 | 19 | 13 |
+| Source files | 24 | 37 | 83 |
+| Test files | 0 | 24 | 61 |
+| Line coverage | n/a | 87 % | 96.9 % |
+| Lint warnings (cap of `lint:ci`) | n/a | 138 | 63 |
+| Duplicated lines | 5.95 % | n/a | 0.99 % |
