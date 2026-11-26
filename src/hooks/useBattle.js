@@ -32,8 +32,9 @@ const findSkill = (skillId) => SKILL_DATA.find((skill) => skill.id === skillId);
  * @param {{ next: () => number }} options.random - Draws the challenges and the mobs, places the damage numbers
  * @param {(lootBox: object) => void} options.showLoot - Shows a badge won by beating a boss
  * @param {(challengeType: string) => void} [options.onNewChallenge] - After each new challenge
+ * @param {() => void} [options.onDeath] - When the player dies (App.jsx turns the microphone off)
  */
-export const useBattle = ({ skills, setSkills, setStats, checkAchievements, random, showLoot, onNewChallenge }) => {
+export const useBattle = ({ skills, setSkills, setStats, checkAchievements, random, showLoot, onNewChallenge, onDeath }) => {
     const [battlingSkillId, setBattlingSkillId] = useState(null);
     // Challenges keep the difficulty the battle started with (a boss does not change mid-fight)
     const [battleDifficulty, setBattleDifficulty] = useState(null);
@@ -56,6 +57,7 @@ export const useBattle = ({ skills, setSkills, setStats, checkAchievements, rand
 
     const die = () => {
         playDeath();
+        onDeath?.();
         setShowDeathOverlay(true);
         updateStats((stats) => ({ ...stats, totalDeaths: (stats.totalDeaths || 0) + 1 }), skills, skills);
         if (battlingSkillId) setSkills((prev) => ({ ...prev, [battlingSkillId]: skillAfterDeath(prev[battlingSkillId]) }));

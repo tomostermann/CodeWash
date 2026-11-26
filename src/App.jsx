@@ -79,6 +79,7 @@ const App = () => {
         skills, setSkills, setStats, checkAchievements, random, showLoot: setLootBox,
         // A new reading word must not be judged on what was heard for the previous one
         onNewChallenge: (challengeType) => { if (challengeType === 'reading') setSpokenText(''); },
+        onDeath: () => stopVoiceRecognition(),
     });
     const {
         isDragging, visibleItems, step, startDrag, moveDrag, endDrag, clickCard,
@@ -341,12 +342,19 @@ const App = () => {
             return;
         }
         
-        recognitionRef.current = speech.listen({
+        // Only the current listening counts: an old one, stopped or failed, may still send an event.
+        // (null === null while listen() runs: start() can fail before it returns.)
+        let recognition = null;
+        let failed = false;
+        const isCurrent = () => recognitionRef.current === recognition;
+        recognition = speech.listen({
             onStart: () => {
+                if (!isCurrent()) return;
                 setIsListening(true);
                 showMicStatus('listening');
             },
             onEnd: () => {
+                if (!isCurrent()) return;
                 setIsListening(false);
                 // Auto-restart if still in Reading challenge
                 // Note: battlingSkillId is intentionally checked from closure - if battle has ended
@@ -355,7 +363,7 @@ const App = () => {
                     // Small delay before restarting to avoid rapid restarts
                     setTimeout(() => {
                         // Double-check that we're still in reading challenge
-                        if (battlingSkillId === 'reading') {
+                        if (battlingSkillId === 'reading' && isCurrent()) {
                             recognitionRef.current = null; // Clear ref to allow restart
                             startVoiceListener(targetId);
                         }
@@ -367,10 +375,12 @@ const App = () => {
             onError: (code, kind) => {
                 if (code === 'no-speech') return; // A silence: listening goes on
                 console.error('[Speech Recognition] Error:', code, kind);
-                if (code === 'not-allowed') {
-                    showMicStatus('denied');
-                    setIsListening(false);
-                }
+                if (kind === 'ignore' || !isCurrent()) return;
+                // Not restarted: the card says it, the mic button tries again (DEBT-G-03)
+                failed = true;
+                recognitionRef.current = null;
+                setIsListening(false);
+                showMicStatus(kind === 'permission' ? 'denied' : 'unavailable');
             },
             // t is already upper-cased and stripped of punctuation by the adapter.
             onResult: (t) => {
@@ -387,6 +397,7 @@ const App = () => {
                 }
             },
         });
+        recognitionRef.current = failed ? null : recognition;
     };
 
     // Toggle mic on/off when mic button is clicked
