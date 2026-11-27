@@ -41,12 +41,15 @@ Add a line in the same PR as the change, under **Unreleased**.
 - **(player)** **#65** **Fixed:** the Spy theme shows its own background (DEBT-G-19, Game zone).
 
 ### Documentation
-- README « Not done, and why » (the old « Known issues » listed fixed bugs) and the residual debt in [`docs/DEBT.md`](docs/DEBT.md#residual-debt-for-the-next-team): the 24 entries left, why, and where to start. Plans and evidence of P-01, P-02 and P-03 written (they said « TODO »), old line numbers corrected.
+- ADR-0009: the mini-game registry (decision of 23 Nov, written down afterwards). ADR-0004 status updated: `App.jsx` uses the speech adapter.
+- README « Not done, and why » (the old « Known issues » listed fixed bugs) and the residual debt in [`docs/DEBT.md`](docs/DEBT.md#residual-debt-for-the-next-team): the entries left (20 on 27 Nov), why, and where to start. Plans and evidence of P-01, P-02 and P-03 written (they said « TODO »), old line numbers corrected.
 - Runbook: what to do when the Trivia API does not answer, checked in Electron with the API blocked.
 
 ### Saves
+- **(player)** **Fixed:** music and sound volumes are kept between launches (DEBT-P-14), for all profiles (`bgmVolume_v1`, `sfxVolume_v1`). A missing or unreadable value, or a blocked storage, gives the old defaults, 30 % and 50 %.
 - **(player)** **Fixed:** a save that cannot be read is kept under `<key>_broken` instead of being lost under the default values (DEBT-P-01). Key names and save format do not change.
 - **(player)** **Fixed:** the profile cards in Settings showed a stray comma after the number and the name (« P2, Player 2, »). They now read « P2 Player 2 » (DEBT-P-21).
+- **(player)** **Fixed:** nine icon-only buttons of the Platform zone had no name for screen readers: settings, cosmetics, achievements, bug report, the two arrows of the carousel, the check that saves a profile name and the close cross of the reset and parental windows (DEBT-P-22). They now have a translated `aria-label` (`menu.buttons.*`, English and French), checked by a test (menu at start, name being edited, reset and parental windows). Left: the − and + difficulty buttons of the skill cards (Game zone). The rename pencil of the profile card is now a real button, named and usable with the keyboard.
 
 ### Microphone
 - **(player)** **Fixed:** after a silence (or when another tab takes the microphone), the Reading card showed « Listening... » with a dead mic button. It now says « Mic Off » and the button starts listening again. The microphone no longer restarts on its own: it did only after being started by hand, and then without end.
@@ -60,6 +63,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 - Trivia draws its offline question and the order of the answers from the game's `random` (DEBT-G-12), no longer from one made by the deck. Offline, a seeded game asks the same questions with the answers in the same order; the questions of the API come from the network, so they cannot be replayed. The draws after a Trivia question shift, with no effect for the player (the game has no seed).
 
 ### Quality gates
+- `electron/` is linted too (DEBT-P-03): CommonJS, Node globals, ESLint and SonarJS recommended rules as errors. `electron/main.cjs` had nothing to fix.
 - ESLint refuses `Math.random` outside `src/services/random.js` (DEBT-G-12, fixed). The last other call was in `getItemsForLength`, dead code, deleted (49 lines, DEBT-G-14). Ratchets: lint 65 → 63, coverage 96 / 96 / 94 / 90.
 - Unused `.aura-*` styles deleted from `GlobalStyles.jsx`; no rule in use changes (DEBT-P-16).
 - No more `console.log` in the game, one of them wrote what the child said to the microphone (DEBT-P-15); ESLint refuses new ones.

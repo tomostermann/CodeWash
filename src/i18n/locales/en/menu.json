@@ -22,6 +22,17 @@
     "enter": "Enter fullscreen",
     "exit": "Exit fullscreen"
   },
+  "buttons": {
+    "settings": "Settings",
+    "cosmetics": "Cosmetics",
+    "achievements": "Achievements",
+    "bugReport": "Report a bug",
+    "previous": "Previous skill",
+    "next": "Next skill",
+    "close": "Close",
+    "confirmName": "Save name",
+    "rename": "Rename profile"
+  },
   "death": {
     "title": "YOU DIED",
     "levelLost": "Level -1",

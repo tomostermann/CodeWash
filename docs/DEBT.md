@@ -73,7 +73,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-G-19 | Spy theme shows the Minecraft background | bug | medium | high | 6 | P2 | S | | fixed |
 | DEBT-P-01 | Errors swallowed on first launch | bug | low | high | 3 | P2 | S | #2 | fixed |
 | DEBT-P-02 | No Content-Security-Policy in Electron | security | medium | low | 2 | P3 | S | #4 | open |
-| DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | open |
+| DEBT-P-03 | `electron/` excluded from lint | tooling | low | medium | 2 | P3 | S | #5 | fixed |
 | DEBT-P-04 | Public release on every push to `main` | tooling | medium | high | 6 | P1 | S | #6 | fixed |
 | DEBT-P-05 | CI on Node 20, project on Node 24 | tooling | low | medium | 2 | P3 | S | #8 | fixed |
 | DEBT-P-06 | Legacy code not covered by the format check | tooling | low | low | 1 | P3 | S | #35 | open |
@@ -84,7 +84,7 @@ Risk = impact × likelihood, with low = 1, medium = 2, high = 3. Priority follow
 | DEBT-P-11 | `App.jsx` holds all the state and the battle logic | maintainability | high | high | 9 | P1 | L | #40 | fixed |
 | DEBT-P-12 | Same save key parsed in 4 places, no schema version | maintainability | medium | high | 6 | P1 | M | #41 | fixed |
 | DEBT-P-13 | Timers in effects are never cleared | bug | low | medium | 2 | P3 | S | #42 | fixed |
-| DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | open |
+| DEBT-P-14 | Volumes are not saved between launches | bug | low | high | 3 | P2 | S | #43 | fixed |
 | DEBT-P-15 | 28 `console.*` calls in `App.jsx` | maintainability | low | low | 1 | P3 | S | #44 | fixed |
 | DEBT-P-16 | Dead code in the Plateforme zone | dead code | low | high | 3 | P2 | S | #45 | fixed |
 | DEBT-P-17 | `GlobalStyles.jsx` is CSS in a JS string | maintainability | low | low | 1 | P3 | M | #46 | accepted |
@@ -168,7 +168,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 
 ## Residual debt, for the next team
 
-Checked against the code on 25 Nov: 51 entries, 25 fixed, 2 accepted, 24 left (14 open, 10 only frozen by a test that shows the bug).
+Checked against the code on 27 Nov: 51 entries, 29 fixed, 2 accepted, 20 left (10 open, 10 only frozen by a test that shows the bug).
 
 Three reasons come back:
 
@@ -190,10 +190,8 @@ Three reasons come back:
 | G-17 | `0 - 1 = -1` from difficulty 3 | Order: kept by the refactorings, which change no behavior | Draw `b` in `[0, a]`, flip the test |
 | G-18 | A 9-letter word and a phrase in the 8-letter list | Decision (client: personal message?) | Ask, then move them |
 | P-02 | No Content-Security-Policy | Order | See the entry: host two patterns first |
-| P-03 | `electron/` is not linted | Order | Remove it from the ignore list |
 | P-06 | Legacy code not formatted | Risk: conflicts with open branches | One commit when no branch is open |
-| P-14 | Volumes are not saved | Order | Save them with the storage adapter |
-| P-20, P-21, P-22, P-27 | Wrong comment, stray comma, buttons without a name, wrong level in a message | Order: small and visible, no risk | One PR each, a test freezes P-27 |
+| P-22, P-27 | The − and + difficulty buttons of the skill cards have no name (Game zone; the Platform ones are done); wrong level in the boss message | Order: small and visible, no risk | `aria-label` in `SkillCard.jsx`; flip the test that freezes P-27 |
 | P-23 | Bug report window is empty | Decision: Bug reporting is not one of our missions | Link a form, or remove the menu entry |
 | P-24, P-25 | Reset keeps the cosmetics; difficulty 2 opens before the boss | Decision (rule of the game) | Choose the rule, flip the test |
 | P-26 | The parental check is a quiz with a fixed answer | Decision (client) | A PIN, and a way out of parent mode |
@@ -217,6 +215,7 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 | DEBT-P-10, P-11, P-12 | [ADR-0005](adr/0005-split-app-into-hooks.md): platform hooks out of `App.jsx`, save format kept (version field, same key) |
 | DEBT-G-13 (themes) | [ADR-0007](adr/0007-theme-manifests.md): one manifest per theme in `src/themes/`, checked when the game loads |
 | DEBT-P-28, P-29 | [ADR-0008](adr/0008-performance-budget.md): performance budget, checked by `npm run perf` |
+| DEBT-G-09 | [ADR-0009](adr/0009-mini-game-registry.md): one folder per mini-game, listed in a checked registry (`src/games/registry.js`) |
 
 ## Code health: before and after
 
@@ -603,7 +602,8 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Evidence**: `globalIgnores([… 'electron' …])` in `eslint.config.js`; the only file is `electron/main.cjs`.
 - **Plan**: remove it from the ignore list, add a block for `electron/*.cjs` (Node globals, CommonJS), fix what it reports.
 - **Issue**: #5
-- **Status**: open
+- **Fix**: 26 Nov, branch `fix/lint-electron`. `electron` leaves the ignore list; a block for `electron/**/*.cjs` (CommonJS, Node globals, ESLint recommended + SonarJS recommended as errors). `electron/main.cjs` (63 lines) reports nothing. Checked that the folder is really linted: a throwaway file with an unused variable and an unknown function gave 3 errors. Not covered: `electron/` is still outside the format check (DEBT-P-06).
+- **Status**: fixed
 
 ### DEBT-P-04: Public release on every push to `main`
 - **Where**: `.github/workflows/build-exe.yml`
@@ -762,8 +762,9 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Impact**: The player sets music and sound volume every time the game starts.
 - **Evidence**: Change the volume, restart: back to 0.3 / 0.5. No `localStorage` key for volume.
 - **Plan**: Save volumes through the storage adapter.
+- **Fix**: 26 Nov, branch `fix/save-volumes`. New hook `src/hooks/useSavedVolume.js`: reads the volume once through the storage adapter, keeps the default (0.3 music, 0.5 sounds) when the value is missing, unreadable or outside 0 to 1, and saves a change made by the player (nothing is written at startup: a first launch still writes the same 6 keys, as `persistence.test.jsx` checks). Keys `bgmVolume_v1` and `sfxVolume_v1` (`STORAGE_KEYS`), shared by all profiles like the language. A blocked storage (private mode, quota full) gives the default and a change of volume still works, without being kept, as the language does. Tests first: `useSavedVolume.test.jsx`, 9 tests of the hook (one with a storage that throws, failed before the `try/catch`) and 1 through `<App />` (saved volumes shown on the sliders, a change saved); on the old `App.jsx` the app test fails (slider at 0.3 instead of 0.8). Not tried in the desktop app.
 - **Issue**: #43
-- **Status**: open
+- **Status**: fixed
 
 ### DEBT-P-15: 28 `console.*` calls in `App.jsx`
 - **Where**: `src/App.jsx`
@@ -878,8 +879,11 @@ Other measures: processor used to draw at rest 111 → 49 % ([`perf-aura-glow`](
 - **Impact**: Settings, cosmetics and menu buttons cannot be used with a screen reader, and tests cannot find them by role (fullscreen has an `aria-label`).
 - **Evidence**: `getByRole('button', { name: /settings/i })` finds nothing.
 - **Plan**: Add `aria-label` (translated once i18n lands).
+- **Fix**: 26 Nov, branch `fix/button-names`. Nine icon-only buttons of the Platform zone had no name: settings, cosmetics, achievements (menu icon), bug report, the two arrows of the carousel (`App.jsx`), the check that saves a new profile name (`ProfileCard.jsx`) and the close cross of the reset and parental windows. Each now has a translated `aria-label` (`menu.buttons.*`, English and French). Test first: `buttonNames.test.jsx` lists the buttons without text, `aria-label` or `title` in four states: the menu at start (closed drawers included), the profile name being edited, the reset window and the parental window (both rendered on their own). Before the fix it found these 9 across the four states (6 in the menu, the check in the name being edited, one cross in each window); after the fix, none. It also finds the settings button with `getByRole('button', { name: /settings/i })`.
+- **Fix 2**: 26 Nov, branch `fix/rename-button`. The pencil that starts renaming (`ProfileCard.jsx`) was an icon with a click: no name, no keyboard access, invisible to the test. It is now a `<button>` named « Rename profile » / « Renommer le profil » (`menu.buttons.rename`). Test first: `buttonNames.test.jsx` finds it by role and name and opens the name field with it; it failed before.
+- **Left open**: the − and + difficulty buttons of the skill cards (`SkillCard.jsx`, Game zone, shown once difficulty 2 is unlocked) still have no name. Other states (battle, games, toasts) are not checked by the test. No real screen reader was tried.
 - **Issue**: #50
-- **Status**: open
+- **Status**: open (Platform zone done on 26 Nov; the Game zone buttons are left)
 
 ### DEBT-P-23: Bug report window is empty
 - **Where**: `src/components/modals/BugReportModal.jsx`, opened from the menu (`src/App.jsx:1304`)

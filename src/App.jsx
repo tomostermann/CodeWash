@@ -38,6 +38,7 @@ import { useAchievements } from './hooks/useAchievements';
 import { useAutoClear } from './hooks/useAutoClear';
 import { usePersistence } from './hooks/usePersistence';
 import { useBattle } from './hooks/useBattle';
+import { useSavedVolume } from './hooks/useSavedVolume';
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -92,8 +93,8 @@ const App = () => {
     const recognitionRef = useRef(null);
     const challengeDataRef = useRef(null);
     const loginTrackedRef = useRef(false); // Track if we've already recorded today's login
-    const [bgmVol, setBgmVol] = useState(0.3);
-    const [sfxVol, setSfxVolState] = useState(0.5);
+    const [bgmVol, setBgmVol] = useSavedVolume(storage, STORAGE_KEYS.BGM_VOLUME, 0.3);
+    const [sfxVol, setSfxVolState] = useSavedVolume(storage, STORAGE_KEYS.SFX_VOLUME, 0.5);
     const [bgmManager] = useState(() => createBGMManager({ random }));
     
     
@@ -463,6 +464,7 @@ const App = () => {
                 onClick={() => { setIsMenuOpen(false); setIsCosmeticsOpen(false); setIsSettingsOpen(true); playClick(); }} 
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-all shadow-lg" 
                 style={{ top: '24px', left: '24px' }}
+                aria-label={t('menu.buttons.settings')}
             >
                 <Settings size={48} className="text-slate-400" />
             </button>
@@ -470,6 +472,7 @@ const App = () => {
                 onClick={() => { setIsMenuOpen(false); setIsSettingsOpen(false); setIsCosmeticsOpen(true); playClick(); }} 
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-all shadow-lg" 
                 style={{ top: '24px', left: 'calc(24px + 76px + 12px)' }}
+                aria-label={t('menu.buttons.cosmetics')}
             >
                 <Sparkles size={48} className="text-purple-400" />
             </button>
@@ -537,6 +540,7 @@ const App = () => {
                 onClick={() => { setIsSettingsOpen(false); setIsCosmeticsOpen(false); setIsMenuOpen(true); playClick(); }} 
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-all shadow-lg" 
                 style={{ top: '24px', right: '24px' }}
+                aria-label={t('menu.buttons.achievements')}
             >
                 <Menu size={48} />
             </button>
@@ -555,6 +559,7 @@ const App = () => {
                 onClick={() => { setIsMenuOpen(false); setIsCosmeticsOpen(false); setIsSettingsOpen(false); setIsBugReportOpen(true); playClick(); }} 
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-all shadow-lg" 
                 style={{ bottom: '24px', right: '24px' }}
+                aria-label={t('menu.buttons.bugReport')}
             >
                 <Bug size={48} className="text-red-400" />
             </button>
@@ -574,6 +579,7 @@ const App = () => {
                 {/* Left Chevron - Parenthesis style with gradient fade */}
                 <button 
                     onClick={() => step(-1)} 
+                    aria-label={t('menu.buttons.previous')}
                     className="flex absolute left-0 z-30 items-center justify-center h-full"
                     style={{ 
                         background: 'linear-gradient(to right, rgba(100, 100, 100, 0.6), transparent)',
@@ -601,6 +607,7 @@ const App = () => {
                 {/* Right Chevron - Parenthesis style with gradient fade */}
                 <button 
                     onClick={() => step(1)} 
+                    aria-label={t('menu.buttons.next')}
                     className="flex absolute right-0 z-30 items-center justify-center h-full"
                     style={{ 
                         background: 'linear-gradient(to left, rgba(100, 100, 100, 0.6), transparent)',

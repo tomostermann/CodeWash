@@ -1,6 +1,6 @@
 # ADR-0004: Speech recognition goes through one adapter
 
-- **Status**: Accepted (adapter done; `App.jsx` uses it through `useServices()` since the I/O adapters, ADR-0003)
+- **Status**: Accepted (adapter done; `App.jsx` uses it through `useServices().speech` since the switch by Imran on 20 Nov, `823874a`)
 - **Date**: 2026-11-16
 - **Zone**: Jeu (Tom), with one change in App.jsx (Plateforme, Imran)
 - **Debt**: DEBT-G-03
@@ -27,7 +27,7 @@ We also checked the desktop app (`scripts/check-electron-speech.cjs`): in Electr
 - Speech handling is tested with a fake recognition class (`tests/unit/speech.test.js`), no `window` stubbing in game code.
 - The "right word" rule exists once instead of twice.
 - The `network` failure in Electron now has a name (`service-unavailable`), which is what the Reading fallback will react to.
-- `App.jsx` no longer touches `window.webkitSpeechRecognition`: it gets `speech` from `useServices()` (`src/services/servicesContext.js`) and calls `speech.isAvailable()` and `speech.listen()`. Tests pass a fake speech service the same way as the clock or the storage.
+- `App.jsx` no longer touches `window.webkitSpeechRecognition`: since 20 Nov (`823874a`, Imran) it gets `speech` from `useServices()` (`src/services/servicesContext.js`) and calls `speech.isAvailable()` and `speech.listen()`. Tests pass a fake speech service the same way as the clock or the storage.
 - The error kinds are used: a broken microphone is shown on the card and stopped outside a battle, and the button restarts listening after a silence (PR #109, #110).
 - Still open: voice in the desktop app needs an offline engine (DEBT-G-03, see « Alternatives considered »).
 

@@ -95,7 +95,7 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
                         {isEditing ? (
                             <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
                                 <input type="text" value={tempName} onChange={e => setTempName(e.target.value)} className="bg-black text-white w-full text-2xl font-bold p-0.5 rounded border border-yellow-500 outline-none uppercase" autoFocus />
-                                <button onClick={(e) => { e.stopPropagation(); onRename(id, tempName); setIsEditing(false); }} className="text-green-400 hover:text-green-300"><Check size={24} /></button>
+                                <button onClick={(e) => { e.stopPropagation(); onRename(id, tempName); setIsEditing(false); }} aria-label={t('menu.buttons.confirmName')} className="text-green-400 hover:text-green-300"><Check size={24} /></button>
                             </div>
                         ) : (
                             <div className="bg-black/50 rounded-lg px-5 py-3 border border-white/10 backdrop-blur-sm">
@@ -105,7 +105,7 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
                                     <Heart className={`fill-red-600 text-red-800 ${isCurrent ? 'animate-pulse' : ''}`} size={24} />
                                     <span className="text-lg text-slate-400 uppercase tracking-wider">{t('menu.profile.level')}</span>
                                     <span className="text-2xl font-bold text-white leading-none">{stats ? stats.totalLevel : 0}</span>
-                                    {isCurrent && <Pencil size={18} className="text-slate-400 group-hover/name:text-yellow-400 transition-colors ml-1" onClick={(e) => { e.stopPropagation(); setIsEditing(true); }} />}
+                                    {isCurrent && <button type="button" aria-label={t('menu.buttons.rename')} className="ml-1 cursor-pointer" onClick={(e) => { e.stopPropagation(); setIsEditing(true); }}><Pencil size={18} className="text-slate-400 group-hover/name:text-yellow-400 transition-colors" /></button>}
                                 </div>
                             </div>
                         )}
