@@ -24,7 +24,7 @@ The registry checks each game when the app loads ([`validateGame`](../src/games/
 | Field | Type | What it does |
 |---|---|---|
 | `id` | string | Same value as `challengeType` in `SKILL_DATA`. Lowercase, digits, `-`, `_` |
-| `Panel` | React component | Battle panel. Props: `challenge` (from `createChallenge`) and `onAnswer`; also `difficulty` (1-7), `theme` (active theme manifest) and `speech` (`{ spokenText, isListening, onMicClick }`) for the games that need them |
+| `Panel` | React component | Battle panel. Props: `challenge` (from `createChallenge`) and `onAnswer`; also `difficulty` (1-7), `theme` (active theme manifest) and `speech` (`{ spokenText, micStatus, isListening, onMicClick }`) for the games that need them |
 | `createChallenge` | `(difficulty, random) => challenge` | Next question for a difficulty from 1 to 7, drawn from `random` (`{ next }`). **Synchronous**: the battle opens at once |
 | `onFocus` | `(difficulty) => void`, optional | Called while the card is in the middle of the carousel. Use it to get ready (Trivia fetches questions) |
 | `layout` | `'full'`, optional | The panel takes the whole card during the battle: no mob, no HP bar (Memory) |
@@ -43,11 +43,11 @@ Replace `mygame` by your game's id.
 
 1. **Folder**: create `src/games/mygame/`.
 2. **Challenge**: write `createChallenge(difficulty, random)`. Return a plain object, for example `{ type: 'mygame', question, answer, ... }`. The panel is remounted for each new `challenge.question`, so give every challenge a different `question`. Trivia: [`triviaDeck.js`](../src/games/trivia/triviaDeck.js) (`next`).
-3. **Panel**: write `MyGamePanel.jsx` with props `{ challenge, onAnswer }`. Reuse the look of the other cards: dark box `bg-black/40 border-2 border-[#555]`, buttons with a bottom shadow (`shadow-[0_4px_0_...] active:translate-y-[4px]`). Play sounds through `src/utils/soundManager.js`, never with `new Audio` ([ADR-0002](adr/0002-audio-adapter.md)). Trivia: [`TriviaPanel.jsx`](../src/games/trivia/TriviaPanel.jsx).
+3. **Panel**: write `MyGamePanel.jsx` with props `{ challenge, onAnswer }`. Every text the player reads goes through `t()` from `useI18n()` (`src/i18n/i18nContext.js`): put the strings under `games.mygame.*` in `src/i18n/locales/en/games.json` and `fr/games.json`. Cleaning: [`CleaningPanel.jsx`](../src/games/cleaning/CleaningPanel.jsx). Reuse the look of the other cards: dark box `bg-black/40 border-2 border-[#555]`, buttons with a bottom shadow (`shadow-[0_4px_0_...] active:translate-y-[4px]`). Play sounds through `src/utils/soundManager.js`, never with `new Audio` ([ADR-0002](adr/0002-audio-adapter.md)). Trivia: [`TriviaPanel.jsx`](../src/games/trivia/TriviaPanel.jsx).
 4. **Registry entry**: export the game object from `src/games/mygame/game.js`. Keep it in its own file: code that only needs the data (like `tests/setup.js`) must be able to import it without loading the panel and its sounds. Trivia: [`game.js`](../src/games/trivia/game.js).
 5. **Register it**: add it to the list in [`src/games/registry.js`](../src/games/registry.js): `buildRegistry([triviaGame, myGame])`.
-6. **Card**: add one line to `SKILL_DATA` in [`src/constants/gameData.jsx`](../src/constants/gameData.jsx), with `challengeType: 'mygame'`, `hasChallenge: true`, a `mobOffset` (previous + 4) and an icon in `BASE_ASSETS.skillIcons`. Copy the `trivia` line.
-7. **Themes**: every theme names every card. Add `mygame` to `THEME_SKILL_IDS` in [`src/themes/validateTheme.js`](../src/themes/validateTheme.js), then `skills.mygame: { name, boss }` in each manifest of `src/themes/`. A theme without it is left out at load time with a warning.
+6. **Card**: add one line to `SKILL_DATA` in [`src/constants/gameData.jsx`](../src/constants/gameData.jsx), with `challengeType: 'mygame'`, `hasChallenge: true`, a `mobOffset` (previous + 4) and an icon in `BASE_ASSETS.skillIcons`. Copy the `trivia` line. Then add the card's texts to `src/i18n/locales/en/games.json` and `fr/games.json`, under `skills.mygame`: `name`, `fantasyName`, `actionName`, `taskDescription`. The card reads them from there, not from `SKILL_DATA`; a test fails if they are missing ([`gameZone.test.jsx`](../tests/unit/i18n/gameZone.test.jsx)), and another if a language lacks a key that English has ([`locales.test.js`](../tests/unit/i18n/locales.test.js)).
+7. **Themes**: every theme names every card. Add `mygame` to `THEME_SKILL_IDS` in [`src/themes/validateTheme.js`](../src/themes/validateTheme.js), then `skills.mygame: { name, boss }` in each manifest of `src/themes/`. A theme without it is left out at load time with a warning. To translate a theme's card name, add `<themeId>.skills.mygame` to `src/i18n/locales/<code>/themes.json`; without it the card shows the manifest's name ([`themeText.js`](../src/themes/themeText.js)).
 8. **Tests**: see section 4.
 9. **Docs**: one line in `docs/RECAP_TOM.md` or the README, and an ADR if you made a design choice someone could question.
 
@@ -86,4 +86,4 @@ npm run lint:ci && npm run duplication && npm run format:check && npm run covera
 
 - All seven games are in the registry (DEBT-G-09 fixed on 23 Nov): read any folder of `src/games/` as an example. `src/games/shared/` holds what several panels use (the challenge box, the wrong-answer flash).
 - `SkillCard` still picks the mob shown on a card by `config.id` (chest for cleaning, farm for memory), and hides the battle side panel for memory and cleaning the same way.
-- Game texts are in English only; the game-zone strings are not translated yet.
+- Game texts are translated (English, French) since 25 Nov. Still in English: the Trivia questions, which come from the API, and the Minecraft mob names.

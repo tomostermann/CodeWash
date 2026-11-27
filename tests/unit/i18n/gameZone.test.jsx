@@ -7,6 +7,7 @@ import { SKILL_DATA, THEME_CONFIG } from '../../../src/constants/gameData.jsx'
 import CleaningPanel from '../../../src/games/cleaning/CleaningPanel.jsx'
 import PatternsPanel from '../../../src/games/patterns/PatternsPanel.jsx'
 import I18nProvider from '../../../src/i18n/I18nProvider.jsx'
+import englishGames from '../../../src/i18n/locales/en/games.json'
 import { themeCostumeName, themeSkillName, themeText } from '../../../src/themes/themeText.js'
 
 const inFrench = (ui) => <I18nProvider getBrowserLanguage={() => 'fr-FR'}>{ui}</I18nProvider>
@@ -59,6 +60,17 @@ describe('textes des thèmes', () => {
 
   it('chaque thème chargé a un id, utilisé comme clé de traduction', () => {
     for (const [id, theme] of Object.entries(THEME_CONFIG)) expect(theme.id).toBe(id)
+  })
+})
+
+describe('textes des cartes', () => {
+  // Une carte ajoutée à SKILL_DATA sans ses textes afficherait « games.skills.<id>.name ».
+  it('chaque carte a ses textes en anglais (les autres langues sont vérifiées par locales.test.js)', () => {
+    for (const { id } of SKILL_DATA) {
+      for (const field of ['name', 'fantasyName', 'actionName', 'taskDescription']) {
+        expect(englishGames.skills[id]?.[field], `skills.${id}.${field}`).toBeTruthy()
+      }
+    }
   })
 })
 

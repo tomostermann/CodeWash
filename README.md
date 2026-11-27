@@ -1,6 +1,6 @@
 # Level Up RPG
 
-Educational game for children: each skill (Reading, Math, Writing, Cleaning, Memory, Patterns) is a mini-game where you beat mobs and bosses by answering challenges. It runs in the browser or as a desktop app (Electron).
+Educational game for children: each skill (Reading, Math, Writing, Cleaning, Memory, Patterns, Trivia) is a mini-game where you beat mobs and bosses by answering challenges. It runs in the browser or as a desktop app (Electron), in English or French, with six themes (Minecraft, K-pop, Pokemon, Spy, Sci-Fi, Fantasy).
 
 ![Main menu](screenshots/image1.png)
 
@@ -41,6 +41,7 @@ npm ci
 | Format | `npm run format` | Prettier. `npm run format:check` only checks, like the CI |
 | Code health metrics | `npm run metrics` | Writes `docs/metrics/latest.md`, compared with the baseline. See [`docs/metrics/README.md`](docs/metrics/README.md) |
 | Performance | `npm run perf` | Starts the real game in Electron and measures it: writes `docs/metrics/perf-latest.md`, compared with the received version (`--base` to change). Opens a window many times, about 5 minutes. See [`docs/metrics/README.md`](docs/metrics/README.md#performance) |
+| Add or check a theme | `npm run theme:new -- <id> "<Name>"`, `npm run theme:check` | Creates a theme with placeholder pictures; says what is missing in every theme. See [`docs/ADD_A_THEME.md`](docs/ADD_A_THEME.md) |
 
 The microphone is used by the Reading mini-game. Your OS will ask for microphone permission the first time. See [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md).
 
@@ -83,10 +84,10 @@ src/
 ├── components/        # Skill card, drawers, modals, profile card, UI, Phantom fly-by
 ├── games/             # One folder per mini-game, listed in registry.js; battle/rules.js: hit, defeat, death (pure)
 ├── hooks/             # Platform state: useProfiles, usePersistence, useAchievements, useCarousel, useBattle; drawers: useWasOpened; startup: useStartup; messages: useAutoClear
-├── i18n/              # t(), language files in locales/<code>/ (en, fr), chosen language (I18nProvider)
+├── i18n/              # t(), language files in locales/<code>/ (en, fr): menus, cards, battle panels, themes; chosen language (I18nProvider)
 ├── platform/          # Save format (profileSave.js, versioned)
 ├── services/          # I/O adapters, injected: storage, clock, random, speech, audio, trivia; startup: startup, preloader, loadingScreen
-├── themes/            # One manifest per theme (minecraft, kpop, pokemon, spy), checked by validateTheme.js
+├── themes/            # One manifest per theme (minecraft, kpop, pokemon, spy, scifi, fantasy), checked by validateTheme.js; themeText.js: translated names
 ├── constants/         # Game data, achievements, asset paths
 └── utils/             # Game rules, sounds, achievements
 tests/
@@ -95,11 +96,26 @@ tests/
 └── unit/              # Rules, services, hooks
 public/assets/         # Images, sounds, themes
 electron/main.cjs      # Electron window
-scripts/               # metrics, perf, diff coverage, electron:watch
+scripts/               # metrics, perf, diff coverage, electron:watch, theme:new, theme:check
 docs/                  # Debt register, ADRs, architecture, metrics, runbook
 ```
 
-Architecture now, with diagrams: [docs/architecture-current.md](docs/architecture-current.md). As received: [docs/architecture.md](docs/architecture.md). Changes since the received version: [CHANGELOG.md](CHANGELOG.md). When something breaks: [docs/RUNBOOK.md](docs/RUNBOOK.md). Translating the game into a new language: [docs/add-a-language.md](docs/add-a-language.md).
+## Documentation
+
+| I want to… | Read |
+|---|---|
+| Understand the code as it is now (layers, services, save, startup) | [docs/architecture-current.md](docs/architecture-current.md) |
+| See the code as it was received | [docs/architecture.md](docs/architecture.md) (tag `legacy-baseline`) |
+| Add a mini-game | [docs/ADD_A_GAME.md](docs/ADD_A_GAME.md), written from the Trivia game |
+| Add a theme (no coding needed) | [docs/ADD_A_THEME.md](docs/ADD_A_THEME.md): `npm run theme:new`, then `npm run theme:check` |
+| Add a language | [docs/add-a-language.md](docs/add-a-language.md) |
+| Know why a choice was made | [docs/adr/](docs/adr/README.md): static analysis, audio, I/O adapters, speech, `App.jsx` split, i18n, theme manifests, performance budget |
+| Know what is broken or left to do | [docs/DEBT.md](docs/DEBT.md), with the before/after numbers |
+| Fix something that broke | [docs/RUNBOOK.md](docs/RUNBOOK.md) |
+| Read the numbers (code health, performance) | [docs/metrics/README.md](docs/metrics/README.md) |
+| See what changed since the received version | [CHANGELOG.md](CHANGELOG.md) |
+| Open a pull request | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Understand the microphone | [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md) |
 
 ## Testing strategy
 

@@ -96,7 +96,7 @@ graph TD
 | Platform state | `src/hooks/` | services, rules | `renderHook` + fake services (`tests/unit/hooks/`), 100 % lines |
 | Mini-games | `src/games/` | rules, services (passed in) | one folder per game, listed in `registry.js` ([`ADD_A_GAME.md`](ADD_A_GAME.md)); `tests/components/gamePanels.test.jsx`, `tests/unit/gamesRegistry.test.js` |
 | Rules | `src/platform/`, `src/utils/`, `src/games/battle/rules.js` | nothing from React | plain unit tests (`tests/unit/`) |
-| Translation | `src/i18n/` | the storage service (chosen language) | `tests/unit/i18n/`, including a pseudo-language that shows any text not going through `t()` ([ADR-0006](adr/0006-in-house-i18n.md)) |
+| Translation | `src/i18n/` | the storage service (chosen language) | `tests/unit/i18n/`, including a pseudo-language that shows any text not going through `t()` ([ADR-0006](adr/0006-in-house-i18n.md)). One file per area in `locales/<code>/`: `menu`, `achievements`, `cosmetics`, `games` (cards and battle panels), `themes` (theme card and costume names, read through `themes/themeText.js`, which falls back to the manifest's name). Adding a language: [`add-a-language.md`](add-a-language.md) |
 | I/O adapters | `src/services/` | one browser API each | unit tests with an injected fake backend (`tests/unit/services/`) |
 | Themes | `src/themes/` | nothing (data + checks) | one manifest per theme, checked when the game loads ([ADR-0007](adr/0007-theme-manifests.md)); `tests/unit/themes.test.js` |
 
