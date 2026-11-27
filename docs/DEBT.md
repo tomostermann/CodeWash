@@ -168,7 +168,7 @@ G-14 dead code, G-16 asset inventory, P-01, P-02, P-03, remaining P3 items; fina
 
 ## Residual debt, for the next team
 
-Checked against the code on 25 Nov: 51 entries, 25 fixed, 2 accepted, 24 left (14 open, 10 only frozen by a test that shows the bug).
+Checked against the code on 27 Nov: 51 entries, 29 fixed, 2 accepted, 20 left (10 open, 10 only frozen by a test that shows the bug).
 
 Three reasons come back:
 
