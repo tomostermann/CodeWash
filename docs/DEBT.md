@@ -219,26 +219,26 @@ Structural choices taken to treat debt items. Full index: [`docs/adr/`](adr/READ
 
 ## Code health: before and after
 
-Received version (tag `legacy-baseline`, 12 Nov) against `dev` (`6024bb5`, 25 Nov), `npm run metrics`. Reports: [`baseline.md`](metrics/baseline.md) → [`latest.md`](metrics/latest.md).
+Received version (tag `legacy-baseline`, 12 Nov) against `dev` (`e054331`, 30 Nov), `npm run metrics`. Reports: [`baseline.md`](metrics/baseline.md) → [`latest.md`](metrics/latest.md).
 
 | Metric | Received | Today | Δ |
 |---|---:|---:|---|
-| Source files / lines | 24 / 6,962 | 83 / 8,184 | more, smaller files (games, hooks, services, themes, i18n) |
+| Source files / lines | 24 / 6,962 | 86 / 8,306 | more, smaller files (games, hooks, services, themes, i18n) |
 | Max complexity | 107 (`SkillCard`) | 76 (`SkillCard`) | −31 |
-| Average complexity | 2.85 | 2.4 | −0.45 |
+| Average complexity | 2.85 | 2.41 | −0.44 |
 | Functions with complexity > 10 | 14 | 13 | −1 |
 | Functions > 50 lines | 23 | 20 | −3 |
-| `App` function | 1,172 lines | 573 lines | −51 % (battle in `useBattle`, rules in `games/battle/rules.js`) |
+| `App` function | 1,172 lines | 579 lines | −51 % (battle in `useBattle`, rules in `games/battle/rules.js`) |
 | `handleSuccessHit` | 268 lines, complexity 17 | removed | pure `resolveHit` and `previewHit` |
 | `SkillCard` | 611 lines | 320 lines | one panel per mini-game in `src/games/<game>/` |
-| Duplication | 5.95 % (9 clones) | 0.99 % (8 clones) | −4.96 points |
-| Side-effect calls | 156 | 56 | −100 (`Math.random` 35 → 2, `localStorage` 30 → 0, all behind adapters) |
+| Duplication | 5.95 % (9 clones) | 0.97 % (8 clones) | −4.98 points |
+| Side-effect calls | 156 | 55 | −101 (`Math.random` 35 → 2, `localStorage` 30 → 0, all behind adapters) |
 | Circular dependencies | 0 | 0 | = |
-| Test files | 0 | 60 | 711 tests |
-| Line coverage | n/a | 96.55 % (branches 90.6 %) | `games/` 100 %, `utils/` 98.3 % |
+| Test files | 0 | 65 | 785 tests |
+| Line coverage | n/a | 96.87 % (branches 91.43 %) | `games/` 100 %, `utils/` 98.3 % |
 | Lint | 0 / 0, no rules | 0 errors / 63 warnings, ESLint + SonarJS | stricter config, ratchet only goes down (ADR-0001) |
-| JS bundle (gzip) | 99 KB | 114 KB | +15 KB: i18n, trivia, services |
-| `dist/` | 241 MB | 241 MB | = (G-02 open) |
+| JS bundle (gzip) | 99 KB | 115 KB | +16 KB: i18n, trivia, services |
+| `dist/` | 241 MB | 241.4 MB | = (G-02 open) |
 
 The source has more lines because the code was split and documented (JSDoc, one file per game, adapters), not because it does more: the biggest functions shrank and the side effects moved behind 6 adapters.
 
@@ -248,10 +248,10 @@ The source has more lines because the code was split and documented (JSDoc, one 
 |---|---|---|
 | Max complexity ≤ 20 | 76 | no: `SkillCard` still draws the card, the battle portal and the difficulty buttons. Next step: one component each |
 | Functions > 50 lines ≤ 10 | 20 | no: the longest are React components that are mostly JSX (`GlobalStyles` 792 lines of CSS, the two drawers, `ProfileCard`) and the hooks taken out of `App` (`useBattle`, `usePersistence`), all with complexity ≤ 2 except `ProfileCard` (15) |
-| Duplication < 3 % | 0.99 % | yes |
+| Duplication < 3 % | 0.97 % | yes |
 | Orphan modules 0 | 2 | no: `constants/assets.js` is dead code (G-14); `services/ServicesProvider.jsx` is only used by the tests to inject fakes, kept on purpose |
 | Line coverage on `utils/` and `games/` ≥ 80 % | 98.3 % and 100 % | yes |
-| `dist/` < 50 MB | 241 MB | no: G-02, the 6 `.wav` music tracks (190 MB) |
+| `dist/` < 50 MB | 241.4 MB | no: G-02, the 6 `.wav` music tracks (190 MB) |
 
 ## Performance: before and after
 

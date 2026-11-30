@@ -44,6 +44,7 @@ Add a line in the same PR as the change, under **Unreleased**.
 - ADR-0009: the mini-game registry (decision of 23 Nov, written down afterwards). ADR-0004 status updated: `App.jsx` uses the speech adapter.
 - README « Not done, and why » (the old « Known issues » listed fixed bugs) and the residual debt in [`docs/DEBT.md`](docs/DEBT.md#residual-debt-for-the-next-team): the entries left (20 on 27 Nov), why, and where to start. Plans and evidence of P-01, P-02 and P-03 written (they said « TODO »), old line numbers corrected.
 - Runbook: what to do when the Trivia API does not answer, checked in Electron with the API blocked.
+- « Code health: before and after » in [`docs/DEBT.md`](docs/DEBT.md#code-health-before-and-after) measured again on 30 Nov (`npm run metrics`, `e054331`): 785 tests, line coverage 96.87 %, duplication 0.97 %, 55 side-effect calls. [`docs/metrics/latest.md`](docs/metrics/latest.md) regenerated.
 
 ### Saves
 - **(player)** **Fixed:** music and sound volumes are kept between launches (DEBT-P-14), for all profiles (`bgmVolume_v1`, `sfxVolume_v1`). A missing or unreadable value, or a blocked storage, gives the old defaults, 30 % and 50 %.
