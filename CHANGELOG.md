@@ -6,6 +6,12 @@ Add a line in the same PR as the change, under **Unreleased**.
 
 ## Unreleased
 
+Nothing yet.
+
+## 2 Dec 2026: final delivery
+
+`dev` merged into `main` for the defence. Covers every pull request merged on `dev` from 23 Nov to 30 Nov.
+
 ### Translation
 - **(player)** Microphone texts in French (`menu.mic`: state, « tap to speak », « skip »). **Fixed:** « Mic permission denied » and « Mic not available » were taken for a wrong word and flashed red; the state of the microphone is now kept apart from what was heard. The lint rule on hardcoded texts covers `src/games/reading`.
 - i18n core (`src/i18n/`, ADR-0006): `t()` with English fallback, languages found from `src/i18n/locales/<code>/`, chosen language saved (`language_v1`). No text translated yet: nothing changes on screen.
