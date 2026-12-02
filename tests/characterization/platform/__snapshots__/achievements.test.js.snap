@@ -1,0 +1,100 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden master de tous les achievements > joueurAvance 1`] = `
+{
+  "badge_collector": true,
+  "combined_levels": {
+    "progress": 100,
+    "tier": 7,
+  },
+  "dedicated": true,
+  "dragon_slayer": true,
+  "fashion_forward": true,
+  "first_steps": true,
+  "framed": true,
+  "full_set": true,
+  "high_roller": true,
+  "level_up": true,
+  "mini_master": false,
+  "mini_menace": true,
+  "monster_manual": false,
+  "ouch": true,
+  "perfectionist": true,
+  "phantom_hunter": {
+    "progress": 100,
+    "tier": 7,
+  },
+  "skill_mastery": {
+    "progress": 0,
+    "tier": 6,
+  },
+  "speed_demon": true,
+  "world_ender": false,
+}
+`;
+
+exports[`golden master de tous les achievements > joueurMoyen 1`] = `
+{
+  "badge_collector": true,
+  "combined_levels": {
+    "progress": 14,
+    "tier": 0,
+  },
+  "dedicated": true,
+  "dragon_slayer": true,
+  "fashion_forward": true,
+  "first_steps": true,
+  "framed": false,
+  "full_set": false,
+  "high_roller": false,
+  "level_up": true,
+  "mini_master": false,
+  "mini_menace": true,
+  "monster_manual": false,
+  "ouch": true,
+  "perfectionist": true,
+  "phantom_hunter": {
+    "progress": 40,
+    "tier": 1,
+  },
+  "skill_mastery": {
+    "progress": 45,
+    "tier": -1,
+  },
+  "speed_demon": true,
+  "world_ender": false,
+}
+`;
+
+exports[`golden master de tous les achievements > nouveauJoueur 1`] = `
+{
+  "badge_collector": false,
+  "combined_levels": {
+    "progress": 6,
+    "tier": -1,
+  },
+  "dedicated": false,
+  "dragon_slayer": false,
+  "fashion_forward": false,
+  "first_steps": false,
+  "framed": false,
+  "full_set": false,
+  "high_roller": false,
+  "level_up": false,
+  "mini_master": false,
+  "mini_menace": false,
+  "monster_manual": false,
+  "ouch": false,
+  "perfectionist": false,
+  "phantom_hunter": {
+    "progress": 0,
+    "tier": -1,
+  },
+  "skill_mastery": {
+    "progress": 5,
+    "tier": -1,
+  },
+  "speed_demon": false,
+  "world_ender": false,
+}
+`;

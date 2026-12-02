@@ -1,23 +1,29 @@
 import React from 'react';
 import { Users, Music, Trash2, AlertTriangle } from 'lucide-react';
 import ProfileCard from '../profile/ProfileCard';
+import LanguagePicker from '../ui/LanguagePicker';
+import { useI18n } from '../../i18n/i18nContext';
+import { useWasOpened } from '../../hooks/useWasOpened';
 
-const SettingsDrawer = ({ isOpen, onReset, bgmVol, setBgmVol, sfxVol, setSfxVol, currentProfile, onSwitchProfile, profileNames, onRenameProfile, getProfileStats, parentStatus, onParentVerified, currentSkills }) => (
+const SettingsDrawer = ({ isOpen, onReset, bgmVol, setBgmVol, sfxVol, setSfxVol, currentProfile, onSwitchProfile, profileNames, onRenameProfile, getProfileStats, parentStatus, onParentVerified, currentSkills }) => {
+    const { t } = useI18n();
+    const showImages = useWasOpened(isOpen);
+    return (
     <div 
-        className={`fixed h-full w-[85%] md:w-[60%] bg-[#0f172a]/95 backdrop-blur-xl z-50 border-r-4 border-slate-700 shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed h-full w-[85%] md:w-[60%] bg-[#0f172a]/95 backdrop-blur-xl z-50 border-r-4 border-slate-700 shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full drawer-closed'}`}
         style={{ top: 0, left: 0 }}
     >
         <div className="p-6 h-full flex flex-col text-slate-200 font-sans">
             {/* Header - Fixed at top */}
             <div className="flex justify-between items-center border-b-2 border-slate-700 pb-4 shrink-0">
-                <h2 className="text-4xl text-yellow-400 font-bold uppercase tracking-widest drop-shadow-md" style={{ fontFamily: '"VT323", monospace' }}>Settings</h2>
+                <h2 className="text-4xl text-yellow-400 font-bold uppercase tracking-widest drop-shadow-md" style={{ fontFamily: '"VT323", monospace' }}>{t('menu.settings.title')}</h2>
             </div>
             
             {/* Scrollable content area */}
             <div className="flex-1 overflow-y-auto scrollbar-hide py-6">
                 <div className="flex flex-col gap-6">
                     <div>
-                        <h3 className="text-xl text-blue-300 mb-5 font-bold flex items-center gap-3 uppercase tracking-wider"><Users size={20} /> Select File</h3>
+                        <h3 className="text-xl text-blue-300 mb-5 font-bold flex items-center gap-3 uppercase tracking-wider"><Users size={20} /> {t('menu.settings.selectFile')}</h3>
                         <div className="flex flex-col gap-4">
                             {[1, 2, 3].map(id => (
                                 <ProfileCard 
@@ -30,20 +36,23 @@ const SettingsDrawer = ({ isOpen, onReset, bgmVol, setBgmVol, sfxVol, setSfxVol,
                                     onRename={onRenameProfile} 
                                     isParent={parentStatus && parentStatus[id]} 
                                     onParentVerified={onParentVerified} 
+                                    showImages={showImages} 
                                 />
                             ))}
                         </div>
                     </div>
                     
+                    <LanguagePicker />
+
                     <div>
-                        <h3 className="text-xl text-blue-300 mb-5 font-bold flex items-center gap-3 uppercase tracking-wider"><Music size={20} /> Audio Configuration</h3>
+                        <h3 className="text-xl text-blue-300 mb-5 font-bold flex items-center gap-3 uppercase tracking-wider"><Music size={20} /> {t('menu.settings.audio')}</h3>
                         <div className="space-y-4 bg-slate-900/50 p-5 rounded-xl border-2 border-slate-600">
                             <div className="px-3">
-                                <div className="flex justify-between mb-1 text-slate-400 font-bold text-sm uppercase"><span className="pl-2">Music Volume</span><span className="text-yellow-400">{Math.round(bgmVol * 100)}%</span></div>
+                                <div className="flex justify-between mb-1 text-slate-400 font-bold text-sm uppercase"><span className="pl-2">{t('menu.settings.music')}</span><span className="text-yellow-400">{Math.round(bgmVol * 100)}%</span></div>
                                 <input type="range" min="0" max="1" step="0.05" value={bgmVol} onChange={(e) => setBgmVol(parseFloat(e.target.value))} className="h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-yellow-400" />
                             </div>
                             <div className="px-3">
-                                <div className="flex justify-between mb-1 text-slate-400 font-bold text-sm uppercase"><span className="pl-2">SFX Volume</span><span className="text-yellow-400">{Math.round(sfxVol * 100)}%</span></div>
+                                <div className="flex justify-between mb-1 text-slate-400 font-bold text-sm uppercase"><span className="pl-2">{t('menu.settings.sfx')}</span><span className="text-yellow-400">{Math.round(sfxVol * 100)}%</span></div>
                                 <input type="range" min="0" max="1" step="0.05" value={sfxVol} onChange={(e) => setSfxVol(parseFloat(e.target.value))} className="h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-yellow-400" />
                             </div>
                         </div>
@@ -54,14 +63,15 @@ const SettingsDrawer = ({ isOpen, onReset, bgmVol, setBgmVol, sfxVol, setSfxVol,
             {/* Danger Zone - Fixed at bottom */}
             <div className="shrink-0 pt-4 border-t-2 border-red-900/50">
                 <h3 className="text-xl text-red-400 mb-4 font-bold flex items-center gap-3 uppercase tracking-wider">
-                    <AlertTriangle size={20} className="text-red-500" /> Danger Zone
+                    <AlertTriangle size={20} className="text-red-500" /> {t('menu.settings.danger')}
                 </h3>
                 <button onClick={onReset} className="w-full bg-red-950/50 hover:bg-red-900/80 text-red-400 p-3 rounded-lg border border-red-900/50 hover:border-red-500 font-bold text-lg flex items-center justify-center gap-3 transition-all">
-                    <Trash2 size={20} /> DELETE PROFILE PROGRESS
+                    <Trash2 size={20} /> {t('menu.settings.deleteProgress')}
                 </button>
             </div>
         </div>
     </div>
-);
+    );
+};
 
 export default SettingsDrawer;

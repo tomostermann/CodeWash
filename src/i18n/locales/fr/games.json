@@ -1,0 +1,81 @@
+{
+  "skills": {
+    "reading": {
+      "name": "Lecture",
+      "fantasyName": "Table d'enchantement",
+      "actionName": "Enchanter !",
+      "taskDescription": "Prononce les mots anciens pour lancer des enchantements et vaincre tes ennemis !"
+    },
+    "math": {
+      "name": "Maths",
+      "fantasyName": "Redstone",
+      "actionName": "Calculer !",
+      "taskDescription": "Alimente tes circuits de redstone pour déclencher des pièges et piéger les monstres !"
+    },
+    "writing": {
+      "name": "Écriture",
+      "fantasyName": "Établi",
+      "actionName": "Fabriquer !",
+      "taskDescription": "Épelle la recette pour forger des armes et des armures légendaires !"
+    },
+    "cleaning": {
+      "name": "Rangement",
+      "fantasyName": "Gestion des coffres",
+      "actionName": "Ranger !",
+      "taskDescription": "Trie ton butin et prépare ton inventaire pour les aventures à venir !"
+    },
+    "memory": {
+      "name": "Mémoire",
+      "fantasyName": "Paires et éclosions",
+      "actionName": "Associer !",
+      "taskDescription": "Trouve les paires pour faire éclore des créatures rares dans ta ferme !"
+    },
+    "patterns": {
+      "name": "Suites",
+      "fantasyName": "Atelier logique",
+      "actionName": "Résoudre !",
+      "taskDescription": "Déchiffre la suite pour ouvrir des mécanismes anciens et des trésors cachés !"
+    },
+    "trivia": {
+      "name": "Quiz",
+      "fantasyName": "Bibliothèque",
+      "actionName": "Répondre !",
+      "taskDescription": "Réponds aux énigmes du bibliothécaire pour découvrir les secrets du monde !"
+    }
+  },
+  "card": {
+    "level": "Niv. {level}",
+    "hp": "PV",
+    "xp": "XP",
+    "difficulty": "Difficulté {level}"
+  },
+  "battleInfo": {
+    "title": "⚔ COMBAT ⚔",
+    "target": "Cible",
+    "skill": "Compétence",
+    "level": "Niveau",
+    "quest": "Quête"
+  },
+  "aura": {
+    "name": "{mob} {adjective}",
+    "frost": "gelé",
+    "lava": "enflammé",
+    "shadow": "ténébreux",
+    "rainbow": "prismatique",
+    "gradient": "changeant",
+    "sparkle": "scintillant",
+    "plasma": "instable",
+    "nature": "envahi de lierre"
+  },
+  "cleaning": {
+    "question": "Tâche terminée ?",
+    "complete": "Terminé !"
+  },
+  "patterns": {
+    "round": "Manche : {round}",
+    "watch": "Regarde !",
+    "yourTurn": "À toi !",
+    "gameOver": "Perdu ! Manches : {rounds}",
+    "retry": "Réessayer"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "loading": "Chargement du jeu",
+  "language": {
+    "label": "Langue"
+  },
+  "home": {
+    "title": "Level Up!",
+    "logoAlt": "Logo du jeu"
+  },
+  "lootBox": {
+    "levelReached": "NIVEAU {level} ATTEINT !",
+    "badgeAlt": "Badge",
+    "unlocked": "Débloqué",
+    "newRank": "Nouveau rang !",
+    "phantomBonus": "Bonus Phantom !"
+  },
+  "phantom": {
+    "alt": "Phantom",
+    "levelUp": "+1 niveau !"
+  },
+  "fullscreen": {
+    "enter": "Plein écran",
+    "exit": "Quitter le plein écran"
+  },
+  "buttons": {
+    "settings": "Réglages",
+    "cosmetics": "Cosmétiques",
+    "achievements": "Succès",
+    "bugReport": "Signaler un bug",
+    "previous": "Compétence précédente",
+    "next": "Compétence suivante",
+    "close": "Fermer",
+    "confirmName": "Valider le nom",
+    "rename": "Renommer le profil"
+  },
+  "death": {
+    "title": "TU ES MORT",
+    "levelLost": "Niveau -1",
+    "rest": "Prends un moment pour te reposer..."
+  },
+  "restored": {
+    "title": "NIVEAU RÉCUPÉRÉ !",
+    "welcome": "Bon retour, héros !"
+  },
+  "cosmetics": {
+    "title": "Thèmes et cosmétiques",
+    "themeSelect": "Choix du thème",
+    "borderEffects": "Effets de bordure",
+    "active": "ACTIF",
+    "color": "Couleur",
+    "badgeRequired": "Badge {badge} requis",
+    "earnBadge": "Gagne le badge {badge} pour débloquer cet effet",
+    "locked": "✗ Verrouillé",
+    "unlocked": "✓ Débloqué"
+  },
+  "achievements": {
+    "title": "Succès",
+    "totalLevel": "Niveau total :",
+    "badges": "Badges :",
+    "count": "Succès :",
+    "level": "Niv. {level}",
+    "tierLevel": "{tier} (Niv. {level})",
+    "badgeTitle": "{badge} - Niveau {level}",
+    "legendary": "LÉGENDAIRE !",
+    "legendaryLevel": "LÉGENDAIRE ! (Niv. 180+)",
+    "special": "Succès spéciaux",
+    "progress": "Progression : {progress}",
+    "next": "Suivant : {next}",
+    "maxTier": "PALIER MAX ATTEINT !",
+    "locked": "🔒 Verrouillé",
+    "unlocked": "✓ Débloqué"
+  },
+  "settings": {
+    "title": "Réglages",
+    "selectFile": "Choisir un profil",
+    "audio": "Réglages audio",
+    "music": "Volume de la musique",
+    "sfx": "Volume des effets",
+    "danger": "Zone de danger",
+    "deleteProgress": "EFFACER LA PROGRESSION DU PROFIL"
+  },
+  "bugReport": {
+    "title": "Tu as trouvé un bug ?",
+    "body": "Oups... Pas de chance..."
+  },
+  "reset": {
+    "title": "Effacer la progression ?",
+    "question": "Tu es sûr de vouloir effacer toute la progression de ce profil ?",
+    "irreversible": "Impossible de revenir en arrière !",
+    "typeBefore": "Tape",
+    "keyword": "EFFACER",
+    "typeAfter": "pour confirmer :",
+    "error": "Tape {keyword} pour confirmer.",
+    "cancel": "Annuler",
+    "confirm": "Effacer"
+  },
+  "profile": {
+    "parent": "Parent",
+    "parentQuestion": "Parent ?",
+    "level": "NIV.",
+    "proficiency": "Maîtrise des compétences",
+    "defaultName": "Joueur {number}"
+  },
+  "toast": {
+    "unlocked": "SUCCÈS DÉBLOQUÉ !",
+    "tier": "Palier {tier}"
+  },
+  "parental": {
+    "question": "Qu'est-ce que c'est ?",
+    "wrong": "Mauvaise réponse. Réessaie !",
+    "submit": "Valider",
+    "answer": "DISQUETTE"
+  },
+  "mic": {
+    "off": "Micro coupé",
+    "listening": "J'écoute…",
+    "denied": "Micro refusé",
+    "unavailable": "Micro indisponible",
+    "tap": "Touche pour parler",
+    "skip": "Passer / Valider à la main"
+  }
+}

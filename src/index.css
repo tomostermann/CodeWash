@@ -1,6 +1,24 @@
-@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
-
 @import "tailwindcss";
+
+/* VT323 (SIL Open Font License, src/assets/fonts/VT323-OFL.txt), served by the game: asking Google
+   for it delayed the first paint and needed the Internet. Same ranges as Google Fonts. */
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/vt323-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/vt323-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* Base layer styles - applied before utilities so they can be overridden */
 @layer base {
@@ -31,6 +49,27 @@
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Visible scrollbar in the game's colors: the theme list scrolls once it has more than 2 rows */
+  .scrollbar-game {
+    scrollbar-width: thin;
+    scrollbar-color: #facc15 #1e293b;
+  }
+
+  .scrollbar-game::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  .scrollbar-game::-webkit-scrollbar-track {
+    background: #1e293b;
+    border-radius: 9999px;
+  }
+
+  .scrollbar-game::-webkit-scrollbar-thumb {
+    background: #facc15;
+    border: 2px solid #1e293b;
+    border-radius: 9999px;
   }
 }
 

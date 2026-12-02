@@ -1,0 +1,438 @@
+{
+  "label": "latest",
+  "date": "2026-11-30",
+  "commit": "e054331",
+  "tag": null,
+  "thresholds": {
+    "complexity": 10,
+    "functionLines": 50,
+    "fileLines": 300
+  },
+  "size": {
+    "files": 86,
+    "lines": 8306,
+    "codeLines": 7512,
+    "filesOverLimit": 7,
+    "largest": [
+      {
+        "file": "src/components/ui/GlobalStyles.jsx",
+        "lines": 843,
+        "code": 795
+      },
+      {
+        "file": "src/App.jsx",
+        "lines": 751,
+        "code": 679
+      },
+      {
+        "file": "src/components/skills/SkillCard.jsx",
+        "lines": 383,
+        "code": 355
+      },
+      {
+        "file": "src/constants/gameData.jsx",
+        "lines": 380,
+        "code": 357
+      },
+      {
+        "file": "src/utils/soundManager.js",
+        "lines": 339,
+        "code": 293
+      },
+      {
+        "file": "src/components/drawers/CosmeticsDrawer.jsx",
+        "lines": 331,
+        "code": 317
+      },
+      {
+        "file": "src/utils/gameUtils.js",
+        "lines": 331,
+        "code": 283
+      },
+      {
+        "file": "src/constants/achievements.js",
+        "lines": 274,
+        "code": 247
+      },
+      {
+        "file": "src/components/drawers/MenuDrawer.jsx",
+        "lines": 272,
+        "code": 252
+      },
+      {
+        "file": "src/utils/achievementUtils.js",
+        "lines": 239,
+        "code": 202
+      }
+    ]
+  },
+  "complexity": {
+    "functions": 620,
+    "average": 2.41,
+    "max": 76,
+    "overLimit": 13,
+    "longFunctions": 20,
+    "mostComplex": [
+      {
+        "file": "src/components/skills/SkillCard.jsx",
+        "line": 17,
+        "name": "SkillCard",
+        "complexity": 76,
+        "lines": 320
+      },
+      {
+        "file": "src/components/drawers/MenuDrawer.jsx",
+        "line": 149,
+        "name": "(anonymous) {Object.values(ACHIEVEMENTS).m",
+        "complexity": 27,
+        "lines": 102
+      },
+      {
+        "file": "src/components/drawers/CosmeticsDrawer.jsx",
+        "line": 114,
+        "name": "(anonymous) {BORDER_EFFECTS.map((effect, i",
+        "complexity": 21,
+        "lines": 115
+      },
+      {
+        "file": "src/services/trivia.js",
+        "line": 72,
+        "name": "fetchQuestions",
+        "complexity": 19,
+        "lines": 30
+      },
+      {
+        "file": "src/App.jsx",
+        "line": 54,
+        "name": "App",
+        "complexity": 16,
+        "lines": 579
+      },
+      {
+        "file": "src/App.jsx",
+        "line": 645,
+        "name": "(anonymous) {visibleItems.map((item) => {",
+        "complexity": 16,
+        "lines": 41
+      },
+      {
+        "file": "src/components/drawers/CosmeticsDrawer.jsx",
+        "line": 233,
+        "name": "(anonymous) {ACHIEVEMENT_EFFECTS.map((effe",
+        "complexity": 15,
+        "lines": 86
+      },
+      {
+        "file": "src/components/profile/ProfileCard.jsx",
+        "line": 8,
+        "name": "ProfileCard",
+        "complexity": 15,
+        "lines": 122
+      },
+      {
+        "file": "src/utils/gameUtils.js",
+        "line": 32,
+        "name": "getMobForSkill",
+        "complexity": 15,
+        "lines": 30
+      },
+      {
+        "file": "src/games/reading/ReadingPanel.jsx",
+        "line": 13,
+        "name": "ReadingPanel",
+        "complexity": 13,
+        "lines": 24
+      }
+    ],
+    "longest": [
+      {
+        "file": "src/components/ui/GlobalStyles.jsx",
+        "line": 3,
+        "name": "GlobalStyles",
+        "complexity": 1,
+        "lines": 792
+      },
+      {
+        "file": "src/App.jsx",
+        "line": 54,
+        "name": "App",
+        "complexity": 16,
+        "lines": 579
+      },
+      {
+        "file": "src/components/skills/SkillCard.jsx",
+        "line": 17,
+        "name": "SkillCard",
+        "complexity": 76,
+        "lines": 320
+      },
+      {
+        "file": "src/components/drawers/CosmeticsDrawer.jsx",
+        "line": 32,
+        "name": "CosmeticsDrawer",
+        "complexity": 1,
+        "lines": 283
+      },
+      {
+        "file": "src/components/drawers/MenuDrawer.jsx",
+        "line": 24,
+        "name": "MenuDrawer",
+        "complexity": 2,
+        "lines": 224
+      },
+      {
+        "file": "src/components/profile/ProfileCard.jsx",
+        "line": 8,
+        "name": "ProfileCard",
+        "complexity": 15,
+        "lines": 122
+      },
+      {
+        "file": "src/components/drawers/CosmeticsDrawer.jsx",
+        "line": 114,
+        "name": "(anonymous) {BORDER_EFFECTS.map((effect, i",
+        "complexity": 21,
+        "lines": 115
+      },
+      {
+        "file": "src/hooks/useBattle.js",
+        "line": 37,
+        "name": "useBattle",
+        "complexity": 1,
+        "lines": 112
+      },
+      {
+        "file": "src/hooks/usePersistence.js",
+        "line": 70,
+        "name": "usePersistence",
+        "complexity": 1,
+        "lines": 108
+      },
+      {
+        "file": "src/games/patterns/PatternsPanel.jsx",
+        "line": 19,
+        "name": "PatternsPanel",
+        "complexity": 7,
+        "lines": 107
+      }
+    ]
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 63,
+    "byRule": {
+      "sonarjs/cyclomatic-complexity": 9,
+      "react-hooks/exhaustive-deps": 2,
+      "sonarjs/elseif-without-else": 1,
+      "sonarjs/no-nested-conditional": 19,
+      "sonarjs/cognitive-complexity": 4,
+      "sonarjs/no-duplicate-string": 12,
+      "sonarjs/no-unused-function-argument": 9,
+      "sonarjs/no-redundant-assignments": 1,
+      "sonarjs/no-duplicated-branches": 1,
+      "sonarjs/destructuring-assignment-syntax": 1,
+      "sonarjs/no-nested-template-literals": 1,
+      "sonarjs/max-lines-per-function": 1,
+      "sonarjs/function-name": 1,
+      "sonarjs/prefer-immediate-return": 1
+    }
+  },
+  "duplication": {
+    "percentage": 0.97,
+    "duplicatedLines": 112,
+    "clones": 8,
+    "biggest": [
+      {
+        "lines": 29,
+        "a": "src/components/drawers/CosmeticsDrawer.jsx:265",
+        "b": "src/components/drawers/CosmeticsDrawer.jsx:124"
+      },
+      {
+        "lines": 24,
+        "a": "src/components/drawers/CosmeticsDrawer.jsx:267",
+        "b": "src/components/drawers/CosmeticsDrawer.jsx:160"
+      },
+      {
+        "lines": 15,
+        "a": "src/components/drawers/CosmeticsDrawer.jsx:250",
+        "b": "src/components/drawers/CosmeticsDrawer.jsx:134"
+      },
+      {
+        "lines": 14,
+        "a": "src/components/modals/ResetModal.jsx:59",
+        "b": "src/components/ui/ParentalVerificationModal.jsx:82"
+      },
+      {
+        "lines": 12,
+        "a": "src/components/ui/GlobalStyles.jsx:513",
+        "b": "src/components/ui/GlobalStyles.jsx:435"
+      }
+    ]
+  },
+  "dependencies": {
+    "modules": 87,
+    "edges": 186,
+    "circular": [],
+    "orphans": [
+      "constants/assets.js",
+      "main.jsx",
+      "services/ServicesProvider.jsx"
+    ],
+    "topFanOut": [
+      {
+        "module": "App.jsx",
+        "count": 26
+      },
+      {
+        "module": "components/skills/SkillCard.jsx",
+        "count": 10
+      },
+      {
+        "module": "components/drawers/MenuDrawer.jsx",
+        "count": 7
+      },
+      {
+        "module": "games/registry.js",
+        "count": 7
+      },
+      {
+        "module": "hooks/usePersistence.js",
+        "count": 7
+      }
+    ],
+    "topFanIn": [
+      {
+        "module": "i18n/i18nContext.js",
+        "count": 18
+      },
+      {
+        "module": "constants/gameData.jsx",
+        "count": 12
+      },
+      {
+        "module": "utils/gameUtils.js",
+        "count": 10
+      },
+      {
+        "module": "components/ui/SafeImage.jsx",
+        "count": 9
+      },
+      {
+        "module": "services/servicesContext.js",
+        "count": 8
+      }
+    ]
+  },
+  "sideEffects": {
+    "Math.random": {
+      "total": 2,
+      "byFile": {
+        "src/services/random.js": 2
+      }
+    },
+    "localStorage": {
+      "total": 0,
+      "byFile": {}
+    },
+    "setTimeout/setInterval": {
+      "total": 28,
+      "byFile": {
+        "src/App.jsx": 4,
+        "src/components/PhantomEvent.jsx": 3,
+        "src/games/memory/MemoryPanel.jsx": 3,
+        "src/games/patterns/PatternsPanel.jsx": 5,
+        "src/games/shared/useAutoOff.js": 1,
+        "src/games/shared/useWrongFlash.js": 2,
+        "src/hooks/useAutoClear.js": 1,
+        "src/hooks/useBattle.js": 5,
+        "src/hooks/useStartup.js": 1,
+        "src/services/startup.js": 2,
+        "src/services/trivia.js": 1
+      }
+    },
+    "Audio": {
+      "total": 5,
+      "byFile": {
+        "src/App.jsx": 1,
+        "src/services/audio.js": 3,
+        "src/utils/soundManager.js": 1
+      }
+    },
+    "console.*": {
+      "total": 12,
+      "byFile": {
+        "src/App.jsx": 5,
+        "src/games/trivia/triviaDeck.js": 1,
+        "src/hooks/usePersistence.js": 1,
+        "src/platform/profileSave.js": 3,
+        "src/services/audio.js": 1,
+        "src/themes/index.js": 1
+      }
+    },
+    "Date.now/new Date": {
+      "total": 6,
+      "byFile": {
+        "src/services/clock.js": 5,
+        "src/utils/achievementUtils.js": 1
+      }
+    },
+    "SpeechRecognition": {
+      "total": 2,
+      "byFile": {
+        "src/services/speech.js": 2
+      }
+    }
+  },
+  "bundle": {
+    "buildSeconds": 1,
+    "jsKb": 384,
+    "jsGzipKb": 115,
+    "cssKb": 62,
+    "cssGzipKb": 11,
+    "distMb": 241.4
+  },
+  "assets": {
+    "totalMb": 240.9,
+    "files": 288,
+    "byFolder": {
+      "badges": 1.7,
+      "difficulty": 0.2,
+      "items": 17.6,
+      "mobs": 17.8,
+      "skills": 2,
+      "sounds": 200.2,
+      "themes": 1.5
+    },
+    "biggest": [
+      {
+        "file": "public/assets/sounds/bgm/piano3.wav",
+        "mb": 47.3
+      },
+      {
+        "file": "public/assets/sounds/bgm/calm1.wav",
+        "mb": 43.8
+      },
+      {
+        "file": "public/assets/sounds/bgm/calm3.wav",
+        "mb": 38.7
+      },
+      {
+        "file": "public/assets/sounds/bgm/calm2.wav",
+        "mb": 33.9
+      },
+      {
+        "file": "public/assets/sounds/bgm/piano2.wav",
+        "mb": 15.1
+      }
+    ]
+  },
+  "tests": {
+    "testFiles": 65,
+    "coverage": {
+      "lines": 96.87,
+      "statements": 96.51,
+      "functions": 95.33,
+      "branches": 91.43
+    }
+  }
+}

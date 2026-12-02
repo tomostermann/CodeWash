@@ -1,0 +1,122 @@
+{
+  "loading": "Loading the game",
+  "language": {
+    "label": "Language"
+  },
+  "home": {
+    "title": "Level Up!",
+    "logoAlt": "Game Logo"
+  },
+  "lootBox": {
+    "levelReached": "LEVEL {level} REACHED!",
+    "badgeAlt": "Badge",
+    "unlocked": "Unlocked",
+    "newRank": "New Rank!",
+    "phantomBonus": "Phantom Bonus!"
+  },
+  "phantom": {
+    "alt": "Phantom",
+    "levelUp": "+1 Level!"
+  },
+  "fullscreen": {
+    "enter": "Enter fullscreen",
+    "exit": "Exit fullscreen"
+  },
+  "buttons": {
+    "settings": "Settings",
+    "cosmetics": "Cosmetics",
+    "achievements": "Achievements",
+    "bugReport": "Report a bug",
+    "previous": "Previous skill",
+    "next": "Next skill",
+    "close": "Close",
+    "confirmName": "Save name",
+    "rename": "Rename profile"
+  },
+  "death": {
+    "title": "YOU DIED",
+    "levelLost": "Level -1",
+    "rest": "Take a moment to rest..."
+  },
+  "restored": {
+    "title": "LEVEL RESTORED!",
+    "welcome": "Welcome back, hero!"
+  },
+  "cosmetics": {
+    "title": "Themes & Cosmetics",
+    "themeSelect": "Theme Select",
+    "borderEffects": "Border Effects",
+    "active": "ACTIVE",
+    "color": "Color",
+    "badgeRequired": "{badge} Badge Required",
+    "earnBadge": "Earn the {badge} badge to unlock this effect",
+    "locked": "✗ Locked",
+    "unlocked": "✓ Unlocked"
+  },
+  "achievements": {
+    "title": "Achievements",
+    "totalLevel": "Total Level:",
+    "badges": "Badges:",
+    "count": "Achievements:",
+    "level": "Lvl {level}",
+    "tierLevel": "{tier} (Lvl {level})",
+    "badgeTitle": "{badge} - Level {level}",
+    "legendary": "LEGENDARY!",
+    "legendaryLevel": "LEGENDARY! (Lvl 180+)",
+    "special": "Special Achievements",
+    "progress": "Progress: {progress}",
+    "next": "Next: {next}",
+    "maxTier": "MAX TIER REACHED!",
+    "locked": "🔒 Locked",
+    "unlocked": "✓ Unlocked"
+  },
+  "settings": {
+    "title": "Settings",
+    "selectFile": "Select File",
+    "audio": "Audio Configuration",
+    "music": "Music Volume",
+    "sfx": "SFX Volume",
+    "danger": "Danger Zone",
+    "deleteProgress": "DELETE PROFILE PROGRESS"
+  },
+  "bugReport": {
+    "title": "Discovered a bug?",
+    "body": "Whoa... That sucks..."
+  },
+  "reset": {
+    "title": "Delete Progress?",
+    "question": "Are you sure you want to delete all progress for this profile?",
+    "irreversible": "This action is irreversible!",
+    "typeBefore": "Type",
+    "keyword": "DELETE",
+    "typeAfter": "to confirm:",
+    "error": "Please type {keyword} to confirm.",
+    "cancel": "Cancel",
+    "confirm": "Delete"
+  },
+  "profile": {
+    "parent": "Parent",
+    "parentQuestion": "Parent?",
+    "level": "LV.",
+    "proficiency": "Skill Proficiency",
+    "defaultName": "Player {number}"
+  },
+  "toast": {
+    "unlocked": "ACHIEVEMENT UNLOCKED!",
+    "tier": "{tier} Tier"
+  },
+  "parental": {
+    "question": "What is this?",
+    "wrong": "Incorrect answer. Try again!",
+    "submit": "Submit",
+    "answer": "FLOPPY DISK"
+  },
+  "mic": {
+    "off": "Mic Off",
+    "listening": "Listening...",
+    "denied": "Mic permission denied",
+    "unavailable": "Mic not available",
+    "tap": "Tap to Speak",
+    "skip": "Skip / Manual Success"
+  }
+}

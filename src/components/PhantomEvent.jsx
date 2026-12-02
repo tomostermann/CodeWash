@@ -1,14 +1,18 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { HOSTILE_MOBS } from '../constants/gameData';
 import { playSuccessfulHit } from '../utils/soundManager';
+import { useI18n } from '../i18n/i18nContext';
+import { STORAGE_KEYS } from '../services/config.js';
+import { useServices } from '../services/servicesContext.js';
 
-const PHANTOM_COOLDOWN_KEY = 'phantomEvent_lastSpawn_v1';
 const MIN_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes
 const MAX_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
 const FLIGHT_DURATION_MS = 8000; // 8 seconds to cross the screen (slow enough for a child to click)
 const PHANTOM_OFFSCREEN_LEFT = '-120px'; // Start position offscreen on the left
 
 const PhantomEvent = ({ battlingSkillId, onAwardLevel, onPhantomCaught }) => {
+    const { t } = useI18n();
+    const { storage, clock, random } = useServices();
     const [isActive, setIsActive] = useState(false);
     const [fromLeft, setFromLeft] = useState(true);
     const [clicked, setClicked] = useState(false);
@@ -18,18 +22,17 @@ const PhantomEvent = ({ battlingSkillId, onAwardLevel, onPhantomCaught }) => {
 
     // Schedule the next phantom spawn
     const scheduleNextSpawn = useCallback(() => {
-        const lastSpawn = parseInt(localStorage.getItem(PHANTOM_COOLDOWN_KEY) || '0', 10);
-        const now = Date.now();
-        const timeSinceLastSpawn = now - lastSpawn;
+        const lastSpawn = parseInt(storage.get(STORAGE_KEYS.PHANTOM_LAST_SPAWN) || '0', 10);
+        const timeSinceLastSpawn = clock.now() - lastSpawn;
         
         // Calculate how long until we can spawn again
         let delay;
         if (timeSinceLastSpawn >= MIN_COOLDOWN_MS) {
             // Cooldown has passed, spawn after a random delay (0 to 5 minutes)
-            delay = Math.random() * (MAX_COOLDOWN_MS - MIN_COOLDOWN_MS);
+            delay = random.next() * (MAX_COOLDOWN_MS - MIN_COOLDOWN_MS);
         } else {
             // Wait for minimum cooldown plus some random extra time
-            delay = (MIN_COOLDOWN_MS - timeSinceLastSpawn) + Math.random() * (MAX_COOLDOWN_MS - MIN_COOLDOWN_MS);
+            delay = (MIN_COOLDOWN_MS - timeSinceLastSpawn) + random.next() * (MAX_COOLDOWN_MS - MIN_COOLDOWN_MS);
         }
 
         if (timeoutRef.current) {
@@ -41,18 +44,18 @@ const PhantomEvent = ({ battlingSkillId, onAwardLevel, onPhantomCaught }) => {
                 spawnPhantomRef.current();
             }
         }, delay);
-    }, []);
+    }, [storage, clock, random]);
 
     // Spawn the phantom
     const spawnPhantom = useCallback(() => {
         // Randomly choose direction
-        const startFromLeft = Math.random() > 0.5;
+        const startFromLeft = random.next() > 0.5;
         setFromLeft(startFromLeft);
         setClicked(false);
         setIsActive(true);
         
         // Record spawn time
-        localStorage.setItem(PHANTOM_COOLDOWN_KEY, Date.now().toString());
+        storage.set(STORAGE_KEYS.PHANTOM_LAST_SPAWN, clock.now());
 
         // Set timeout for when phantom reaches the other side
         if (flightTimeoutRef.current) {
@@ -62,7 +65,7 @@ const PhantomEvent = ({ battlingSkillId, onAwardLevel, onPhantomCaught }) => {
             setIsActive(false);
             scheduleNextSpawn();
         }, FLIGHT_DURATION_MS);
-    }, [scheduleNextSpawn]);
+    }, [storage, clock, random, scheduleNextSpawn]);
 
     // Keep ref updated
     useEffect(() => {
@@ -131,7 +134,7 @@ const PhantomEvent = ({ battlingSkillId, onAwardLevel, onPhantomCaught }) => {
                 <img
                     key={`phantom-${fromLeft}`}
                     src={phantomSrc}
-                    alt="Phantom"
+                    alt={t('menu.phantom.alt')}
                     className="w-24 h-24 object-contain drop-shadow-[0_0_10px_rgba(100,200,255,0.8)]"
                     draggable={false}
                 />
@@ -139,7 +142,7 @@ const PhantomEvent = ({ battlingSkillId, onAwardLevel, onPhantomCaught }) => {
             {clicked && (
                 <div className="absolute inset-0 flex items-center justify-center">
                     <span className="text-yellow-400 text-2xl font-bold animate-bounce drop-shadow-[0_0_5px_rgba(255,215,0,0.8)]">
-                        +1 Level!
+                        {t('menu.phantom.levelUp')}
                     </span>
                 </div>
             )}

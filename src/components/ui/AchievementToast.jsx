@@ -1,26 +1,28 @@
 import React from 'react';
 import { Trophy } from 'lucide-react';
-import { ACHIEVEMENTS, TIER_COLORS, TIER_NAMES } from '../../constants/achievements';
+import { ACHIEVEMENTS, TIER_COLORS } from '../../constants/achievements';
+import { useI18n } from '../../i18n/i18nContext';
+import { getAchievementName, getTierName, getTierRank } from '../../utils/achievementUtils';
 
 /**
  * AchievementToast Component
  * Displays a celebratory toast when an achievement is unlocked
  */
 const AchievementToast = ({ achievementId, tierIndex = null }) => {
+    const { t } = useI18n();
     const achievement = ACHIEVEMENTS[achievementId];
     
     if (!achievement) return null;
     
     // Determine display values
-    let displayName = achievement.name;
+    let displayName = getAchievementName(achievementId, t);
     let tierColor = null;
     let tierName = null;
     
     if (achievement.isTiered && tierIndex !== null && tierIndex >= 0) {
-        const tier = achievement.tiers[tierIndex];
-        displayName = tier.tierName;
+        displayName = getTierName(achievementId, tierIndex, t);
         tierColor = TIER_COLORS[tierIndex + 1];
-        tierName = TIER_NAMES[tierIndex];
+        tierName = getTierRank(tierIndex, t);
     }
     
     const Icon = achievement.icon;
@@ -53,14 +55,14 @@ const AchievementToast = ({ achievementId, tierIndex = null }) => {
                     {/* Text */}
                     <div className="text-left">
                         <h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1 uppercase tracking-wide">
-                            ACHIEVEMENT UNLOCKED!
+                            {t('menu.toast.unlocked')}
                         </h2>
                         <p className="text-white text-lg font-bold">
                             {displayName}
                         </p>
                         {tierName && (
                             <p className="text-stone-400 text-sm mt-1">
-                                {tierName} Tier
+                                {t('menu.toast.tier', { tier: tierName })}
                             </p>
                         )}
                     </div>
